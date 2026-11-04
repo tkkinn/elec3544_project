@@ -620,9 +620,6 @@ python3 tools/gen_data.py --n 5400 --out data/prompts.jsonl
 
 # 4. 生成本报告
 .venv/bin/python tools/build_report.py</pre>
-
-    <p class="small" style="margin-top:22px;text-align:center;color:#a0aec0;">
-    —— 报告结束 ——</p>
     </body></html>"""
 
     with open(OUT_HTML, "w", encoding="utf-8") as f:
@@ -630,6 +627,8 @@ python3 tools/gen_data.py --n 5400 --out data/prompts.jsonl
 
     from weasyprint import HTML
     HTML(string=html, base_url=ROOT).write_pdf(OUT_PDF)
+    if os.path.exists(OUT_HTML):
+        os.remove(OUT_HTML)
     print(f"-> {OUT_PDF}")
     print(f"   ({os.path.getsize(OUT_PDF) / 1024:.0f} KB)")
 
