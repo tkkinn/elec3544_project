@@ -1,0 +1,5 @@
+step,n,dropped
+raw merged runs,5400,0
+dedupe run_id,5400,0
+drop still censored @8192,5333,67
+drop y < 2 tokens,5333,0

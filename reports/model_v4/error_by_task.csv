@@ -1,0 +1,14 @@
+task,a2,a4,delta_%
+creative,117.54,117.54,0.0
+plan,127.9,127.9,0.0
+code_explain,174.45,174.45,0.0
+summarize,191.62,191.62,0.0
+code_generate,194.1,194.1,0.0
+rewrite,230.43,230.43,0.0
+qa,230.86,230.86,0.0
+extract_json,244.83,244.83,0.0
+classify,274.28,274.28,0.0
+data_analysis,276.49,276.49,0.0
+code_fix,304.9,304.9,0.0
+translate,307.69,307.69,0.0
+math,463.24,463.24,0.0

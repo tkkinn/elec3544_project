@@ -13,6 +13,14 @@
 | `tools/gen_data.py` | 生成带特征标签的 5400 条单轮 prompt |
 | `tools/run_goose.py` | N 并发 worker 驱动 `goose run`，结果落 `results/merged.jsonl` |
 | `tools/analyze.py` | 描述统计 / Spearman / OLS / 梯度提升重要度 / 图表 / `reports/summary.md` |
+| `tools/model_length.py` | 输出长度预测：去截断清洗 + 特征工程 + PCA(95%) + 回归 + 预测区间 / `reports/model_report.md` |
+| `tools/model_length_v2.py` | v2：分位数目标（P10/P25/P50/P75/P90）+ CQR 区间校准 + 消融实验 / `reports/model_report_v2.md` |
+| `tools/collect_features.py` | 采集生成前特征：prompt logprob 统计（难度代理）+ 模型自估长度 / `data/prompt_features.jsonl` |
+| `tools/model_length_v3.py` | v3：在 v2 上加入上述内在特征并做配对消融 / `reports/model_report_v3.md` |
+| `tools/collect_embeddings.py` | 采集 prompt 的最后一层隐藏状态（均值池化 / 末 token）/ `data/prompt_emb.npz` |
+| `tools/model_length_v4.py` | v4：隐藏层嵌入消融 + 全部尝试的汇总与可预测性边界 / `reports/model_report_v4.md` |
+| `tools/model_length_v5.py` | v5：类别嵌入 MLP（MSE / pinball / 多分位数头）+ 混合密度网络 MDN + KNN/SVR / `reports/model_report_v5.md` |
+| `tools/accuracy_diagnostics.py` | 精度诊断：误差集中度、分档校准、分格 P50/P90 参考表 / `reports/accuracy_analysis.md` |
 
 ## 流水线
 
@@ -44,6 +52,32 @@ PYTHONPATH=tools .venv/bin/python tools/uncapped.py
 .venv/bin/python tools/run_goose.py --workers 16 --prompts data/prompts_repeat.jsonl \
     --out results/repeat.jsonl --proxy-base-port 9101
 PYTHONPATH=tools .venv/bin/python tools/reliability.py
+
+# 8. 输出长度预测模型（清洗 -> PCA 95% -> 回归 -> 可视化）
+.venv/bin/python tools/model_length.py
+#   -> reports/model_report.md, reports/model/*.csv, reports/figs_model/*.png
+
+# 9. v2 改进版（分位数目标 + CQR 区间 + 结构化特征，无 PCA）
+.venv/bin/python tools/model_length_v2.py            # 加 --with-text 复现 TF-IDF 负结果
+#   -> reports/model_report_v2.md, reports/model_v2/*.csv, reports/figs_model_v2/*.png
+
+# 10. v3：采集「生成前」的模型内在特征（需 vLLM 在线）
+.venv/bin/python tools/collect_features.py --workers 16   # ~7 min, 结果缓存到 data/prompt_features.jsonl
+.venv/bin/python tools/model_length_v3.py
+#   -> reports/model_report_v3.md, reports/model_v3/*.csv, reports/figs_model_v3/*.png
+
+# 11. v4：隐藏层表示（需 GPU 空闲 ~7GB）
+.venv/bin/python tools/collect_embeddings.py --batch 8   # ~5 min -> data/prompt_emb.npz
+.venv/bin/python tools/model_length_v4.py
+#   -> reports/model_report_v4.md（含全部尝试的汇总与可预测性边界）
+
+# 12. v5：神经网络（带类别嵌入的 MLP / 多分位数头 / 混合密度网络）与其它拟合方法
+.venv/bin/python tools/model_length_v5.py            # ~30s，加 --quick 可快速跑通
+#   -> reports/model_report_v5.md, reports/model_v5/*.csv, reports/figs_model_v5/*.png
+
+# 13. 精度诊断：误差结构、可预测性上限、分格 P50/P90 参考表
+.venv/bin/python tools/accuracy_diagnostics.py
+#   -> reports/accuracy_analysis.md, reports/accuracy/*.csv, reports/figs_accuracy/*.png
 ```
 
 ## 研究特征（自变量）

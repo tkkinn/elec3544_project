@@ -1,0 +1,3 @@
+nominal_coverage,empirical_coverage,mean_interval_width,low_multiplier,high_multiplier
+0.8,0.7976,764.8879,0.3109,2.8878
+0.9,0.9016,1592.7945,0.1784,5.5444
