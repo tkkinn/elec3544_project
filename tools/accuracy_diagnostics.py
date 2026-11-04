@@ -114,7 +114,7 @@ def main():
     ax.plot(frac * 100, cum * 100, color=C_MAIN, lw=1.8)
     for k, v in marks.items():
         ax.plot([k * 100], [v * 100], "o", color=C_ACC)
-        ax.annotate(f"最差 {k:.0%} → {v:.0%} 误差", (k * 100, v * 100),
+        ax.annotate(f"worst {k:.0%} -> {v:.0%} of error", (k * 100, v * 100),
                     textcoords="offset points", xytext=(8, -12), fontsize=8)
     ax.plot([0, 100], [0, 100], "k:", lw=1)
     ax.set_xlabel("samples ranked by absolute error (%)")

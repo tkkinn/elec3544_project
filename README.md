@@ -21,6 +21,7 @@
 | `tools/model_length_v4.py` | v4：隐藏层嵌入消融 + 全部尝试的汇总与可预测性边界 / `reports/model_report_v4.md` |
 | `tools/model_length_v5.py` | v5：类别嵌入 MLP（MSE / pinball / 多分位数头）+ 混合密度网络 MDN + KNN/SVR / `reports/model_report_v5.md` |
 | `tools/accuracy_diagnostics.py` | 精度诊断：误差集中度、分档校准、分格 P50/P90 参考表 / `reports/accuracy_analysis.md` |
+| `tools/model_length_v6.py` | v6：识别双峰「思考/不思考」开关 + 门控两段式模型 / `reports/model_report_v6.md` |
 
 ## 流水线
 
@@ -78,6 +79,10 @@ PYTHONPATH=tools .venv/bin/python tools/reliability.py
 # 13. 精度诊断：误差结构、可预测性上限、分格 P50/P90 参考表
 .venv/bin/python tools/accuracy_diagnostics.py
 #   -> reports/accuracy_analysis.md, reports/accuracy/*.csv, reports/figs_accuracy/*.png
+
+# 14. v6：利用「要不要思考」的隐式开关（门控两段式）
+.venv/bin/python tools/model_length_v6.py
+#   -> reports/model_report_v6.md, reports/model_v6/*.csv, reports/figs_model_v6/*.png
 ```
 
 ## 研究特征（自变量）
