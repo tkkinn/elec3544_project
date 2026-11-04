@@ -1,0 +1,252 @@
+#!/usr/bin/env python3
+"""Drive N parallel `goose run` processes over the prompt corpus.
+
+Each worker talks to its OWN logging-proxy port, so the proxy log can be
+attributed to a specific prompt without shared state / races.
+
+Worker loop:
+  1. POST /__meta {"run_id": id}              (tag the next request)
+  2. spawn `goose run -t <prompt> ...`        (env carries model settings)
+  3. read newly appended proxy-log lines      (exact usage + rendered prompt)
+  4. append merged row to results/merged.jsonl
+
+Usage:
+  python tools/run_goose.py --workers 10 --prompts data/prompts.jsonl \
+      --out results/merged.jsonl --proxy-base-port 9101
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import queue
+import signal
+import subprocess
+import sys
+import threading
+import time
+import urllib.request
+
+MODEL = os.environ.get("SERVED_MODEL", "Qwen3-1.7B")
+
+_print_lock = threading.Lock()
+
+
+def log(msg):
+    with _print_lock:
+        print(f"[{time.strftime('%H:%M:%S')}] {msg}", flush=True)
+
+
+SYSTEM_PROMPTS = {
+    "goose_default": None,
+    "custom_short": "You are a concise assistant. Prefer short, direct answers.",
+    "custom_long": (
+        "You are a meticulous senior technical writer. Before answering, consider the "
+        "audience, the constraints imposed by the user and the structure of the input. "
+        "Prefer precise wording, define unusual terms, and close with one sentence that "
+        "states the main takeaway. Avoid filler, avoid hedging, and never invent facts. "
+        "If information is missing, state the assumption you made and continue."),
+}
+
+
+def post_meta(port, item):
+    meta = {
+        "run_id": item["id"],
+        "temperature": item["temperature"],
+        "top_p": item["top_p"],
+        "max_tokens": item["max_tokens"],
+        "presence_penalty": item["presence_penalty"],
+        "enable_thinking": item["thinking"] == "on",
+        "tool_choice": "none",
+    }
+    req = urllib.request.Request(
+        f"http://127.0.0.1:{port}/__meta",
+        data=json.dumps(meta).encode(),
+        headers={"Content-Type": "application/json"},
+    )
+    for _ in range(20):
+        try:
+            with urllib.request.urlopen(req, timeout=5) as r:
+                r.read()
+            return True
+        except Exception:
+            time.sleep(0.3)
+    return False
+
+
+def goose_cmd(item, goose_bin, extra):
+    cmd = [goose_bin, "run", "-t", item["prompt"],
+           "--max-turns", "1", "--no-session", "--quiet",
+           "--output-format", "json"]
+    cmd += ["--no-profile"]
+    sysmsg = SYSTEM_PROMPTS.get(item.get("system_style", "goose_default"))
+    if sysmsg:
+        cmd += ["--system", sysmsg]
+    if item.get("tools") == "on":
+        cmd += ["--with-builtin", "developer"]
+    cmd += extra
+    return cmd
+
+
+def run_one(item, worker, port, logpath, args, offsets):
+    env = dict(os.environ)
+    env.update({
+        "GOOSE_PROVIDER": "openai",
+        "GOOSE_MODEL": MODEL,
+        "OPENAI_HOST": f"http://127.0.0.1:{port}",
+        "OPENAI_BASE_URL": f"http://127.0.0.1:{port}/v1",
+        "OPENAI_API_KEY": "sk-local",
+        "OPENAI_TIMEOUT": "180",
+        "GOOSE_MODE": item["goose_mode"],
+        "GOOSE_TEMPERATURE": str(item["temperature"]),
+        "GOOSE_MAX_TOKENS": str(item["max_tokens"]),
+        "GOOSE_CONTEXT_LIMIT": str(args.context_limit),
+        "GOOSE_DISABLE_KEYRING": "1",
+        "GOOSE_CLI_SHOW_COST": "0",
+        "RUST_LOG": "error",
+    })
+    # Qwen3 thinking soft switch
+    env.setdefault("GOOSE_THINKING", item["thinking"])
+
+    post_meta(port, item)
+    t0 = time.time()
+    ok, err = True, None
+    try:
+        p = subprocess.run(goose_cmd(item, args.goose_bin, args.goose_extra),
+                           env=env, capture_output=True, text=True,
+                           timeout=args.timeout)
+        if p.returncode != 0:
+            ok, err = False, (p.stderr or p.stdout)[-800:]
+    except subprocess.TimeoutExpired:
+        ok, err = False, "timeout"
+    dt = time.time() - t0
+
+    # collect proxy records for this run id
+    recs = []
+    try:
+        with open(logpath, "r", encoding="utf-8") as f:
+            f.seek(offsets.get(logpath, 0))
+            for line in f:
+                try:
+                    o = json.loads(line)
+                except Exception:
+                    continue
+                if o.get("run_id") == item["id"]:
+                    recs.append(o)
+            offsets[logpath] = f.tell()
+    except FileNotFoundError:
+        pass
+
+    if not recs:
+        return {"run_id": item["id"], "ok": False, "error": err or "no proxy record",
+                "wall_s": round(dt, 2)}
+    used = recs[-1]
+    msgs = used["request"].get("messages", [])
+    sys_chars = sum(len(m.get("content") or "") for m in msgs if m.get("role") == "system")
+    usr_chars = sum(len(m.get("content") or "") for m in msgs if m.get("role") != "system")
+    usage = used.get("usage") or {}
+    return {
+        "run_id": item["id"],
+        "ok": ok,
+        "error": err,
+        "wall_s": round(dt, 2),
+        "latency": round(float(used.get("latency", 0)), 3),
+        "prompt_tokens": usage.get("prompt_tokens"),
+        "completion_tokens": usage.get("completion_tokens"),
+        "finish_reason": used.get("finish_reason"),
+        "n_messages": len(msgs),
+        "n_tool_defs": len(used["request"].get("tools") or []),
+        "tool_schema_chars": len(json.dumps(used["request"].get("tools") or [])),
+        "request_messages_chars": sys_chars + usr_chars,
+        "system_chars": sys_chars,
+        "user_chars": usr_chars,
+        "response_text": used.get("response_text", ""),
+        "request_params": {k: used["request"].get(k) for k in
+                           ("temperature", "top_p", "max_tokens", "presence_penalty",
+                            "stream", "chat_template_kwargs", "extra_body")},
+        "rendered_messages": msgs,
+        "t_request": used.get("t0"),
+    }
+
+
+def worker(wid, work_q, args, results_lock, out_f, done_ids, offsets):
+    port = args.proxy_base_port + wid
+    logpath = f"{args.proxy_log_dir}/proxy_{port}.jsonl"
+    while True:
+        try:
+            item = work_q.get_nowait()
+        except queue.Empty:
+            return
+        try:
+            row = run_one(item, wid, port, logpath, args, offsets)
+        except Exception as e:  # noqa: BLE001
+            row = {"run_id": item["id"], "ok": False, "error": f"exception: {e}"}
+        with results_lock:
+            out_f.write(json.dumps(row, ensure_ascii=False) + "\n")
+            out_f.flush()
+            n = len(done_ids) + 1
+            done_ids.add(item["id"])
+        if n % 25 == 0:
+            log(f"progress {n}/{args.total}  (last ok={row.get('ok')} "
+                f"out_tok={row.get('completion_tokens')})")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--prompts", default="data/prompts.jsonl")
+    ap.add_argument("--out", default="results/merged.jsonl")
+    ap.add_argument("--workers", type=int, default=10)
+    ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--offset", type=int, default=0)
+    ap.add_argument("--proxy-base-port", type=int, default=9101)
+    ap.add_argument("--proxy-log-dir", default="logs")
+    ap.add_argument("--goose-bin", default=os.path.expanduser("~/.local/bin/goose"))
+    ap.add_argument("--goose-extra", nargs="*", default=[])
+    ap.add_argument("--timeout", type=float, default=300)
+    ap.add_argument("--context-limit", type=int, default=32768)
+    ap.add_argument("--require-ok", action="store_true")
+    args = ap.parse_args()
+
+    items = [json.loads(l) for l in open(args.prompts, encoding="utf-8")]
+    items = items[args.offset:]
+    if args.limit:
+        items = items[:args.limit]
+
+    os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)
+    os.makedirs(args.proxy_log_dir, exist_ok=True)
+
+    done_ids, ok_rows = set(), {}
+    if os.path.exists(args.out):
+        for l in open(args.out, encoding="utf-8"):
+            try:
+                o = json.loads(l)
+            except Exception:
+                continue
+            if o.get("ok") or not args.require_ok:
+                done_ids.add(o["run_id"])
+                ok_rows[o["run_id"]] = o
+    todo = [i for i in items if i["id"] not in done_ids]
+    args.total = len(items)
+    log(f"{len(items)} items, {len(done_ids)} already done, {len(todo)} to run")
+
+    q = queue.Queue()
+    for it in todo:
+        q.put(it)
+    lock = threading.Lock()
+    offsets = {}
+    with open(args.out, "a", encoding="utf-8") as out_f:
+        threads = [threading.Thread(target=worker, daemon=True,
+                                    args=(w, q, args, lock, out_f, done_ids, offsets))
+                   for w in range(args.workers)]
+        for t in threads:
+            t.start()
+        try:
+            for t in threads:
+                t.join()
+        except KeyboardInterrupt:
+            log("interrupted, partial results kept")
+    log("done")
+
+
+if __name__ == "__main__":
+    main()

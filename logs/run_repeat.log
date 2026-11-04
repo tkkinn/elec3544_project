@@ -1,0 +1,17 @@
+nohup: ignoring input
+[15:57:57] 360 items, 0 already done, 360 to run
+[15:58:06] progress 25/360  (last ok=True out_tok=35)
+[15:58:18] progress 50/360  (last ok=True out_tok=256)
+[15:58:30] progress 75/360  (last ok=True out_tok=206)
+[15:58:41] progress 100/360  (last ok=True out_tok=493)
+[15:58:49] progress 125/360  (last ok=True out_tok=20)
+[15:58:55] progress 150/360  (last ok=True out_tok=20)
+[15:59:04] progress 175/360  (last ok=True out_tok=19)
+[15:59:09] progress 200/360  (last ok=True out_tok=19)
+[15:59:16] progress 225/360  (last ok=True out_tok=256)
+[15:59:25] progress 250/360  (last ok=True out_tok=512)
+[15:59:34] progress 275/360  (last ok=True out_tok=482)
+[15:59:43] progress 300/360  (last ok=True out_tok=20)
+[15:59:52] progress 325/360  (last ok=True out_tok=79)
+[15:59:59] progress 350/360  (last ok=True out_tok=159)
+[16:00:05] done
