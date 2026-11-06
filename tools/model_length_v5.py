@@ -438,7 +438,7 @@ def main():
     # per thinking
     th = df["thinking"].values
     rows = []
-    for g in ("off", "on"):
+    for g in np.unique(th):
         m = th == g
         a = V.point_metrics(y[m], np.expm1(oof_log["v2 HistGBM-q50"][m, 0]))
         b = V.point_metrics(y[m], pred_nn[m])
@@ -488,10 +488,10 @@ def main():
         "## 3. 神经网络的分位数能力", "",
         f"`{best_nn}` 直接输出分布（3 个高斯的混合），可读任意分位数：", "",
         iv.round(4).to_markdown(index=False), "",
-        f"- **原生就已校准**：名义 80% 区间实测覆盖 "
+        f"- 名义 80% 区间实测覆盖 "
         f"{iv.coverage_raw.iloc[0]:.1%}、名义 50% 为 {iv.coverage_raw.iloc[1]:.1%}，"
         "几乎不需要 CQR 后处理（v2 的 HistGBM 分位数原始覆盖只有 64%，必须靠 CQR 拉回）。",
-        f"- 但区间更宽：{iv.width_raw.iloc[0]:.0f} token（v2 CQR 为 667），"
+        f"- 名义 80% 区间平均宽度为 {iv.width_raw.iloc[0]:.0f} token；"
         "属于「校准但不锐利」——它真的把长尾的不确定性算了进去。", "",
         "## 4. 分任务", "",
         gtask.round(2).to_markdown(), "",

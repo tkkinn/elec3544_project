@@ -1,6 +1,6 @@
 # LLM 输出长度实证研究：Goose × Qwen3-1.7B
 
-目标：在**单轮（one-shot）**输入的前提下，量化「任务类型 / 输入内容 / 输入长度 / 生成设置」等特征
+原始研究目标：在**单轮（one-shot）**输入的前提下，量化「任务类型 / 输入内容 / 输入长度 / 生成设置」等特征
 对 Qwen3-1.7B **输出 token 长度**的影响。
 
 ## 组件
@@ -22,6 +22,9 @@
 | `tools/model_length_v5.py` | v5：类别嵌入 MLP（MSE / pinball / 多分位数头）+ 混合密度网络 MDN + KNN/SVR / `reports/model_report_v5.md` |
 | `tools/accuracy_diagnostics.py` | 精度诊断：误差集中度、分档校准、分格 P50/P90 参考表 / `reports/accuracy_analysis.md` |
 | `tools/model_length_v6.py` | v6：识别双峰「思考/不思考」开关 + 门控两段式模型 / `reports/model_report_v6.md` |
+| `tools/estimate_from_prefix.py` | 离线回测：观察生成文本前缀并调用本地 Qwen tokenizer 计数，预测最终累计输出长度 / `runs/thinking_on_20261106/reports/prefix_estimate/` |
+| `tools/build_thinking_report.py` | 生成全 thinking 重采实验的 PDF 报告 |
+| `tools/build_best_prefix_report.py` | 生成只介绍最终最佳前缀方法的精简 PDF / `runs/thinking_on_20261106/reports/best_prefix_method_report.pdf` |
 
 ## 流水线
 
@@ -31,14 +34,14 @@
     --max-model-len 16384 --gpu-memory-utilization 0.5 --port 8000
 
 # 2. 生成数据
-python3 tools/gen_data.py --n 5400 --out data/prompts.jsonl
+python3 tools/gen_data.py --n 5400 --thinking random --out data/prompts.jsonl
 
 # 3. 启动 per-worker 日志代理
 .venv/bin/python tools/start_proxies.py --workers 10 --base-port 9101
 
 # 4. 跑实验（可反复执行，自动跳过已完成）
 .venv/bin/python tools/run_goose.py --workers 10 --prompts data/prompts.jsonl \
-    --out results/merged.jsonl --proxy-base-port 9101
+    --out results/merged.jsonl --proxy-base-port 9101 --max-turns 1
 
 # 5. 统计
 .venv/bin/python tools/analyze.py
@@ -83,6 +86,18 @@ PYTHONPATH=tools .venv/bin/python tools/reliability.py
 # 14. v6：利用「要不要思考」的隐式开关（门控两段式）
 .venv/bin/python tools/model_length_v6.py
 #   -> reports/model_report_v6.md, reports/model_v6/*.csv, reports/figs_model_v6/*.png
+
+# 15. thinking 全开实验：离线回测生成中途前缀能否改善预测
+.venv/bin/python tools/estimate_from_prefix.py
+#   -> runs/thinking_on_20261106/reports/prefix_estimate/
+
+# 16. 生成或更新全 thinking 实验 PDF（包含前缀回测结果）
+.venv/bin/python tools/build_thinking_report.py
+#   -> runs/thinking_on_20261106/reports/thinking_on_experiment_report.pdf
+
+# 17. 只报告最终最佳的前缀估计方法
+.venv/bin/python tools/build_best_prefix_report.py
+#   -> runs/thinking_on_20261106/reports/best_prefix_method_report.pdf
 ```
 
 ## 研究特征（自变量）
@@ -117,13 +132,19 @@ PYTHONPATH=tools .venv/bin/python tools/reliability.py
 
 ## 输出
 
-- `results/merged.jsonl` — 每条样本：实测 `prompt_tokens` / `completion_tokens` / `finish_reason` /
-  时延 / 服务端最终请求参数
+- `results/merged.jsonl` — 每条样本累计所有 Agent 请求的 `prompt_tokens` /
+  `completion_tokens` / `total_tokens`；建模目标为累计 `total_tokens - prompt_tokens`
+  （包含 thinking token）；任一请求触顶即标记为截断
 - `logs/proxy_*.jsonl` — 原始请求（含 Goose 渲染后的完整 system+user 消息）
 - `reports/summary.md`、`reports/*.csv`、`reports/figs/*.png`
 
 ## 注意事项
 
-- 所有运行均为 **`--max-turns 1` + `--no-session`**，即"每次任务只有一次总输入"。
+- 原始对照实验使用 **`--max-turns 1` + `--no-session`**。thinking 全开重跑保存在
+  `runs/thinking_on_20261106/`：5400 条任务、`thinking=on`、最多 20 轮。
 - 达到 `max_tokens` 的样本在分析中单独标记（`finish_reason=length`，右删失）。
 - 采样参数由代理按 `/__meta` 强制注入，避免 Goose 版本差异导致设置失效。
+- `gen_data.py --thinking on` 可生成 thinking 全开的数据集；`run_goose.py --max-turns N`
+  可调整每条 Agent 任务的轮数上限（默认 `1`）。采集器仍通过 `tool_choice=none` 禁止工具调用。
+- 每条任务的目标 token 数为所有 Agent 请求累计的 `total_tokens - prompt_tokens`，
+  因此包括 thinking token、排除输入 token。

@@ -1,0 +1,180 @@
+===== 2026-11-06T12:56:34+08:00 model_length.py =====
+== 1. loading & cleaning ==
+                     step    n  dropped
+          raw merged runs 5400        0
+            dedupe run_id 5400        0
+drop still censored @8192 5260      140
+        drop y < 2 tokens 5260        0
+final n=5260  mean=1020  median=675
+  fig -> reports/figs_model/01_cleaning.png
+
+== 2. PCA(95%) ==
+  fig -> reports/figs_model/02_pca_variance.png
+encoded features=72 -> 30 PCs (0.9541 of variance)
+  fig -> reports/figs_model/03_pca_scatter.png
+  fig -> reports/figs_model/04_pca_loadings.png
+
+== 3. cross-validation ==
+  Baseline (median)        MAE=  645.5  R2=-0.118  R2log=-0.008  rho=-0.026
+  Ridge (PCA95)            MAE=  585.5  R2=0.077  R2log=0.266  rho=0.513
+  Ridge (no PCA)           MAE=  554.4  R2=0.134  R2log=0.303  rho=0.583
+  RandomForest (PCA95)     MAE=  560.4  R2=0.101  R2log=0.299  rho=0.526
+  RandomForest (no PCA)    MAE=  529.1  R2=0.174  R2log=0.363  rho=0.588
+  HistGBM (PCA95)          MAE=  569.3  R2=0.102  R2log=0.296  rho=0.514
+  HistGBM (no PCA)         MAE=  529.7  R2=0.182  R2log=0.370  rho=0.601
+                           MAE      RMSE     R2  R2_log  Spearman    MedAE    MAPE%
+model                                                                              
+RandomForest (no PCA)  529.104   911.248  0.174   0.363     0.588  290.194  191.964
+HistGBM (no PCA)       529.703   907.019  0.182   0.370     0.601  294.620  195.101
+Ridge (no PCA)         554.392   933.139  0.134   0.303     0.583  319.768  202.333
+RandomForest (PCA95)   560.374   950.473  0.101   0.299     0.526  313.805  202.935
+HistGBM (PCA95)        569.284   950.109  0.102   0.296     0.514  332.273  203.255
+Ridge (PCA95)          585.516   963.292  0.077   0.266     0.513  349.640  204.447
+Baseline (median)      645.457  1060.171 -0.118  -0.008    -0.026  336.500  345.805
+  fig -> reports/figs_model/05_cv_metrics.png
+
+best by CV MAE: RandomForest (no PCA)
+
+== 4. holdout evaluation ==
+    MAE    RMSE   R2  R2_log  Spearman   MedAE   MAPE%                 model
+520.607 899.304 0.18   0.367     0.596 280.828 192.745 RandomForest (no PCA)
+  fig -> reports/figs_model/06_pred_vs_actual.png
+  fig -> reports/figs_model/07_residuals.png
+  fig -> reports/figs_model/08_permutation_importance.png
+  fig -> reports/figs_model/09_error_by_task.png
+  fig -> reports/figs_model/10_prediction_interval.png
+  fig -> reports/figs_model/11_learning_curve.png
+
+-> reports/model_report.md
+-> reports/model/*.csv, reports/figs_model/*.png
+===== 2026-11-06T12:57:08+08:00 model_length_v2.py =====
+== cleaning (v1 pipeline) ==
+n=5260  median=675  mean=1020
+
+== 5-fold CV ==
+  fold 1/5 done
+  fold 2/5 done
+  fold 3/5 done
+  fold 4/5 done
+  fold 5/5 done
+                                  MAE    MedAE  logMAE  within_2x  R2_log  Spearman
+variant                                                                            
+v2: HGB / q50 split-thinking  502.506  276.728   0.639      0.715   0.342     0.627
+v2: HGB / q50 (extra feats)   502.506  276.728   0.639      0.715   0.342     0.627
+v1: RF / SE-log               529.104  290.194   0.674      0.668   0.363     0.588
+v1: HGB / SE-log              529.703  294.620   0.673      0.672   0.370     0.601
+
+== figures ==
+  fig -> reports/figs_model_v2/01_ablation.png
+  fig -> reports/figs_model_v2/02_quantile_calibration.png
+  fig -> reports/figs_model_v2/03_prediction_interval.png
+  fig -> reports/figs_model_v2/04_pred_vs_actual.png
+  fig -> reports/figs_model_v2/05_error_by_task.png
+  fig -> reports/figs_model_v2/06_bias_by_length.png
+  fig -> reports/figs_model_v2/07_per_thinking.png
+
+-> reports/model_report_v2.md
+-> reports/model_v2/*.csv, reports/figs_model_v2/*.png
+===== 2026-11-06T12:57:38+08:00 model_length_v3.py =====
+n=5260  lp available=100.0%  self-estimate ok=99.0%
+
+== 5-fold paired CV ==
+  fold 1/5 done
+  fold 2/5 done
+  fold 3/5 done
+  fold 4/5 done
+  fold 5/5 done
+                        MAE    MedAE  logMAE  within_2x  R2_log  Spearman
+variant                                                                  
+v3 = v2 + both      498.648  272.190   0.635      0.719   0.350     0.636
+v2 + perplexity     499.596  268.414   0.637      0.717   0.347     0.633
+v2 baseline         502.506  276.728   0.639      0.715   0.342     0.627
+v2 + self-estimate  503.588  277.067   0.641      0.714   0.343     0.626
+
+best: v3 = v2 + both
+
+== figures ==
+  fig -> reports/figs_model_v3/01_feature_ablation.png
+  fig -> reports/figs_model_v3/02_new_signals.png
+  fig -> reports/figs_model_v3/03_pred_vs_actual.png
+  fig -> reports/figs_model_v3/05_permutation_importance.png
+  fig -> reports/figs_model_v3/04_error_by_task.png
+
+-> reports/model_report_v3.md
+===== 2026-11-06T12:58:00+08:00 model_length_v4.py =====
+  fold 1/5 done
+  fold 2/5 done
+  fold 3/5 done
+  fold 4/5 done
+  fold 5/5 done
+                       MAE    MedAE  logMAE  within_2x  R2_log  Spearman
+variant                                                                 
+v2 + emb mean/32   501.819  274.193   0.643      0.715   0.342     0.630
+v2 baseline        502.506  276.728   0.639      0.715   0.342     0.627
+v2 + emb mean/128  502.620  275.566   0.651      0.709   0.332     0.628
+v2 + emb mean/64   502.705  273.262   0.646      0.712   0.339     0.628
+v2 + emb last/64   506.981  288.074   0.653      0.709   0.339     0.623
+v2 + RF-abs blend  507.437  277.319   0.644      0.706   0.363     0.626
+emb mean/64 only   576.296  316.148   0.768      0.665   0.054     0.415
+
+  isotonic check (eval half only):
+                                 MAE    MedAE  logMAE  within_2x
+variant                                                         
+v2 (same half, no isotonic)  498.622  270.709   0.624      0.721
+v2 + isotonic recalibration  521.691  276.601   0.652      0.693
+
+best: v2 + emb mean/32  (MAE 501.8 vs 502.5)
+  fig -> reports/figs_model_v4/01_ablation.png
+  fig -> reports/figs_model_v4/02_embedding_space.png
+  fig -> reports/figs_model_v4/03_pred_vs_actual.png
+  fig -> reports/figs_model_v4/04_error_by_task.png
+-> reports/model_report_v4.md
+===== 2026-11-06T13:00:32+08:00 model_length_v5.py =====
+n=5260  device=cuda
+  fold 1/5 in 7s
+  fold 2/5 in 5s
+  fold 3/5 in 4s
+  fold 4/5 in 5s
+  fold 5/5 in 5s
+
+                    MAE    MedAE  logMAE  within_2x  R2_log  Spearman
+model                                                                
+v2 HistGBM-q50  502.506  276.728   0.639      0.715   0.342     0.627
+SVR-RBF         518.857  297.891   0.663      0.687   0.335     0.611
+MDN-k3          530.555  295.397   0.687      0.678   0.284     0.584
+MLP-q50         542.258  315.407   0.696      0.660   0.297     0.573
+MLP-multiQ      555.452  300.173   0.713      0.645   0.290     0.570
+KNN-50          582.550  329.941   0.772      0.635   0.155     0.443
+MLP-MSE         591.040  335.551   0.759      0.601   0.258     0.526
+
+best overall: v2 HistGBM-q50 (502.5) | best neural: MDN-k3 (530.6)
+  fig -> reports/figs_model_v5/03_calibration.png
+
+== figures ==
+  fig -> reports/figs_model_v5/01_model_comparison.png
+  fig -> reports/figs_model_v5/02_training_curves.png
+  fig -> reports/figs_model_v5/04_pred_vs_actual.png
+  fig -> reports/figs_model_v5/05_error_by_task.png
+-> reports/model_report_v5.md
+===== 2026-11-06T13:01:03+08:00 model_length_v6.py =====
+  fold done (8..5254)
+  fold done (6..5259)
+  fold done (0..5258)
+  fold done (1..5253)
+  fold done (3..5257)
+                       MAE    MedAE  logMAE  within_2x  R2_log  Spearman
+model                                                                   
+v2 baseline        502.506  276.728   0.639      0.715   0.342     0.627
+v6 gated two-part  493.309  279.376   0.617      0.741   0.325     0.632
+
+MAE(v2) - MAE(v6) = 9.20 token, 95% CI [4.50, 14.01]
+logMAE  delta = +0.0221, 95% CI [+0.0141, +0.0302]
+hit-rate delta = -0.0262, 95% CI [-0.0342, -0.0188]
+mode classifier AUC = 0.884
+  fig -> reports/figs_model_v6/01_bimodality.png
+  fig -> reports/figs_model_v6/02_mode_roc.png
+  fig -> reports/figs_model_v6/03_gate_sensitivity.png
+  fig -> reports/figs_model_v6/04_where_gain.png
+  fig -> reports/figs_model_v6/05_pred_vs_actual.png
+-> reports/model_report_v6.md
+===== 2026-11-06T13:01:17+08:00 all models complete =====

@@ -1,0 +1,14 @@
+task_type,on
+classify,1396.1
+code_explain,633.0
+code_fix,1475.0
+code_generate,1186.4
+creative,613.4
+data_analysis,2099.9
+extract_json,1437.4
+math,1835.5
+plan,618.3
+qa,1123.9
+rewrite,1057.2
+summarize,875.0
+translate,1083.5

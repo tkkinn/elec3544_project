@@ -1,0 +1,12 @@
+{
+  "sources": {
+    "uncapped_replacement": 2593,
+    "main_run": 2666
+  },
+  "skipped": {
+    "main_trace_mismatch": 1
+  },
+  "clean_training_rows": 5260,
+  "aligned_trace_rows": 5259,
+  "prefix_64_rows": 5155
+}

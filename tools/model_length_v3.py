@@ -123,7 +123,8 @@ def fig_relation(df):
     fig, axes = plt.subplots(1, 2, figsize=(11.5, 4.5))
 
     ax = axes[0]
-    for g, c in [("off", C_MUTED), ("on", C_ACC)]:
+    for i, g in enumerate(pd.unique(df["thinking"])):
+        c = {"off": C_MUTED, "on": C_ACC}.get(g, plt.get_cmap("tab10")(i))
         m = df["thinking"] == g
         ax.scatter(df.loc[m, "lp_ppl"], df.loc[m, "y"], s=4, alpha=0.35,
                    color=c, label=f"thinking={g}")
@@ -135,7 +136,8 @@ def fig_relation(df):
 
     ax = axes[1]
     d = df.dropna(subset=["se_tokens"])
-    for g, c in [("off", C_MUTED), ("on", C_ACC)]:
+    for i, g in enumerate(pd.unique(d["thinking"])):
+        c = {"off": C_MUTED, "on": C_ACC}.get(g, plt.get_cmap("tab10")(i))
         m = d["thinking"] == g
         ax.scatter(d.loc[m, "se_tokens"], d.loc[m, "y"], s=4, alpha=0.35,
                    color=c, label=f"thinking={g}")
@@ -249,7 +251,7 @@ def main():
 
     # per thinking group
     rows = []
-    for g in ("off", "on"):
+    for g in np.unique(th):
         m = th == g
         a = V.point_metrics(y[m], oof["v2 baseline"][m])
         b = V.point_metrics(y[m], oof[best][m])
@@ -315,7 +317,7 @@ def main():
         f"（{100 * (1 - b.MAE / v2.MAE):.1f}%），"
         f"±2 倍命中率 {v2.within_2x:.1%} → **{b.within_2x:.1%}**。",
         "- 这验证了 v2 的判断：**瓶颈是特征，不是数据量或噪声**"
-        "（ICC=0.908 已排除采样随机性）。",
+        "；本轮数据未包含重复任务，不能估计重复采样的方差占比。",
         "- 代价：预测时需要多一次模型前向（logprob 或自估），"
         "适合离线批量规划/预算场景；在线场景可用自估（一次短生成）为主。",
         "",

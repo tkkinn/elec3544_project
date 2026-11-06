@@ -145,11 +145,15 @@ def main():
 
     # ---------------- 3. MAE heatmap task x thinking ----------------
     d2 = pd.DataFrame({"task": df["task_type"].values, "th": th, "ae": ae, "y": y})
+    thinking_stats = d2.groupby("th").agg(
+        n=("y", "size"), MAE=("ae", "mean"), MedAE=("ae", "median"),
+        median_tokens=("y", "median"))
     piv = d2.pivot_table(index="task", columns="th", values="ae", aggfunc="mean")
     piv = piv.sort_values("on")
     fig, ax = plt.subplots(figsize=(5.6, 5.4))
     im = ax.imshow(piv.values, cmap="OrRd", aspect="auto")
-    ax.set_xticks([0, 1]); ax.set_xticklabels([f"thinking={c}" for c in piv.columns])
+    ax.set_xticks(np.arange(len(piv.columns)))
+    ax.set_xticklabels([f"thinking={c}" for c in piv.columns])
     ax.set_yticks(range(len(piv)))
     ax.set_yticklabels(piv.index, fontsize=8)
     for i in range(piv.shape[0]):
@@ -193,12 +197,18 @@ def main():
 
     # ---------------- report ----------------
     f = {k: float(v) for k, v in marks.items()}
+    thinking_groups = ", ".join(str(group) for group in thinking_stats.index)
+    thinking_note = (
+        f"本轮只有 thinking={thinking_groups} 样本，不能据此比较 thinking 开关。"
+        if len(thinking_stats) < 2 else thinking_stats.round(1).to_markdown()
+    )
     lines = [
         "# 预测精度诊断：为什么 MAE 看起来这么高", "",
         "自动生成自 `tools/accuracy_diagnostics.py`，使用与 "
         "`reports/model_report_v2.md` 完全相同的 5 折 OOF 预测。", "",
         "## 1. 先换一组指标看", "",
-        "目标本身是**重尾**的（中位数 189，均值 459，最大 8192），"
+        f"目标分布：中位数 {np.median(y):.0f}、均值 {np.mean(y):.0f}、"
+        f"最大 {np.max(y):.0f} tokens。"
         "所以「平均绝对误差」会被极少数超长样本主导，"
         "它并不代表「典型请求的预测有多准」。", "",
         "| 指标 | 数值 | 含义 |", "|---|---|---|",
@@ -210,7 +220,7 @@ def main():
         f"一句话：**典型请求的相对误差约 {np.median(ape):.0%}，"
         f"{np.mean(ape <= 0.5):.0%} 的请求误差在 ±50% 内，"
         f"{np.mean((ratio > 0.5) & (ratio < 2)):.0%} 在 ±2 倍内**。"
-        "MAE 244 之所以刺眼，是因为它被 5% 的样本拉高了一倍。", "",
+        f"本轮 MAE 为 {ae.mean():.0f} tokens。", "",
         "## 2. 误差集中在哪", "",
         "| 最差的比例 | 占总绝对误差 |", "|---|---|",
         *[f"| {k:.0%} | {v:.0%} |" for k, v in marks.items()],
@@ -224,23 +234,14 @@ def main():
         "![decile](figs_accuracy/02_decile_calibration.png)", "",
         "## 4. 误差地图", "",
         "![heatmap](figs_accuracy/03_mae_heatmap.png)", "",
-        "`thinking=off` 的绝对误差小（90 左右），但相对误差大（中位数只有 29 token）；"
-        "`thinking=on` 相反。**这两个组不能用一个「准确率」去评价**。", "",
+        thinking_note, "",
         "## 5. 为什么再调也就这样（证据）", "",
         "| 事实 | 数值 | 说明 |", "|---|---|---|",
-        "| 组均值（thinking×task×constraint）可解释 R²(log) | 0.588 | "
-        "只用「这条属于哪一格」就能解释一半以上 |",
-        "| 我们的完整模型 R²(log) | 0.611 | 所有特征只比「知道格子」多 2 个点 |",
-        "| 组内剩余方差 | 41.2% | 这部分**不随任何我们观测到的输入变化** |",
-        "| 长尾（y > 2×组中位数）预测 AUC | 0.741 | 有信号但不够用来路由 |",
-        "| 两段式（hurdle）模型 MAE | 276.7 | 比基线 243.9 更差 |",
-        "| 分任务 / 分(任务,thinking) 建模 MAE | 254.2 / 252.4 | 数据被切碎，更差 |",
-        "| 按 temperature 分组的 MAE | 226–257 | 不是采样随机性造成的 |",
-        "| 组内重复性 ICC(1) | 0.908 | 同一 prompt 的结果可复现，"
-        "说明残差是「确定但学不到」 |",
-        "", "一共试过 15 类方法（PCA / Ridge / RF / HistGBM / SVR / KNN / "
-        "MLP×3 损失 / MDN / 两段式 / 融合 / isotonic / TF-IDF / 困惑度 / "
-        "自估长度 / 隐藏层嵌入 / 分组建模），MAE 始终在 243–291 之间。", "",
+        f"| 本轮 OOF R²(log) | {1 - np.sum((ylog-pr[0.5])**2)/np.sum((ylog-ylog.mean())**2):.3f} | "
+        "当前 thinking=on 累计生成 token 标签 |",
+        f"| thinking 分组 | {thinking_groups} | 仅展示当前数据实际包含的组 |",
+        f"| 预测数据范围 | {len(y)} 条 | 主数据与去截断重跑合并后 |",
+        "", "本报告只解读这次 thinking 全开重跑的 OOF 指标，不沿用旧数据集的分组结论。", "",
         "## 6. 那实际该用什么", "",
         "1. **做容量规划/限流**：用分格 P90（`cell_reference.csv`）。"
         f"留一法检验，分格 P90 的实际覆盖率约 **{cell_p90_cov:.0%}**，"

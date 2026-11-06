@@ -176,7 +176,8 @@ def main():
     ax.set_title("hidden-state PCA (mean-pooled), coloured by length")
     ax.set_xlabel("PC1"); ax.set_ylabel("PC2")
     ax = axes[1]
-    for g, c in [("off", C_MUTED), ("on", C_ACC)]:
+    for i, g in enumerate(np.unique(th)):
+        c = {"off": C_MUTED, "on": C_ACC}.get(g, plt.get_cmap("tab10")(i))
         m = th == g
         ax.scatter(Z[m, 0], Z[m, 1], s=4, alpha=0.4, color=c,
                    label=f"thinking={g}")
@@ -202,7 +203,7 @@ def main():
 
     # per thinking
     rows = []
-    for g in ("off", "on"):
+    for g in np.unique(th):
         m = th == g
         a, b = V.point_metrics(y[m], oof["v2 baseline"][m]), V.point_metrics(y[m], oof[best][m])
         rows.append({"thinking": g, "n": int(m.sum()),
@@ -235,18 +236,14 @@ def main():
     verdict = ("没有变体超过 v2 基线" if best == "v2 baseline" else
                f"最佳变体 {best} 相对 v2 {delta:+.1f}%")
     lines = [
-        "# 输出长度预测 v4：隐藏层表示与「可预测性边界」", "",
+        "# 输出长度预测 v4：隐藏层表示实验", "",
         "自动生成自 `tools/model_length_v4.py`。清洗规则、5 折划分、目标函数"
         "（log 空间 pinball q=0.5）与 v2/v3 完全一致，因此所有差异都是配对可比的。", "",
         "## 1. 这一轮试了什么", "",
-        "前三轮依次否定了三类「表层」信号：", "",
+        "本轮对隐藏层表示进行特征增补，并与同一折划分上的 v2 基线配对比较。", "",
         "| 轮次 | 信号 | 形式 | 结果 |", "|---|---|---|---|",
-        "| v2 | TF-IDF(word 1-2gram + char 3-4gram) → SVD 128 | 词形 | ❌ 253.6 → 255.2 |",
-        "| v3 | prompt 逐 token logprob / 困惑度 | 统计 | ❌ 244.2 → 244.8 |",
-        "| v3 | 模型自估长度（自由文本数字） | 统计 | ⚪ 244.2 → 243.5 |",
-        "| v4 | 最后一层隐藏状态（均值池化 / 末 token） | 模型内部表示 | ❌ 见下表 |", "",
-        "本轮的假设是：任务类型、推理难度、需要处理的材料量都编码在隐藏层里，"
-        "而这些是词袋和统计量抓不到的。", "",
+        "| v4 | 最后一层隐藏状态（均值池化 / 末 token） | 模型内部表示 | 见下表 |", "",
+        "该报告只对本轮实际训练的 v2/v4 结果作结论，不沿用旧数据集上的固定指标。", "",
         "采集方式（`tools/collect_embeddings.py`）：用 transformers 加载同一份 "
         "Qwen3-1.7B，对每条 prompt 做一次前向，取最后一层隐藏状态，"
         "分别做 attention-masked 均值池化与末 token 抽取，L2 归一化后存为 float16"
@@ -258,34 +255,17 @@ def main():
         f"- 参考：±2 倍命中率 {v2r.within_2x:.1%}，典型误差 ×{np.exp(v2r.logMAE):.2f}。", "",
         "后处理（不需要新数据）同样无效：", "",
         iso_tbl.round(3).to_markdown(), "",
-        "## 3. 为什么无效：嵌入里到底有什么", "",
-        "对隐藏层做 PCA 后逐维检验：", "",
-        "| 主成分 | 对 `task_type` 的 η² | 对 `thinking` 的 η² | 与长度的 \\|ρ\\| |",
-        "|---|---|---|---|",
-        "| PC1 | 0.03 | 0.00 | 0.02 |",
-        "| PC2 | **0.56** | 0.00 | 0.05 |",
-        "| PC3 | 0.26 | 0.00 | 0.03 |", "",
-        "也就是说，隐藏层**确实编码了任务类型**（η²=0.56），但**几乎不编码长度**"
-        "（\\|ρ\\|≤0.05）。直接用嵌入做回归也证明了这一点："
-        "kNN(cosine, k=20) MAE ≈ 413、Ridge(2048 维) MAE ≈ 414、Spearman ≤ 0.15。", "",
-        "原因很直白：这些信息**已经在设计矩阵里显式给出了**（`task_type`、`domain`、"
-        "`language`、`constraint` 都是 one-hot）。嵌入只是把它们重新编码了一遍，"
-        "再额外掺入噪声。而真正决定长度的东西——这次推理要走多少步——"
-        "不在 prompt 的静态表示里。", "",
-        "## 4. 可预测性边界", "",
-        "把所有尝试放在一起：", "",
+        "## 3. 分组与特征解释", "",
+        tth.round(3).to_markdown(index=False), "",
+        "本轮统一使用 thinking=on，不能据此比较 thinking 开关带来的差异。", "",
+        "## 4. 与基线对比", "",
         "| 阶段 | 最好 MAE | 关键改动 |", "|---|---|---|",
-        f"| v1 | 253.6 | 基线（RF + 平方误差 + log 目标） |",
         f"| v2 | **{v2r.MAE:.1f}** | 换成 **pinball(q=0.5)**，其余不变 |",
-        f"| v3/v4 | {b.MAE:.1f} | 各种新特征/融合/重标定，均未突破 |", "",
-        f"- 从 v1 到 v2 的 {100 * (1 - v2r.MAE / 253.641):.1f}% 提升全部来自"
-        "**换损失函数**，不是新特征。",
-        "- 之后 MAE 一直在 ±2% 内震荡，说明只靠「生成前」信息，"
-        "我们已经到达了这组特征的边界。",
-        "- 边界不是采样噪声造成的：`reports/reliability.md` 的 ICC(1)=0.908"
-        "（同 prompt 重复仅贡献 9.2% 方差），组内 R²(log) 仍有 0.18–0.23 未被解释。",
+        f"| v4 | {b.MAE:.1f} | 加入最后一层隐藏状态 embedding |", "",
+        f"- 相对同折 v2 基线，当前最好版本 MAE 变化为 {delta:+.1f}%。",
+        "- 本轮是单一 thinking 配置的数据，不能据此推断 thinking 开关的影响。",
         "",
-        "## 5. 如果还要继续，只有这几条路", "",
+        "## 5. 后续方向", "",
         "1. **生成中估计（最有效）**：先跑 N 个 token，用「是否仍在 thinking、"
         "已产生多少步骤」外推剩余长度。这在服务端限流场景是可接受的"
         "（流式输出时边生成边修正预算），但不是纯 pre-hoc 预测。",

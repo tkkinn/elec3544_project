@@ -11,8 +11,9 @@ Pipeline
 4. Regression    : Ridge / RandomForest / HistGradientBoosting, K-fold CV
 5. Visualisation : reports/figs_model/*.png + reports/model_report.md
 
-Target: log1p(completion_tokens), models wrapped in TransformedTargetRegressor
-so all reported metrics are in *original token units*.
+Target: log1p(total generated tokens across agent requests), where each request's
+prompt tokens are excluded. Thinking tokens are included; metrics are in original
+token units.
 
 Usage:
     .venv/bin/python tools/model_length.py
@@ -242,7 +243,7 @@ def fig_cleaning(raw, df, funnel):
     fig, axes = plt.subplots(2, 2, figsize=(11, 6.4))
 
     ax = axes[0, 0]
-    ax.hist(np.log1p(raw["completion_tokens"]), bins=70, color="#a0aec0")
+    ax.hist(np.log1p(raw["out_len"]), bins=70, color="#a0aec0")
     ax.set_title(f"raw target (n={len(raw)}) - capped at max_tokens")
     ax.set_xlabel("log1p(output tokens)"); ax.set_ylabel("count")
 
@@ -266,13 +267,13 @@ def fig_cleaning(raw, df, funnel):
     raw_plot = raw.copy()
     raw_plot["cap"] = raw_plot["request_params"].apply(
         lambda d: d.get("max_tokens") if isinstance(d, dict) else np.nan)
-    data = [s["completion_tokens"].values for _, s in raw_plot.groupby("cap")]
+    data = [s["out_len"].values for _, s in raw_plot.groupby("cap")]
     labels = [f"{int(k)}" for k, _ in raw_plot.groupby("cap")]
     bp = ax.boxplot(data, tick_labels=labels, patch_artist=True, showfliers=False)
     for p in bp["boxes"]:
         p.set_facecolor("#bee3f8")
-    ax.set_title("observed length is censored by max_tokens")
-    ax.set_xlabel("max_tokens"); ax.set_ylabel("output tokens")
+    ax.set_title("cumulative generated tokens; any request may be capped")
+    ax.set_xlabel("per-request max_tokens"); ax.set_ylabel("generated tokens")
 
     save(fig, "01_cleaning.png")
 
@@ -319,7 +320,9 @@ def fig_pca_scatter(Z, df, pipe):
     ax.set_xlabel("PC1"); ax.set_ylabel("PC2")
 
     ax = axes[1]
-    for val, col in [("off", "#a0aec0"), ("on", C_ACC)]:
+    for i, val in enumerate(pd.unique(df["thinking"])):
+        col = {"off": "#a0aec0", "on": C_ACC}.get(
+            val, plt.get_cmap("tab10")(i))
         m = df["thinking"] == val
         ax.scatter(Z[m, 0], Z[m, 1], s=4, alpha=0.4, color=col,
                    label=f"thinking={val} (n={int(m.sum())})")
@@ -593,14 +596,24 @@ def main():
     pca_meta = diag.named_steps["pca"]
     cov_tbl = cv.round(3).to_markdown()
     hold_tbl = hold.round(3).to_markdown(index=False)
+    unc = dataio.load("data/prompts_uncapped.jsonl", "results/uncapped.jsonl")
+    still_censored = int(funnel.loc[
+        funnel["step"] == "drop still censored @8192", "dropped"].iloc[0])
+    thinking_values = set(df["thinking"].dropna().unique())
+    thinking_note = (
+        "本轮数据统一使用 thinking=on，无法从该数据估计 on/off 配置差异。"
+        if len(thinking_values) < 2 else
+        "按 thinking 分组的指标见 `metrics_per_thinking.csv`。"
+    )
     lines = [
         "# 输出长度预测模型：数据清洗 / PCA 降维 / 回归 / 可视化", "",
         f"自动生成自 `tools/model_length.py`（随机种子 {RNG}）。", "",
         "## 1. 目标与数据清洗", "",
-        "- 预测目标：**`completion_tokens`（去截断后）**，建模时取 `log1p`，"
-        "指标换算回原始 token 尺度。",
-        "- 截断处理：主实验中 1439 条被 `max_tokens` 命中（右删失），"
-        "用 8192 上限的重跑结果替换；8192 仍被截断的 67 条直接剔除。",
+        "- 预测目标：每条 Agent 任务所有请求的 **累计 `total_tokens - prompt_tokens`**"
+        "（包含 thinking token）；建模时取 `log1p`，指标换算回原始 token 尺度。",
+        f"- 截断处理：主实验中 {int(raw['truncated'].sum())} 条任务有请求命中"
+        f"`max_tokens`，使用 {len(unc)} 条 8192 上限重跑结果修正；"
+        f"重跑后仍被截断的 {still_censored} 条直接剔除。",
         "- `max_tokens` **不作为特征**（它是机械上限，不是内容驱动因素），"
         "避免模型学到“输出=上限”的捷径。", "",
         funnel.to_markdown(index=False), "",
@@ -618,8 +631,7 @@ def main():
         f"保留 **95%** 方差需要 **{pca_meta.n_components_}** 个主成分"
         f"（压缩到 {pca_meta.n_components_ / pca_meta.n_features_in_:.0%}）。",
         "- 由于 one-hot 特征方差低、信息分散，PCA 对本数据的压缩率有限，"
-        "但主成分仍主要捕获「thinking 模式 / 输入规模 / 任务类型」三个方向"
-        "（见 `04_pca_loadings.png`）。", "",
+        "主成分的主要方向见 `04_pca_loadings.png`。", "",
         "## 3. 交叉验证结果（5 折，OOF，原始 token 尺度）", "",
         cov_tbl, "",
         "## 4. 留出集（20%）", "",
@@ -649,20 +661,12 @@ def main():
         f"MAE ≈ {hold.MAE.iloc[0]:.0f} token（中位 {hold.MedAE.iloc[0]:.0f}）、"
         f"log 空间 R² = {hold.R2_log.iloc[0]:.3f}、Spearman = "
         f"{hold.Spearman.iloc[0]:.3f}。",
-        "- 输出长度的可预测性主要来自 **thinking 开关**（单独贡献约 200 token 的 MAE）、"
-        "任务类型与输出约束，输入长度次之。",
-        "- **注意 R²(log)=0.63 大部分来自 thinking 的二分**：分组后 "
-        "thinking=off 的 MAE≈94、thinking=on 的 MAE≈421，而组内 log 空间 R² 只有约 0.22。",
-        "- 与「thinking × task_type 中位数」查表启发式（MAE≈259）相比，"
-        "当前模型（MAE≈254）仅小幅领先；典型相对误差约 2 倍，"
-        "仅约 64% 的预测落在真值 ±2 倍内。",
-        "- `reports/reliability.md` 显示 ICC(1)=0.908（同一 prompt 重复仅贡献 9.2% 方差），"
-        "因此残差主要来自**特征不足**（缺少语义/难度信息），而不是采样噪声，"
-        "模型仍有明确提升空间。",
+        f"- {thinking_note}",
+        "- 任务类型、输入内容特征与生成设置的相对贡献见本次交叉验证和置换重要度结果。",
         "- PCA 95% 在本数据上并未显著提升精度（见 Ridge PCA vs no-PCA），"
         "它的价值在于可解释的二维投影；若只追求精度，直接使用原始特征更好。",
-        "- 若目标是「可用的长度预算」，建议改用**分位数/区间输出**（当前 80% 区间已校准到 79.8%，"
-        "但平均宽度 765 token），或按 thinking 分组建模。",
+        "- 若目标是「可用的长度预算」，建议采用**分位数/区间输出**；"
+        "由于本轮全部为 thinking=on，无法比较按 thinking 开关分组建模。",
         "",
         "数据文件：`reports/model/*.csv`；图表：`reports/figs_model/`。",
     ]

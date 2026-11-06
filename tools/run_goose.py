@@ -74,9 +74,9 @@ def post_meta(port, item):
     return False
 
 
-def goose_cmd(item, goose_bin, extra):
+def goose_cmd(item, goose_bin, extra, max_turns):
     cmd = [goose_bin, "run", "-t", item["prompt"],
-           "--max-turns", "1", "--no-session", "--quiet",
+           "--max-turns", str(max_turns), "--no-session", "--quiet",
            "--output-format", "json"]
     cmd += ["--no-profile"]
     sysmsg = SYSTEM_PROMPTS.get(item.get("system_style", "goose_default"))
@@ -112,7 +112,8 @@ def run_one(item, worker, port, logpath, args, offsets):
     t0 = time.time()
     ok, err = True, None
     try:
-        p = subprocess.run(goose_cmd(item, args.goose_bin, args.goose_extra),
+        p = subprocess.run(goose_cmd(item, args.goose_bin, args.goose_extra,
+                                     args.max_turns),
                            env=env, capture_output=True, text=True,
                            timeout=args.timeout)
         if p.returncode != 0:
@@ -142,21 +143,50 @@ def run_one(item, worker, port, logpath, args, offsets):
                 "wall_s": round(dt, 2)}
     used = recs[-1]
     msgs = used["request"].get("messages", [])
-    sys_chars = sum(len(m.get("content") or "") for m in msgs if m.get("role") == "system")
-    usr_chars = sum(len(m.get("content") or "") for m in msgs if m.get("role") != "system")
-    usage = used.get("usage") or {}
+    all_msgs = [m for rec in recs for m in rec["request"].get("messages", [])]
+    sys_chars = sum(len(m.get("content") or "") for m in all_msgs
+                    if m.get("role") == "system")
+    usr_chars = sum(len(m.get("content") or "") for m in all_msgs
+                    if m.get("role") != "system")
+    tool_defs = [tool for rec in recs for tool in rec["request"].get("tools", [])]
+    usages = [rec.get("usage") or {} for rec in recs]
+
+    def sum_usage(field):
+        values = [usage.get(field) for usage in usages]
+        if any(value is None for value in values):
+            return None
+        return sum(int(value) for value in values)
+
+    prompt_tokens = sum_usage("prompt_tokens")
+    completion_tokens = sum_usage("completion_tokens")
+    total_tokens = sum_usage("total_tokens")
+    if total_tokens is None and prompt_tokens is not None and completion_tokens is not None:
+        total_tokens = prompt_tokens + completion_tokens
+    tokens_ex_input = (
+        total_tokens - prompt_tokens
+        if total_tokens is not None and prompt_tokens is not None
+        else completion_tokens
+    )
     return {
         "run_id": item["id"],
         "ok": ok,
         "error": err,
+        "max_turns": args.max_turns,
         "wall_s": round(dt, 2),
         "latency": round(float(used.get("latency", 0)), 3),
-        "prompt_tokens": usage.get("prompt_tokens"),
-        "completion_tokens": usage.get("completion_tokens"),
-        "finish_reason": used.get("finish_reason"),
-        "n_messages": len(msgs),
-        "n_tool_defs": len(used["request"].get("tools") or []),
-        "tool_schema_chars": len(json.dumps(used["request"].get("tools") or [])),
+        "request_count": len(recs),
+        "prompt_tokens": prompt_tokens,
+        "completion_tokens": completion_tokens,
+        "total_tokens": total_tokens,
+        "tokens_ex_input": tokens_ex_input,
+        "finish_reason": (
+            "length" if any(rec.get("finish_reason") == "length" for rec in recs)
+            else used.get("finish_reason")
+        ),
+        "n_messages": len(all_msgs),
+        "n_tool_defs": len(tool_defs),
+        "tool_schema_chars": sum(
+            len(json.dumps(rec["request"].get("tools") or [])) for rec in recs),
         "request_messages_chars": sys_chars + usr_chars,
         "system_chars": sys_chars,
         "user_chars": usr_chars,
@@ -188,7 +218,7 @@ def worker(wid, work_q, args, results_lock, out_f, done_ids, offsets):
             done_ids.add(item["id"])
         if n % 25 == 0:
             log(f"progress {n}/{args.total}  (last ok={row.get('ok')} "
-                f"out_tok={row.get('completion_tokens')})")
+                f"tokens_ex_input={row.get('tokens_ex_input')})")
 
 
 def main():
@@ -204,8 +234,11 @@ def main():
     ap.add_argument("--goose-extra", nargs="*", default=[])
     ap.add_argument("--timeout", type=float, default=300)
     ap.add_argument("--context-limit", type=int, default=32768)
+    ap.add_argument("--max-turns", type=int, default=1)
     ap.add_argument("--require-ok", action="store_true")
     args = ap.parse_args()
+    if args.max_turns < 1:
+        ap.error("--max-turns must be at least 1")
 
     items = [json.loads(l) for l in open(args.prompts, encoding="utf-8")]
     items = items[args.offset:]

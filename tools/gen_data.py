@@ -338,7 +338,7 @@ def build_prompt(rng, task, language, domain, target_tokens, style, constraint, 
     return prompt
 
 
-def sample(n, seed=7):
+def sample(n, seed=7, thinking="random"):
     rng = random.Random(seed)
     tasks = list(TASK_SPECS)
     # length buckets, roughly log-uniform
@@ -379,6 +379,10 @@ def sample(n, seed=7):
         if language == "mixed":
             prompt = prompt + "\n\n" + zh_paragraph(rng, 1)
 
+        sampled_thinking = rng.choice(THINKING)
+        if thinking != "random":
+            sampled_thinking = thinking
+
         rows.append({
             "id": f"r{i:06d}",
             "task_type": task,
@@ -389,7 +393,7 @@ def sample(n, seed=7):
             "instruction_style": style,
             "constraint": constraint,
             "fewshot_k": fewshot_k,
-            "thinking": rng.choice(THINKING),
+            "thinking": sampled_thinking,
             "temperature": rng.choice(TEMPS),
             "top_p": rng.choice(TOP_PS),
             "max_tokens": rng.choice(MAX_TOKENS),
@@ -406,9 +410,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--n", type=int, default=5400)
     ap.add_argument("--seed", type=int, default=7)
+    ap.add_argument("--thinking", choices=("random", "on", "off"), default="random")
     ap.add_argument("--out", default="data/prompts.jsonl")
     a = ap.parse_args()
-    rows = sample(a.n, a.seed)
+    rows = sample(a.n, a.seed, a.thinking)
     os.makedirs(os.path.dirname(a.out), exist_ok=True)
     with open(a.out, "w", encoding="utf-8") as f:
         for r in rows:

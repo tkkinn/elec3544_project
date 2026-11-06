@@ -244,7 +244,9 @@ def main():
     因为那需要已经付出生成成本。</p>
 
     <div class="note"><b>定义。</b>给定请求 <code>x</code>，预测 <code>y</code> = 模型自然结束时的
-    <code>completion_tokens</code>。被 <code>max_tokens</code> 截断的观测视为右删失，
+    每条 Agent 任务所有请求的累计生成 token（累计 <code>total_tokens</code>
+    减去累计 <code>prompt_tokens</code>，包含 thinking token）。任一请求被
+    <code>max_tokens</code> 截断的观测视为右删失，
     需先修正（见 2.3）。</div>
 
     <h2>1.3　评价口径</h2>

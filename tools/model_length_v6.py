@@ -171,15 +171,17 @@ def main():
 
     # ---------------- figures ----------------
     # 1. the bimodality itself
-    fig, axes = plt.subplots(1, 2, figsize=(12, 4.3), sharey=True)
-    for ax, g in zip(axes, ("off", "on")):
+    groups = np.unique(df["thinking"].values)
+    fig, axes = plt.subplots(1, len(groups), figsize=(6 * len(groups), 4.3),
+                             squeeze=False, sharey=True)
+    for ax, g in zip(axes.ravel(), groups):
         s = df.loc[df.thinking == g, "y"]
         ax.hist(np.log1p(s), bins=70, color=C_MAIN if g == "off" else C_ACC)
         ax.axvline(np.log1p(SHORT), color="k", ls="--", lw=1)
         ax.set_title(f"thinking={g}  (n={len(s)}): "
                      f"{np.mean(s < SHORT):.1%} stay under {SHORT:.0f} tokens")
         ax.set_xlabel("log1p(output tokens)")
-    axes[0].set_ylabel("count")
+    axes[0, 0].set_ylabel("count")
     save(fig, "01_bimodality.png")
 
     # 2. ROC of the mode classifier
@@ -188,7 +190,7 @@ def main():
     ax.plot(fpr, tpr, color=C_MAIN, lw=1.8, label=f"P(y<{SHORT:.0f})  AUC={auc:.3f}")
     ax.plot([0, 1], [0, 1], "k--", lw=1)
     ax.set_xlabel("false positive rate"); ax.set_ylabel("true positive rate")
-    ax.set_title("the implicit think / no-think switch is predictable")
+    ax.set_title("short-output mode is predictable under configured thinking")
     ax.legend()
     save(fig, "02_mode_roc.png")
 
@@ -244,7 +246,7 @@ def main():
     # per thinking
     th = df["thinking"].values
     rows = []
-    for g in ("off", "on"):
+    for g in np.unique(th):
         m = th == g
         a, b = V.point_metrics(y[m], yb[m]), V.point_metrics(y[m], yg[m])
         rows.append({"thinking": g, "n": int(m.sum()),
@@ -256,66 +258,51 @@ def main():
 
     # ---------------- report ----------------
     r2, r6 = res.loc["v2 baseline"], res.loc["v6 gated two-part"]
+    thinking_rows = [
+        f"| thinking={row.thinking} | {int(row.n)} | "
+        f"{row.MAE_v2:.1f} | {row.MAE_v6:.1f} |"
+        for row in tth.itertuples()
+    ]
     lines = [
-        "# v6：利用模型「要不要思考」的隐式开关", "",
+        "# v6：thinking 开启时的短输出门控模型", "",
         "自动生成自 `tools/model_length_v6.py`，与 v2 同一套 5 折划分。", "",
-        "## 1. 为什么内容区分不了", "",
-        "在 26 个 (thinking × task) 格里，逐对计算「**内容相似度**」与"
-        "「**长度相似度**」的秩相关：", "",
-        "| 表示 | 平均 ρ（内容越像 → 长度越像） |", "|---|---|",
-        "| 隐藏层嵌入（Qwen3-1.7B 末层均值池化） | **−0.005** |",
-        "| 字符 n-gram TF-IDF → SVD | **+0.003** |", "",
-        "最直观的例子：`on|math` 里最像的一对 prompt（同一模板、各约 70 个算式，"
-        "字符相似度 0.9996）分别产出 **24** 和 **5041** token。", "",
-        "所以「具体内容」确实区分不了——**但原因不是内容没用，而是存在一个离散开关**。", "",
-        "## 2. 隐式开关：这次有没有进入思考", "",
-        "| 组 | n | y < 100 的比例 | y > 1000 的比例 | 中位数 |", "|---|---|---|---|---|",
-        f"| thinking=off | {(th == 'off').sum()} | {np.mean(y[th == 'off'] < SHORT):.1%} | "
-        f"{np.mean(y[th == 'off'] > 1000):.1%} | {np.median(y[th == 'off']):.0f} |",
-        f"| thinking=on | {(th == 'on').sum()} | {np.mean(y[th == 'on'] < SHORT):.1%} | "
-        f"{np.mean(y[th == 'on'] > 1000):.1%} | {np.median(y[th == 'on']):.0f} |", "",
-        "即使 `thinking=on`，也有约 11% 的请求直接被答掉（~24 token），"
-        "没有走思维链；`thinking=off` 也有 4.5% 的请求变成上千 token 的长篇。"
-        "**这个开关是双峰的根源，也是宽度跨度的来源。**", "",
-        f"好消息是它**可预测**：`P(y<{SHORT:.0f})` 的 AUC = **{auc:.3f}**"
-        "（分组后 0.872 / 0.785 / 0.813）。", "",
-        "## 3. 模型：门控两段式", "",
+        "## 1. 当前运行的建模范围", "",
+        f"本轮 {len(y)} 条样本均配置 `thinking=on`；因此不比较 thinking=on/off "
+        "两组，只评估开启 thinking 后是否出现短输出模式。", "",
+        f"`P(y<{SHORT:.0f})` 的 OOF AUC = **{auc:.3f}**。这里的 y 是每条 Agent "
+        "任务所有模型请求累计的 `total_tokens - prompt_tokens`，包含 thinking token。", "",
+        "## 2. 模型：门控两段式", "",
         "```",
         "p = P(short | x)",
         "ŷ = short_reg(x)   if p > 0.8",
         "    long_reg(x)    if p < 0.2",
         "    base_reg(x)    otherwise      # 不确定时退回单模型，避免灾难性误路由",
         "```", "",
-        "## 4. 结果（5 折 OOF）", "",
+        "## 3. 结果（5 折 OOF）", "",
         res.round(3).to_markdown(), "",
         f"- **MAE {r2.MAE:.1f} → {r6.MAE:.1f}**，配对 bootstrap 差值 "
         f"{diff:+.2f} token，95% CI [{lo_ci:+.2f}, {hi_ci:+.2f}]（{sig(lo_ci, hi_ci)}）。",
-        f"- logMAE {r2.logMAE:.3f} → {r6.logMAE:.3f}（差值 {ldiff:+.4f}，"
+        f"- logMAE {r2.logMAE:.3f} → {r6.logMAE:.3f}（改善 {ldiff:.4f}，"
         f"95% CI [{llo:+.4f}, {lhi:+.4f}]，{sig(llo, lhi)}）。",
         f"- ±2 倍命中率 {r2.within_2x:.1%} → {r6.within_2x:.1%}"
-        f"（提升 {-hdiff:.1%}，95% CI [{-hhi:.1%}, {-hlo:.1%}]，{sig(hlo, hhi)}）。",
+        f"（提升 {-hdiff * 100:.1f}pp，95% CI [{-hhi * 100:.1f}, "
+        f"{-hlo * 100:.1f}]pp，{sig(hlo, hhi)}）。",
         "", "### 门限敏感性（不是挑出来的）", "",
         sens.round(3).to_markdown(index=False), "",
-        "所有门限都在 240–244 之间，说明收益来自机制本身，而不是某个幸运阈值。", "",
-        "## 5. 分组", "",
-        tth.round(3).to_markdown(index=False), "",
-        "## 6. 结论", "",
-        "- 直接回答「能不能用具体内容区分」：**不能**。同一格内内容相似度与长度"
-        "相似度无关（ρ≈0），近似重复的 prompt 能差 200 倍。",
-        "- 但双峰的成因是一个**离散的「思考/不思考」开关**，它由粗粒度特征"
-        f"（任务、约束、thinking、输入规模）决定，AUC {auc:.2f}。",
-        f"- 用门控两段式吃到了这部分收益：MAE −{abs(diff):.1f} token（**统计上不显著**，"
-        f"CI 跨 0）、logMAE −{abs(ldiff):.3f}（**显著**）、±2 倍命中率 "
-        f"+{abs(hdiff) * 100:.1f}pp（**显著**）。",
-        "- 为什么 MAE 不显著而相对指标显著：MAE 由少数超长样本主导，"
-        "而这些样本正是开关误判代价最大的地方；门控已经把它们挡在外面，"
-        "所以收益主要体现在「典型请求更准」而不是「平均值更好看」。",
-        "- 提升有限的原因：开关本身有 ~15% 的误判，而误判的代价极大（24 vs 5000）。"
-        "门控就是为了不把这种错误放大。",
+        f"门限扫描中 MAE 范围为 {sens.MAE.min():.1f}–{sens.MAE.max():.1f} tokens。", "",
+        "## 4. 按 thinking 配置分组", "",
+        "| 配置 | 样本数 | v2 MAE | v6 MAE |", "|---|---:|---:|---:|",
+        *thinking_rows, "",
+        "## 5. 结论", "",
+        "- 该两段式模型只针对 thinking=on 样本的短/长输出差异，不据此推断 thinking 开关的因果效应。",
+        f"- 相对 v2，门控模型的 MAE 改善 {diff:.1f} token（**{sig(lo_ci, hi_ci)}**），"
+        f"logMAE 改善 {ldiff:.3f}（**{sig(llo, lhi)}**）、±2 倍命中率 "
+        f"{-hdiff * 100:+.1f}pp（**{sig(hlo, hhi)}**）。",
+        "- 该结论仅适用于本轮 thinking=on 样本；不能外推为 thinking 开关的因果效应。",
         "",
-        "## 7. 图表", "",
+        "## 6. 图表", "",
         "| 文件 | 内容 |", "|---|---|",
-        "| `01_bimodality.png` | 两个 thinking 组的长度双峰分布 |",
+        "| `01_bimodality.png` | 按 thinking 配置显示的输出长度分布 |",
         "| `02_mode_roc.png` | 「短模式」分类器 ROC |",
         "| `03_gate_sensitivity.png` | 门限敏感性 |",
         "| `04_where_gain.png` | 收益来自哪个路由区域 |",

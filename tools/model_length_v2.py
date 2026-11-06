@@ -203,7 +203,8 @@ def run_cv(df, with_text=False):
             oof_q[q][te] = m.predict(B)
         oof["v2: HGB / q50 (extra feats)"][te] = np.expm1(oof_q[0.5][te])
 
-        for g in ("off", "on"):
+        oof["v2: HGB / q50 split-thinking"][te] = np.expm1(oof_q[0.5][te])
+        for g in np.unique(th[tr]):
             mt, me = th[tr] == g, th[te] == g
             m = hgb_quantile(0.5).fit(A[mt], ylog[tr][mt])
             oof["v2: HGB / q50 split-thinking"][te[me]] = np.expm1(m.predict(B[me]))
@@ -389,7 +390,7 @@ def fig_bias_by_length(y, v1_pred, v2_pred):
 
 def fig_per_thinking(y, th, v1_pred, v2_pred):
     rows = []
-    for g in ("off", "on"):
+    for g in np.unique(th):
         m = th == g
         a = point_metrics(y[m], v1_pred[m])
         b = point_metrics(y[m], v2_pred[m])
@@ -462,6 +463,12 @@ def main():
     best = "v2: HGB / q50 (extra feats)"
     v1 = "v1: RF / SE-log"
     r1, r2 = res.loc[v1], res.loc[best]
+    thinking_split_finding = (
+        f"按 thinking 分组的 OOF MAE 为 "
+        f"{', '.join(f'{r.thinking}={r.MAE_v2:.1f}' for r in tth.itertuples())}。"
+        if len(tth) > 1 else
+        "本轮数据只有 thinking=on，无法比较按 thinking 分组与合并建模。"
+    )
     lines = [
         "# 输出长度预测 v2：分位数回归 + 结构化特征", "",
         "自动生成自 `tools/model_length_v2.py`（随机种子 42）。"
@@ -475,12 +482,11 @@ def main():
         f"（典型误差 ×{np.exp(r1.logMAE):.2f} → ×{np.exp(r2.logMAE):.2f}） |",
         "| 区间来源：全局乘子 → **模型自身分位数 P10/P25/P50/P75/P90** | "
         "可给出分布，而不只是一个宽度 |",
-        "| 特征：增加 11 个结构特征（代码行数、列表项、句子数、`Example input` 模板标记、算术式个数…） | 边际收益很小（≈0.3 token） |",
+        "| 特征：增加 11 个结构特征（代码行数、列表项、句子数、`Example input` 模板标记、算术式个数…） | 本轮与损失函数同时变化，未单独估计结构特征的边际收益 |",
         "| 取消 PCA(95%) | v1 已证明会掉精度，v2 直接用编码后特征 |",
-        "| 负结果：TF-IDF(word 1-2gram + char 3-4gram) → SVD 128 维语义特征 | "
-        "**无效**：RF 253.6 → 255.2；长度由任务/约束设定决定，与词汇内容关系弱 |",
-        "| 负结果：按 `thinking` 分组建模 | **无效**：245.3（分组）vs 244.2（合并） |",
-        "", "复现负结果：`.venv/bin/python tools/model_length_v2.py --with-text`", "",
+        "| TF-IDF 文本特征 | 本轮未重跑该消融；本报告只使用当前累计 token 标签 |",
+        f"| 按 `thinking` 分组建模 | {thinking_split_finding} |",
+        "", "若需补充 TF-IDF 消融：`.venv/bin/python tools/model_length_v2.py --with-text`", "",
         "## 2. 消融（5 折 OOF，原始 token 尺度）", "",
         res.round(3).to_markdown(), "",
         "注意：v2 优化的是条件中位数 / 绝对误差，所以 **R²(log) 略降**"
@@ -488,7 +494,7 @@ def main():
         "与 MAE 目标并不一致，这是有意的取舍：长度预测应当优化相对/绝对误差，"
         "而不是被少数超长样本主导。", "",
         "## 3. 分位数校准（OOF）", "",
-        "原始分位数模型**欠离散**（曲线在角平分线上方）：名义 80% 区间只得约 64%。"
+        f"原始分位数模型的名义 80% 区间实测覆盖率为 {iv.iloc[0].coverage_raw:.1%}。"
         "因此叠加 **CQR（保形分位回归）**：用一半 OOF 行拟合 conformity score 的"
         "分位数、另一半评估，把区间对称放宽。", "",
         cal.assign(nominal=cal.nominal.round(2),
@@ -501,10 +507,11 @@ def main():
                      f"**{row.coverage_cqr:.1%}** | {row.width_raw:.0f} | "
                      f"{row.width_cqr:.0f} |")
     lines += [
-        "", f"- CQR 后 80% 区间实测覆盖 **{cov80:.1%}**，平均宽度 **{width:.0f}** token"
-        "（v1 的全局乘子区间为 765 token，且无法随样本自适应）。", "",
+        "",         f"- CQR 后 80% 区间实测覆盖 **{cov80:.1%}**，平均宽度 **{width:.0f}** token。", "",
         "## 4. 分组视角", "",
-        "`thinking` 仍然是主导因素，v2 在两个组内都有改善：", "",
+        ("本轮样本全部为 thinking=on，不能比较 on/off 配置；组内结果如下："
+         if tth["thinking"].nunique() == 1 else
+         "按实际存在的 thinking 配置分组结果如下："), "",
         tth.round(3).to_markdown(index=False), "",
         "### 分任务（OOF MAE）", "",
         gtask.round(2).to_markdown(), "",
@@ -518,11 +525,10 @@ def main():
         "- 建议用法：**用 P50 做点估计，用 P90 做预算/限流**"
         f"（P90 相对 P50 的中位放大倍数 ≈ "
         f"{np.median(np.expm1(oof_q[0.9]) / np.clip(np.expm1(oof_q[0.5]), 1, None)):.2f}×）。",
-        "- 仍未解决：`thinking=on` 组内 R²(log) 仅 "
+        "- `thinking=on` 组内 R²(log) 为 "
         f"{tth.loc[tth.thinking == 'on', 'R2log_v2'].iloc[0]:.2f}；"
         "超长输出仍被系统性低估。要再上一个台阶，需要**语义/难度信号**"
-        "（如隐藏层 embedding 或先让模型自我评估任务难度），"
-        "而 `reports/reliability.md` 的 ICC=0.908 说明这不是采样噪声造成的上限。",
+        "（如隐藏层 embedding 或先让模型自我评估任务难度）。",
         "",
         "## 6. 图表", "",
         "| 文件 | 内容 |", "|---|---|",

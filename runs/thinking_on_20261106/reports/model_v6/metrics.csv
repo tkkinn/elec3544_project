@@ -1,0 +1,3 @@
+model,MAE,MedAE,logMAE,within_2x,R2_log,Spearman
+v2 baseline,502.5056,276.7284,0.6394,0.7152,0.3421,0.6271
+v6 gated two-part,493.3086,279.3757,0.6173,0.7414,0.3253,0.6324

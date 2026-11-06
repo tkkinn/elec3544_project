@@ -1,0 +1,14 @@
+task_type,n,elasticity_unc,spearman
+math,285,0.463,0.354
+data_analysis,251,0.413,0.219
+classify,199,0.404,0.275
+qa,182,0.31,0.226
+creative,139,0.14,0.182
+extract_json,228,0.116,0.182
+translate,229,0.028,0.138
+code_explain,178,0.011,0.013
+plan,146,-0.068,0.105
+summarize,169,-0.167,0.069
+rewrite,207,-0.274,-0.131
+code_fix,275,-0.29,-0.123
+code_generate,222,-0.4,-0.122

@@ -1,0 +1,14 @@
+task,v2 (HistGBM),MDN-k3
+creative,192.4,232.89
+code_explain,253.54,283.7
+plan,285.78,312.99
+code_generate,407.85,440.16
+summarize,441.1,448.88
+rewrite,476.84,511.14
+qa,516.19,534.16
+translate,547.82,584.79
+code_fix,599.49,642.47
+classify,653.32,665.92
+data_analysis,683.59,702.9
+extract_json,700.61,712.06
+math,769.72,817.76

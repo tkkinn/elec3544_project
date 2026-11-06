@@ -38,6 +38,22 @@ def text_feats(s: str) -> dict:
     }
 
 
+def tokens_excluding_input(df: pd.DataFrame) -> pd.Series:
+    """Return all generated-token usage, including thinking, across requests."""
+    completion = pd.to_numeric(df.get("completion_tokens"), errors="coerce")
+    if "total_tokens" in df and "prompt_tokens" in df:
+        total = pd.to_numeric(df["total_tokens"], errors="coerce")
+        prompt = pd.to_numeric(df["prompt_tokens"], errors="coerce")
+        measured = total - prompt
+        if "tokens_ex_input" in df:
+            measured = measured.fillna(
+                pd.to_numeric(df["tokens_ex_input"], errors="coerce"))
+        return measured.fillna(completion)
+    if "tokens_ex_input" in df:
+        return pd.to_numeric(df["tokens_ex_input"], errors="coerce").fillna(completion)
+    return completion
+
+
 def load(design_path="data/prompts.jsonl", results_path="results/merged.jsonl",
          require_ok=True):
     design = pd.DataFrame([json.loads(l) for l in open(design_path, encoding="utf-8")])
@@ -48,9 +64,13 @@ def load(design_path="data/prompts.jsonl", results_path="results/merged.jsonl",
     df = design.merge(res, left_on="id", right_on="run_id", how="inner")
     feats = df["prompt"].apply(text_feats).apply(pd.Series)
     df = pd.concat([df.reset_index(drop=True), feats], axis=1)
-    df["out_len"] = df["completion_tokens"].astype(float)
+    df["tokens_ex_input"] = tokens_excluding_input(df)
+    df["out_len"] = df["tokens_ex_input"].astype(float)
     df["truncated"] = (df["finish_reason"] == "length").astype(int)
-    df["tool_schema_chars"] = (df["system_chars"] - 573).clip(lower=0)
+    request_count = (pd.to_numeric(df["request_count"], errors="coerce").fillna(1)
+                     if "request_count" in df else 1)
+    df["tool_schema_chars"] = (
+        df["system_chars"] - 573 * request_count).clip(lower=0)
     df["is_thinking"] = (df["thinking"] == "on").astype(int)
     return df
 

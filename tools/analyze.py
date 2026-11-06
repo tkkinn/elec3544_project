@@ -17,6 +17,8 @@ import re
 import numpy as np
 import pandas as pd
 
+import dataio
+
 OUT = "reports"
 FIGS = os.path.join(OUT, "figs")
 RNG = np.random.default_rng(0)
@@ -75,8 +77,9 @@ def load():
     if os.path.exists("results/uncapped.jsonl"):
         unc = pd.DataFrame([json.loads(l) for l in
                             open("results/uncapped.jsonl", encoding="utf-8")])
-        unc = unc[unc["ok"]].rename(columns={"completion_tokens": "uncapped_tokens",
-                                             "finish_reason": "uncapped_finish"})
+        unc = unc[unc["ok"]].copy()
+        unc["uncapped_tokens"] = dataio.tokens_excluding_input(unc)
+        unc = unc.rename(columns={"finish_reason": "uncapped_finish"})
         df = df.merge(unc[["run_id", "uncapped_tokens", "uncapped_finish"]],
                       on="run_id", how="left")
     else:
@@ -84,7 +87,8 @@ def load():
 
     feats = df["prompt"].apply(text_feats).apply(pd.Series)
     df = pd.concat([df.reset_index(drop=True), feats], axis=1)
-    df["out_len"] = df["completion_tokens"].astype(float)
+    df["tokens_ex_input"] = dataio.tokens_excluding_input(df)
+    df["out_len"] = df["tokens_ex_input"].astype(float)
     df["out_len_full"] = df["uncapped_tokens"].fillna(df["out_len"]).astype(float)
     df["censored_orig"] = (df["finish_reason"] == "length").astype(int)
     df["censored_full"] = ((df["uncapped_finish"].fillna(df["finish_reason"])) == "length").astype(int)
@@ -114,20 +118,22 @@ def main():
     # ------------------------------------------------------------ 1. overview
     q = y.quantile([0.05, 0.25, 0.5, 0.75, 0.9, 0.95, 0.99])
     L += ["# Goose × Qwen3-1.7B 输出长度研究", "",
-          f"- 样本数 **{len(df)}**，全部为单轮 agent 调用 "
-          f"（`goose run --max-turns 1 --no-session`）",
-          f"- 输出长度（已消除 max_tokens 截断，n={len(df)}）：平均 **{y.mean():.0f}** / "
+          f"- 样本数 **{len(df)}**，每条 agent 任务最多 "
+          f"{int(df['max_turns'].max()) if 'max_turns' in df else 1} 轮"
+          f"（`goose run --max-turns ... --no-session`）",
+          f"- 生成 token 用量（总 token 减输入 token，含 thinking，已消除 max_tokens 截断，n={len(df)}）：平均 **{y.mean():.0f}** / "
           f"中位 **{y.median():.0f}** / p90 **{q[0.9]:.0f}** / p99 **{q[0.99]:.0f}** tokens",
           f"- 按配置的 `max_tokens` 运行时截断率 **{df['censored_orig'].mean()*100:.1f}%**；"
-          f"补跑到 8192 后仍截断 **{df['censored_full'].mean()*100:.1f}%**",
-          f"- 平均输入 {df['prompt_tokens'].mean():.0f} tokens（Goose system+工具模板约 "
+          f"补跑后仍截断 **{df['censored_full'].mean()*100:.1f}%**",
+          f"- 平均累计输入 {df['prompt_tokens'].mean():.0f} tokens（Goose system+工具模板约 "
           f"{(df['system_chars']/3.6).mean():.0f} tokens，占输入的 "
-          f"{(df['system_chars']/df['prompt_tokens']/1.0).mean()*100:.0f}%）",
+          f"{(df['system_chars']/3.6/df['prompt_tokens']).mean()*100:.0f}%）",
           f"- 平均时延 {df['latency'].mean():.2f}s（p90 {df['latency'].quantile(0.9):.2f}s）",
           f"- 输出/输入比中位数 {df['out_in_ratio'].median():.3f}", ""]
     L.append("| 分位 | 5% | 25% | 50% | 75% | 90% | 95% | 99% |")
     L.append("|---|---|---|---|---|---|---|---|")
-    L.append("| output tokens | " + " | ".join(f"{v:.0f}" for v in q.values) + " |")
+    L.append("| generated tokens (total - input; incl. thinking) | "
+             + " | ".join(f"{v:.0f}" for v in q.values) + " |")
     L.append("")
 
     # ------------------------------------------------------------ 1b. key drivers
@@ -135,12 +141,20 @@ def main():
         s = df.loc[df[c] == v, TARGET]
         return s.mean() if len(s) else float("nan")
     th_on, th_off = gmean("thinking", "on"), gmean("thinking", "off")
+    thinking_values = set(df["thinking"].dropna().unique())
+    if {"on", "off"}.issubset(thinking_values):
+        thinking_finding = (
+            f"1. **思维链开关是压倒性主因**：thinking=on 平均 {th_on:.0f} tokens，"
+            f"thinking=off 仅 {th_off:.0f} tokens（**{th_on/max(th_off,1):.1f}×**）。")
+    else:
+        thinking_finding = (
+            f"1. **本轮全部开启 thinking**：生成 token 均值 {th_on:.0f}；"
+            "数据中没有 thinking=off 样本，因此不比较开关差异。")
     task_hi = df.groupby("task_type")[TARGET].mean().idxmax()
     task_lo = df.groupby("task_type")[TARGET].mean().idxmin()
     ss = df.groupby("system_style")[TARGET].mean()
     L += ["## 关键发现", "",
-          f"1. **思维链开关是压倒性主因**：thinking=on 平均 {th_on:.0f} tokens，"
-          f"thinking=off 仅 {th_off:.0f} tokens（**{th_on/max(th_off,1):.1f}×**）。",
+          thinking_finding,
           f"2. **任务类型**：最高的 `{task_hi}` {df.groupby('task_type')[TARGET].mean().max():.0f}，"
           f"最低的 `{task_lo}` {df.groupby('task_type')[TARGET].mean().min():.0f}，"
           f"跨度约 {df.groupby('task_type')[TARGET].mean().max()/max(df.groupby('task_type')[TARGET].mean().min(),1):.1f}×。",
@@ -241,7 +255,7 @@ def main():
     rec = df[df["recovered"] == 1]
     if len(rec):
         L += ["## 截断补跑：被截断样本的真实长度", "",
-              f"- 补跑 {len(rec)} 条（上限提到 8192），其中仍截断 {rec['censored_full'].sum()} 条",
+              f"- 补跑 {len(rec)} 条（每请求上限提到 8192），其中仍截断 {rec['censored_full'].sum()} 条",
               f"- 原截断值平均 {rec['out_len'].mean():.0f} → 真实平均 "
               f"**{rec['out_len_full'].mean():.0f}** tokens（被低估 "
               f"{rec['out_len_full'].mean()/rec['out_len'].mean():.2f}×）",

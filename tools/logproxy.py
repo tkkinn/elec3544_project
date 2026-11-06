@@ -5,7 +5,7 @@
 * forces `stream_options.include_usage = true` so we always get exact token counts
 * logs one JSON record per request:
       run_id, requested params, rendered messages, response text,
-      prompt_tokens, completion_tokens, latency
+      prompt_tokens, completion_tokens, total_tokens, latency
 
 The run_id is taken from the request header `X-Run-Id` (falling back to
 `X-Run-Id` set through /__meta) so the driver can tag each Goose run.
