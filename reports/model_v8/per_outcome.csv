@@ -1,0 +1,5 @@
+outcome,n,median_y,MAE_probe,MAE_probe_diff_len,delta
+tool_plain,2026,20.0,78.15,75.73,-2.42
+tool_traced,675,602.0,299.66,270.87,-28.79
+answer_plain,2041,439.0,377.29,360.76,-16.53
+answer_traced,591,533.0,234.82,209.15,-25.67

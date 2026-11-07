@@ -1,0 +1,5 @@
+target,MAE_vs_star,logMAE_vs_star,MAE_vs_rep1,Spearman
+single,214.628,0.682,252.859,0.741
+median3,199.63,0.643,236.567,0.757
+mean3,200.563,0.657,237.461,0.745
+all3,199.298,0.647,236.093,0.753
