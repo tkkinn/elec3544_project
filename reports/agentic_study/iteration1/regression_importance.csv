@@ -1,0 +1,16 @@
+feature,importance
+max_steps,0.4911
+t_in_words,0.0555
+bench,0.0254
+t_in_upper,0.0226
+t_in_commas,0.0171
+t_unique_word_ratio,0.013
+chars_per_token,0.0089
+t_in_digits,0.0083
+t_in_chars,0.0067
+first_prompt_tokens,0.0063
+t_mean_line_len,0.0063
+t_in_lines,0.0059
+log_prompt_tokens,0.0044
+t_in_colons,0.0042
+t_in_questions,0.0028

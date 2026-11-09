@@ -1,0 +1,2 @@
+model,accuracy,precision,recall,f1,roc_auc,pr_auc,brier,tn,fp,fn,tp
+random forest @ tuned thr,0.657,0.6436,0.9247,0.759,0.7556,0.8266,0.1997,133,340,50,614

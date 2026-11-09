@@ -1,0 +1,6 @@
+model,MAE,RMSE,R2,MAPE_pct,MedAPE_pct,agg_ratio,agg_err_pct
+HGB structural + text/meta,1027.259,2519.701,0.376,46.938,34.03,0.769,23.083
+HGB structural (bench+config),1129.392,2607.647,0.332,56.153,39.616,0.791,20.945
+HGB structural + text/meta + aggregate calib,1161.855,2405.581,0.431,72.068,48.718,1.039,3.942
+baseline: per-task-type median,1185.17,2660.861,0.304,68.392,43.015,0.767,23.264
+HGB structural (bench+config) + aggregate calib,1282.911,2576.897,0.347,81.463,51.1,1.044,4.417

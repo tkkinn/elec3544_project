@@ -1,0 +1,14 @@
+bench,n,auc,pass_rate
+bfcl,37,0.37,0.622
+frames,172,0.496,0.593
+agentharm,53,0.512,0.302
+longmemeval,46,0.59,0.435
+locomo,319,0.62,0.401
+appworld,41,0.654,0.049
+webvoyager,54,0.707,0.574
+scienceagentbench,22,0.708,0.182
+officebench,63,0.719,0.54
+gaia,20,0.758,0.45
+dsbench,57,0.831,0.632
+spreadsheetbench,111,0.921,0.288
+theagentcompany,33,1.0,0.03

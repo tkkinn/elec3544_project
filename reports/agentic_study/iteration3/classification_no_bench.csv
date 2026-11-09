@@ -1,0 +1,2 @@
+model,accuracy,precision,recall,f1,roc_auc,pr_auc,brier,tn,fp,fn,tp
+HGB text/meta/config (NO bench),0.7801,0.8175,0.8027,0.81,0.8544,0.8908,0.1578,354,119,131,533

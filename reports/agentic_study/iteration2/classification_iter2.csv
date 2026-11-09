@@ -1,0 +1,8 @@
+model,accuracy,precision,recall,f1,roc_auc,pr_auc,brier,tn,fp,fn,tp
+HGB structural + text/meta,0.7819,0.819,0.8042,0.8116,0.8636,0.899,0.1534,355,118,130,534
+HGB structural + text/meta @ CV-thr,0.7819,0.7865,0.8599,0.8216,0.8636,0.899,0.1534,318,155,93,571
+HGB structural + text/meta + isotonic,0.7529,0.7288,0.9187,0.8128,0.8626,0.8907,0.1472,246,227,54,610
+HGB structural (bench+config),0.6544,0.6911,0.738,0.7138,0.7261,0.805,0.2104,254,219,174,490
+HGB structural (bench+config) @ CV-thr,0.642,0.6274,0.9533,0.7567,0.7261,0.805,0.2104,97,376,31,633
+HGB structural (bench+config) + isotonic,0.6183,0.6051,0.997,0.7531,0.7247,0.7927,0.2024,41,432,2,662
+baseline: benchmark-prior probability,0.6517,0.6811,0.759,0.7179,0.7054,0.7672,0.2089,237,236,160,504
