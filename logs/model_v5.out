@@ -1,0 +1,26 @@
+n=5442  device=cpu
+  fold 1/5 in 16s
+  fold 2/5 in 17s
+  fold 3/5 in 20s
+  fold 4/5 in 19s
+  fold 5/5 in 18s
+
+                     MAE    MedAE  logMAE  within_2x  R2_log  Spearman
+model                                                                 
+v2 HistGBM-q50  1172.768  433.720   0.502      0.751   0.574     0.741
+SVR-RBF         1208.337  430.923   0.509      0.740   0.568     0.742
+KNN-50          1219.996  457.508   0.520      0.732   0.541     0.725
+MLP-multiQ      1231.532  428.386   0.512      0.741   0.566     0.746
+MDN-k3          1264.410  451.079   0.518      0.734   0.551     0.746
+MLP-MSE         1271.850  469.871   0.524      0.727   0.555     0.741
+MLP-q50         1279.995  440.485   0.523      0.732   0.548     0.737
+
+best overall: v2 HistGBM-q50 (1172.8) | best neural: MLP-multiQ (1231.5)
+  fig -> reports/figs_model_v5/03_calibration.png
+
+== figures ==
+  fig -> reports/figs_model_v5/01_model_comparison.png
+  fig -> reports/figs_model_v5/02_training_curves.png
+  fig -> reports/figs_model_v5/04_pred_vs_actual.png
+  fig -> reports/figs_model_v5/05_error_by_task.png
+-> reports/model_report_v5.md

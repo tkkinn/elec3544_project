@@ -42,8 +42,11 @@ LOCK = threading.Lock()
 
 # --------------------------------------------------------------------------- #
 def logprob_features(session, base_url, model, text, timeout=180):
+    # Some OpenAI-compatible gateways (e.g. the LiteLLM proxy used for the
+    # agent-trace corpus) reject max_tokens=0; echo=True still returns the
+    # prompt's token logprobs with max_tokens=1, so use 1 as a portable value.
     payload = {
-        "model": model, "prompt": text, "max_tokens": 0, "echo": True,
+        "model": model, "prompt": text, "max_tokens": 1, "echo": True,
         "logprobs": 1, "temperature": 0.0, "seed": 0,
     }
     r = session.post(f"{base_url}/v1/completions", json=payload, timeout=timeout)
@@ -112,6 +115,7 @@ def main():
     ap.add_argument("--workers", type=int, default=16)
     ap.add_argument("--modes", default="logprob,selfest")
     ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--api-key", default=os.environ.get("LITELLM_API_KEY", ""))
     args = ap.parse_args()
 
     prompts = [json.loads(l) for l in open(args.prompts, encoding="utf-8")]
@@ -141,6 +145,8 @@ def main():
         if not hasattr(local, "s"):
             local.s = requests.Session()
             local.s.headers.update({"Content-Type": "application/json"})
+            if args.api_key:
+                local.s.headers["Authorization"] = "Bearer " + args.api_key
         return local.s
 
     def work(p):

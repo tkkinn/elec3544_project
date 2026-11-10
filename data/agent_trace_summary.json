@@ -1,0 +1,38 @@
+{
+  "source": "bench-eval v2 postgres (runs/tasks/llm_calls), status='graded'",
+  "collected_at": "2026-11-10T01:18:01+0800",
+  "n_runs": 5692,
+  "n_agent_calls": 65454,
+  "counts": {
+    "bench_agentharm": 352,
+    "thinking_on": 5692,
+    "any_length": 250,
+    "bench_alfworld": 134,
+    "bench_appworld": 200,
+    "bench_bfcl": 200,
+    "bench_corebench": 45,
+    "bench_dabench": 200,
+    "bench_dsbench": 300,
+    "last_length": 12,
+    "bench_frames": 824,
+    "bench_gaia": 127,
+    "bench_locomo": 1542,
+    "bench_longmemeval": 200,
+    "bench_mind2web": 64,
+    "bench_officebench": 300,
+    "bench_scienceagentbench": 102,
+    "bench_smoke": 4,
+    "bench_spreadsheetbench": 597,
+    "bench_spreadsheetbench2": 25,
+    "bench_tau2": 100,
+    "bench_theagentcompany": 175,
+    "bench_webvoyager": 201
+  },
+  "deviations": [
+    "input-size features taken from the first turn (pre-generation);",
+    "generated tokens summed over all turns (target);",
+    "no de-censoring re-runs (uncapped files empty);",
+    "thinking/temperature/top_p/max_tokens read from captured requests;",
+    "finish_reason='length' if any turn hit the cap."
+  ]
+}

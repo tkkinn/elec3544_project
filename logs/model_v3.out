@@ -1,0 +1,25 @@
+n=5442  lp available=100.0%  self-estimate ok=100.0%
+
+== 5-fold paired CV ==
+  fold 1/5 done
+  fold 2/5 done
+  fold 3/5 done
+  fold 4/5 done
+  fold 5/5 done
+                         MAE    MedAE  logMAE  within_2x  R2_log  Spearman
+variant                                                                   
+v2 + self-estimate  1140.240  407.915   0.477      0.772   0.613     0.770
+v3 = v2 + both      1140.240  407.915   0.477      0.772   0.613     0.770
+v2 baseline         1172.768  433.720   0.502      0.751   0.574     0.741
+v2 + perplexity     1172.768  433.720   0.502      0.751   0.574     0.741
+
+best: v2 + self-estimate
+
+== figures ==
+  fig -> reports/figs_model_v3/01_feature_ablation.png
+  fig -> reports/figs_model_v3/02_new_signals.png
+  fig -> reports/figs_model_v3/03_pred_vs_actual.png
+  fig -> reports/figs_model_v3/05_permutation_importance.png
+  fig -> reports/figs_model_v3/04_error_by_task.png
+
+-> reports/model_report_v3.md

@@ -1,14 +1,21 @@
-task,v2 (HistGBM),MDN-k3
-creative,117.54,138.58
-plan,127.9,159.96
-code_explain,174.45,197.84
-summarize,191.62,210.28
-code_generate,194.1,225.87
-qa,230.86,238.97
-rewrite,230.43,250.51
-extract_json,244.83,271.34
-classify,274.28,287.55
-data_analysis,276.49,301.56
-translate,307.69,317.06
-code_fix,304.9,345.41
-math,463.24,463.0
+task,v2 (HistGBM),MLP-multiQ
+smoke,295.92,42.07
+tau2,81.11,100.83
+bfcl,322.69,310.95
+mind2web,389.04,379.89
+locomo,404.97,408.39
+longmemeval,540.25,539.44
+dabench,651.69,635.01
+frames,828.9,798.31
+webvoyager,1045.66,1024.17
+alfworld,969.35,1153.49
+gaia,1319.56,1311.18
+appworld,1419.35,1394.43
+theagentcompany,1330.46,1469.64
+officebench,1623.78,1603.62
+agentharm,1697.82,1676.62
+dsbench,2130.31,2143.2
+corebench,2930.15,3001.5
+spreadsheetbench,3388.86,4186.26
+scienceagentbench,4295.43,4773.49
+spreadsheetbench2,8466.1,5964.21

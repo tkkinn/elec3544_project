@@ -1,9 +1,15 @@
 #!/usr/bin/env python3
 """Raw -> labeled rows adapter.
 
-`results/merged.jsonl` is written by tools/run_goose.py.
+Two collection sources are supported by the same schema:
+  * tools/run_goose.py + tools/logproxy.py (legacy goose runs), and
+  * tools/collect_agent_trace.py (bench-eval v2 agent traces read from the
+    Postgres database, no new generation).
+
+`results/merged.jsonl` is written by one of those collectors.
 This module converts it into a tidy pandas frame joined with the design matrix
-and adds derived text features.  Shared by analyze.py / uncapped.py.
+and adds derived text features.  Shared by analyze.py / uncapped.py and by
+model_length.py (v1-v9).
 """
 from __future__ import annotations
 
@@ -56,8 +62,17 @@ def tokens_excluding_input(df: pd.DataFrame) -> pd.Series:
 
 def load(design_path="data/prompts.jsonl", results_path="results/merged.jsonl",
          require_ok=True):
-    design = pd.DataFrame([json.loads(l) for l in open(design_path, encoding="utf-8")])
-    rows = [json.loads(l) for l in open(results_path, encoding="utf-8")]
+    design_rows = [json.loads(l) for l in open(design_path, encoding="utf-8")
+                   if l.strip()]
+    rows = [json.loads(l) for l in open(results_path, encoding="utf-8")
+            if l.strip()]
+    # the agent-trace corpus has no de-censoring re-runs, so the uncapped files
+    # are legitimately empty -> return an empty frame with the columns the v1
+    # cleaning funnel reads, instead of crashing on an empty merge.
+    if not design_rows or not rows:
+        return pd.DataFrame(columns=["id", "run_id", "out_len",
+                                     "tokens_ex_input", "truncated"])
+    design = pd.DataFrame(design_rows)
     res = pd.DataFrame(rows)
     if require_ok and "ok" in res:
         res = res[res["ok"] == True]  # noqa: E712

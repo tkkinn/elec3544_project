@@ -73,8 +73,23 @@ def load_data():
 
     feats = pd.read_json("data/prompt_features.jsonl", lines=True)
     feats = feats.drop_duplicates("id")
+    # A gateway that does not expose prompt-token logprobs (e.g. the LiteLLM
+    # proxy used for the agent-trace corpus) yields no lp_* columns; keep them
+    # as NaN so the lp ablations degrade to the base feature set instead of
+    # crashing the merge/column selection.
+    for c in LP_FEATS + SE_FEATS:
+        if c not in feats.columns:
+            feats[c] = np.nan
     df = df.merge(feats, left_on="run_id", right_on="id", how="left",
                   suffixes=("", "_f"))
+    for c in LP_FEATS + SE_FEATS:
+        if c not in df.columns:
+            df[c] = np.nan
+        df[c] = pd.to_numeric(df[c], errors="coerce")
+        # sklearn's HGB binning crashes on an all-NaN column (sklearn 1.9);
+        # neutralize it to a constant so the ablation degrades to base features.
+        if df[c].isna().all():
+            df[c] = 0.0
     return df
 
 
@@ -204,8 +219,15 @@ def fig_importance(df, X, col_set, name):
     return imp
 
 
-class PipelineShim:
-    """Minimal preprocess+regressor pair exposing sklearn's estimator API."""
+from sklearn.base import BaseEstimator, RegressorMixin
+
+
+class PipelineShim(RegressorMixin, BaseEstimator):
+    """Minimal preprocess+regressor pair exposing sklearn's estimator API.
+
+    Inherits BaseEstimator/RegressorMixin so that sklearn 1.9's tag system
+    (used by permutation_importance) recognizes it as a regressor.
+    """
 
     def __init__(self, pre, reg):
         self.pre, self.reg = pre, reg

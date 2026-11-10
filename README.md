@@ -6,6 +6,56 @@ all-thinking experiment in [`runs/thinking_on_20261106/`](runs/thinking_on_20261
 It is a separate experiment from the mixed `thinking=on/off` dataset and results
 in the repository root.
 
+## Agent-trace corpus (2026-11-10)
+
+The repository root now runs the same v1-v9 models on the **bench-eval v2
+agent-trace corpus** (multi-turn tool-using agent runs stored in the
+`bencheval_v2` Postgres database), not on the goose corpus. **No new traces are
+generated**: `tools/collect_agent_trace.py` converts the already-stored runs
+into the repo's `data/prompts.jsonl` + `results/merged.jsonl` schema.
+
+> **Large data file:** the regenerated `results/merged.jsonl` is ~162 MB,
+> above GitHub's 100 MB file limit, so it is stored compressed as
+> [`results/merged.jsonl.gz`](results/merged.jsonl.gz). Restore the plain
+> file locally before running the analysis tools:
+> `gunzip -k results/merged.jsonl.gz`.
+
+- Corpus: 5,692 graded runs across 20 benchmarks and 65,454 agent LLM calls;
+  `thinking=on` for every run. v1's cleaning funnel drops the 250 runs whose
+  trace contains a capped turn, leaving 5,442 rows.
+- The original goose data/results/logs/reports are archived in
+  `archive_goose_20261104/` (also recoverable from git history).
+- Input-size features are taken from the FIRST turn only (pre-generation); the
+  target is generated tokens summed over ALL turns (thinking included), which
+  matches the repo's target definition.
+- Extra probes (`self-estimate`, `difficulty`, `embeddings`) were collected
+  against the local LiteLLM gateway (`Qwen/Qwen3.8-27B`,
+  `nvidia/nemotron-3.5-embed-1b`); the trace-generating model
+  (Qwen3.6-35B-A3B) was served remotely and is not needed.
+- v7's probe features are derived directly from each run's first stored turn
+  (`tools/collect_probe_from_trace.py`), so they need no model calls.
+- v9 is **not applicable**: the corpus has exactly one rollout per task, so no
+  repeated runs exist for reliability / ProD-M analysis.
+
+Commands (run with the workspace venv,
+`/Users/remote/workspace/chat_analysis/.venv/bin/python`):
+
+```bash
+python tools/collect_agent_trace.py      # DB -> data/prompts.jsonl + results/merged.jsonl
+python tools/collect_probe_from_trace.py # DB -> data/probe_features.jsonl
+python tools/collect_features.py --modes selfest --base-url http://127.0.0.1:4000 --model Qwen/Qwen3.8-27B --api-key "$LITELLM_API_KEY"
+python tools/collect_difficulty.py --base-url http://127.0.0.1:4000 --model Qwen/Qwen3.8-27B --api-key "$LITELLM_API_KEY" --samples 2 --strip-tools
+python tools/collect_embeddings_api.py --base-url http://127.0.0.1:4000 --model nvidia/nemotron-3.5-embed-1b --api-key "$LITELLM_API_KEY"
+for v in "" _v2 _v3 _v4 _v5 _v6 _v7 _v8; do python "tools/model_length${v}.py"; done
+python tools/summarize_agent_trace.py   # -> reports/agent_trace_model_comparison.md
+```
+
+Results are written to `reports/agent_trace_model_comparison.md`.
+
+Caveats: the LiteLLM gateway does not expose prompt-token logprobs, so v3/v8
+`lp_*` features are neutralized; and because no de-censoring re-runs exist,
+capped runs are dropped by the cleaning funnel instead of being corrected.
+
 ## Summary
 
 - **Model and client:** Qwen3-1.7B served by vLLM and called through Goose CLI.

@@ -1,0 +1,20 @@
+  fold done (8..5436)
+  fold done (14..5441)
+  fold done (0..5433)
+  fold done (1..5437)
+  fold done (3..5440)
+                        MAE    MedAE  logMAE  within_2x  R2_log  Spearman
+model                                                                    
+v2 baseline        1172.768  433.720   0.502      0.751   0.574     0.741
+v6 gated two-part  1174.980  439.648   0.503      0.748   0.574     0.741
+
+MAE(v2) - MAE(v6) = -2.21 token, 95% CI [-8.22, 3.51]
+logMAE  delta = -0.0001, 95% CI [-0.0022, +0.0021]
+hit-rate delta = +0.0037, 95% CI [-0.0013, +0.0088]
+mode classifier AUC = 0.996
+  fig -> reports/figs_model_v6/01_bimodality.png
+  fig -> reports/figs_model_v6/02_mode_roc.png
+  fig -> reports/figs_model_v6/03_gate_sensitivity.png
+  fig -> reports/figs_model_v6/04_where_gain.png
+  fig -> reports/figs_model_v6/05_pred_vs_actual.png
+-> reports/model_report_v6.md

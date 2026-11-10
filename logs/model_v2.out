@@ -1,0 +1,27 @@
+== cleaning (v1 pipeline) ==
+n=5442  median=1221  mean=2368
+
+== 5-fold CV ==
+  fold 1/5 done
+  fold 2/5 done
+  fold 3/5 done
+  fold 4/5 done
+  fold 5/5 done
+                                   MAE    MedAE  logMAE  within_2x  R2_log  Spearman
+variant                                                                             
+v2: HGB / q50 (extra feats)   1172.768  433.720   0.502      0.751   0.574     0.741
+v2: HGB / q50 split-thinking  1172.768  433.720   0.502      0.751   0.574     0.741
+v1: RF / SE-log               1180.765  476.767   0.516      0.736   0.551     0.725
+v1: HGB / SE-log              1193.269  448.759   0.508      0.739   0.577     0.743
+
+== figures ==
+  fig -> reports/figs_model_v2/01_ablation.png
+  fig -> reports/figs_model_v2/02_quantile_calibration.png
+  fig -> reports/figs_model_v2/03_prediction_interval.png
+  fig -> reports/figs_model_v2/04_pred_vs_actual.png
+  fig -> reports/figs_model_v2/05_error_by_task.png
+  fig -> reports/figs_model_v2/06_bias_by_length.png
+  fig -> reports/figs_model_v2/07_per_thinking.png
+
+-> reports/model_report_v2.md
+-> reports/model_v2/*.csv, reports/figs_model_v2/*.png

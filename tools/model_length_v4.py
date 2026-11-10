@@ -144,6 +144,12 @@ def main():
     print(iso_tbl.round(3).to_string())
 
     best = res_cv["MAE"].idxmin()
+    # "v2 + RF-abs blend" is a post-hoc variant that is not in oof; rebuild it.
+    if best == "v2 + RF-abs blend":
+        best_pred = np.expm1(0.6 * np.log1p(np.clip(oof["v2 baseline"], 0, None))
+                             + 0.4 * oof_rf)
+    else:
+        best_pred = oof[best]
     print(f"\nbest: {best}  (MAE {res_cv.loc[best, 'MAE']:.1f} vs "
           f"{res_cv.loc['v2 baseline', 'MAE']:.1f})")
 
@@ -188,8 +194,9 @@ def main():
 
     # prediction comparison
     fig, axes = plt.subplots(1, 2, figsize=(11.5, 4.6), sharex=True, sharey=True)
-    for ax, nm in zip(axes, ["v2 baseline", best]):
-        p = np.clip(oof[nm], 0, None)
+    for ax, nm, pred in zip(axes, ["v2 baseline", best],
+                            [oof["v2 baseline"], best_pred]):
+        p = np.clip(pred, 0, None)
         hb = ax.hexbin(np.log1p(y), np.log1p(p), gridsize=42, cmap="Blues",
                        mincnt=1, bins="log")
         lim = [0, np.log1p(max(y.max(), p.max())) * 1.02]
@@ -205,7 +212,7 @@ def main():
     rows = []
     for g in np.unique(th):
         m = th == g
-        a, b = V.point_metrics(y[m], oof["v2 baseline"][m]), V.point_metrics(y[m], oof[best][m])
+        a, b = V.point_metrics(y[m], oof["v2 baseline"][m]), V.point_metrics(y[m], best_pred[m])
         rows.append({"thinking": g, "n": int(m.sum()),
                      "MAE_v2": a["MAE"], "MAE_v4": b["MAE"],
                      "R2log_v2": a["R2_log"], "R2log_v4": b["R2_log"],
@@ -215,7 +222,7 @@ def main():
 
     d = pd.DataFrame({"task": df["task_type"].values,
                       "a2": np.abs(y - np.clip(oof["v2 baseline"], 0, None)),
-                      "a4": np.abs(y - np.clip(oof[best], 0, None))})
+                      "a4": np.abs(y - np.clip(best_pred, 0, None))})
     gtask = d.groupby("task")[["a2", "a4"]].mean().sort_values("a4")
     gtask["delta_%"] = (gtask.a4 / gtask.a2 - 1) * 100
     gtask.round(2).to_csv(os.path.join(DST, "error_by_task.csv"))

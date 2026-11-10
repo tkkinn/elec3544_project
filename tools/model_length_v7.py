@@ -174,7 +174,13 @@ def run_cv(df: pd.DataFrame, feature_sets: dict[str, list[str]]):
 
             oc = oc_clf().fit(A, k[tr])
             P = np.zeros((len(te), nk))
-            P[:, oc.classes_] = oc.predict_proba(B)
+            if len(oc.classes_) == 1:
+                # A corpus whose final turns all share one outcome class (e.g.
+                # every run ends with a plain answer) still yields a 2-column
+                # predict_proba from HGB, so hard-assign the single class.
+                P[:, int(oc.classes_[0])] = 1.0
+            else:
+                P[:, oc.classes_] = oc.predict_proba(B)
             proba_store[name][te] = P
             per_class = np.zeros((len(te), nk))
             for c in oc.classes_:
@@ -370,7 +376,7 @@ def main():
             if (df.outcome == o).any()]
     labels = [o for o in OUTCOMES if (df.outcome == o).any()]
     bp = ax.boxplot(data, vert=True, patch_artist=True,
-                    labels=[f"{o}\n(n={int((df.outcome == o).sum())})" for o in labels],
+                    tick_labels=[f"{o}\n(n={int((df.outcome == o).sum())})" for o in labels],
                     showfliers=False)
     for patch, o in zip(bp["boxes"], labels):
         patch.set_facecolor(C_PALETTE[o]); patch.set_alpha(0.75)

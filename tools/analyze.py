@@ -282,7 +282,7 @@ def main():
         fig, ax = plt.subplots(figsize=(8, 4.2))
         order = df.groupby("task_type")[TARGET].median().sort_values().index
         ax.boxplot([df.loc[df.task_type == t, TARGET] for t in order],
-                   labels=order, vert=False, showfliers=False)
+                   tick_labels=order, vert=False, showfliers=False)
         ax.set_xlabel("output tokens"); ax.set_title("Output length by task type")
         fig.tight_layout(); fig.savefig(os.path.join(FIGS, "by_task.png")); plt.close(fig)
 

@@ -1,0 +1,27 @@
+  fold 1/5 done
+  fold 2/5 done
+  fold 3/5 done
+  fold 4/5 done
+  fold 5/5 done
+                        MAE    MedAE  logMAE  within_2x  R2_log  Spearman
+variant                                                                  
+v2 + RF-abs blend  1156.546  443.149   0.499      0.752   0.580     0.742
+v2 + emb mean/32   1168.491  430.795   0.497      0.757   0.588     0.754
+v2 + emb mean/64   1171.765  429.808   0.497      0.749   0.585     0.751
+v2 + emb last/64   1171.765  429.808   0.497      0.749   0.585     0.751
+v2 baseline        1172.768  433.720   0.502      0.751   0.574     0.741
+v2 + emb mean/128  1179.062  443.983   0.501      0.744   0.584     0.751
+emb mean/64 only   1184.796  448.040   0.507      0.737   0.567     0.738
+
+  isotonic check (eval half only):
+                                  MAE    MedAE  logMAE  within_2x
+variant                                                          
+v2 (same half, no isotonic)  1176.695  427.606   0.501      0.752
+v2 + isotonic recalibration  1190.511  442.376   0.507      0.748
+
+best: v2 + RF-abs blend  (MAE 1156.5 vs 1172.8)
+  fig -> reports/figs_model_v4/01_ablation.png
+  fig -> reports/figs_model_v4/02_embedding_space.png
+  fig -> reports/figs_model_v4/03_pred_vs_actual.png
+  fig -> reports/figs_model_v4/04_error_by_task.png
+-> reports/model_report_v4.md

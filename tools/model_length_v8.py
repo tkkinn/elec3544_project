@@ -114,9 +114,14 @@ def build_frame() -> pd.DataFrame:
         keep = ["id"] + [c for c in LP_COLS if c in lp]
         lp = lp[keep].drop_duplicates("id")
         df = df.merge(lp, on="id", how="left")
-    for c in LP_COLS:
+    for c in LP_COLS + DIFF_COLS + LEN_COLS:
         if c not in df:
             df[c] = np.nan
+        df[c] = pd.to_numeric(df[c], errors="coerce")
+        # sklearn's HGB binning crashes on an all-NaN column (sklearn 1.9);
+        # neutralize it to a constant so the ablation degrades to base features.
+        if df[c].isna().all():
+            df[c] = 0.0
     return df
 
 
@@ -385,7 +390,7 @@ def main():
     fig, ax = plt.subplots(figsize=(7.4, 3.9))
     order = [o for o in OUTCOMES if (df.outcome == o).any()]
     ax.boxplot([df.loc[df.outcome == o, "d_ev"].dropna() for o in order],
-               labels=[f"{o}\nn={int((df.outcome==o).sum())}" for o in order],
+               tick_labels=[f"{o}\nn={int((df.outcome==o).sum())}" for o in order],
                showfliers=False, patch_artist=True,
                boxprops={"facecolor": C_DIFF, "alpha": 0.45})
     ax.set_ylabel("model-judged difficulty")

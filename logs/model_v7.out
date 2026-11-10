@@ -1,0 +1,31 @@
+5442 rows, probe features on 5442
+  fold 1/5 done
+  fold 2/5 done
+  fold 3/5 done
+  fold 4/5 done
+  fold 5/5 done
+                               MAE   MedAE  logMAE  within_2x  R2_log  Spearman
+model                                                                          
+v2 baseline                1172.77  433.72    0.50       0.75    0.57      0.74
+v6 gate (P(y<100))         1174.98  439.65    0.50       0.75    0.57      0.74
+v7 outcome gate            1172.77  433.72    0.50       0.75    0.57      0.74
+v7 soft mixture            1172.77  433.72    0.50       0.75    0.57      0.74
+v2 baseline (probe cols)   1135.87  393.91    0.46       0.78    0.64      0.78
+v6 gate (P(y<100)) +probe  1136.10  395.83    0.46       0.78    0.64      0.79
+v7 outcome gate +probe     1135.87  393.91    0.46       0.78    0.64      0.78
+v7 soft mixture +probe     1135.87  393.91    0.46       0.78    0.64      0.78
+P(y<100) AUC 0.997
+
+MAE v2-v7 = +0.00 [+0.00,+0.00] 不显著
+MAE v6-v7 = +0.23 [-6.18,+7.38] 不显著
+          model  MAE_no_probe  MAE_probe  dMAE    lo    hi significant  d_within_2x_pp  d_w2x_lo_pp  d_w2x_hi_pp sig_w2x
+v2 single model       1172.77    1135.87 36.90 24.34 49.36          显著            3.25         2.43         4.10      显著
+        v6 gate       1174.98    1136.10 38.88 26.23 51.65          显著            3.69         2.87         4.48      显著
+v7 outcome gate       1172.77    1135.87 36.90 24.34 49.36          显著            3.25         2.43         4.10      显著
+v7 soft mixture       1172.77    1135.87 36.90 24.34 49.36          显著            3.25         2.43         4.10      显著
+  fig -> reports/figs_model_v7/01_outcome_freq.png
+  fig -> reports/figs_model_v7/02_length_by_outcome.png
+  fig -> reports/figs_model_v7/03_probe_vs_outcome.png
+  fig -> reports/figs_model_v7/04_outcome_confusion.png
+  fig -> reports/figs_model_v7/05_pred_vs_actual.png
+-> reports/model_report_v7.md

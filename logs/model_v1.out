@@ -1,0 +1,48 @@
+== 1. loading & cleaning ==
+                     step    n  dropped
+          raw merged runs 5692        0
+            dedupe run_id 5692        0
+drop still censored @8192 5442      250
+        drop y < 2 tokens 5442        0
+final n=5442  mean=2368  median=1221
+  fig -> reports/figs_model/01_cleaning.png
+
+== 2. PCA(95%) ==
+  fig -> reports/figs_model/02_pca_variance.png
+encoded features=58 -> 11 PCs (0.9578 of variance)
+  fig -> reports/figs_model/03_pca_scatter.png
+  fig -> reports/figs_model/04_pca_loadings.png
+
+== 3. cross-validation ==
+  Baseline (median)        MAE= 1718.1  R2=-0.097  R2log=-0.009  rho=-0.015
+  Ridge (PCA95)            MAE= 1509.0  R2=0.057  R2log=0.264  rho=0.525
+  Ridge (no PCA)           MAE= 1236.8  R2=0.259  R2log=0.566  rho=0.741
+  RandomForest (PCA95)     MAE= 1205.9  R2=0.303  R2log=0.532  rho=0.711
+  RandomForest (no PCA)    MAE= 1180.8  R2=0.334  R2log=0.551  rho=0.725
+  HistGBM (PCA95)          MAE= 1239.2  R2=0.257  R2log=0.523  rho=0.709
+  HistGBM (no PCA)         MAE= 1193.3  R2=0.287  R2log=0.577  rho=0.743
+                            MAE      RMSE     R2  R2_log  Spearman    MedAE   MAPE%
+model                                                                              
+RandomForest (no PCA)  1180.765  3008.108  0.334   0.551     0.725  476.767  59.147
+HistGBM (no PCA)       1193.269  3113.161  0.287   0.577     0.743  448.759  56.313
+RandomForest (PCA95)   1205.862  3078.553  0.303   0.532     0.711  489.819  62.067
+Ridge (no PCA)         1236.788  3173.487  0.259   0.566     0.741  458.844  58.163
+HistGBM (PCA95)        1239.246  3178.961  0.257   0.523     0.709  473.861  62.979
+Ridge (PCA95)          1509.047  3581.410  0.057   0.264     0.525  639.000  91.432
+Baseline (median)      1718.138  3861.409 -0.097  -0.009    -0.015  767.500  97.088
+  fig -> reports/figs_model/05_cv_metrics.png
+
+best by CV MAE: RandomForest (no PCA)
+
+== 4. holdout evaluation ==
+    MAE     RMSE    R2  R2_log  Spearman   MedAE  MAPE%                 model
+1185.09 3171.971 0.362    0.55     0.717 502.109 62.076 RandomForest (no PCA)
+  fig -> reports/figs_model/06_pred_vs_actual.png
+  fig -> reports/figs_model/07_residuals.png
+  fig -> reports/figs_model/08_permutation_importance.png
+  fig -> reports/figs_model/09_error_by_task.png
+  fig -> reports/figs_model/10_prediction_interval.png
+  fig -> reports/figs_model/11_learning_curve.png
+
+-> reports/model_report.md
+-> reports/model/*.csv, reports/figs_model/*.png

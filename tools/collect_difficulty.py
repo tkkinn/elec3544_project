@@ -292,12 +292,17 @@ def main():
     ap.add_argument("--out", default="data/difficulty_features.jsonl")
     ap.add_argument("--logs", default="logs/proxy_*.jsonl")
     ap.add_argument("--base-url", default="http://127.0.0.1:8000")
+    ap.add_argument("--model", default="",
+                    help="override the model name in the replayed request payload "
+                         "(the captured payload names the trace-generating model, "
+                         "which the feature-probe gateway may not serve)")
     ap.add_argument("--workers", type=int, default=24)
     ap.add_argument("--samples", type=int, default=3)
     ap.add_argument("--modes", default="forced,len,elicit")
     ap.add_argument("--strip-tools", action="store_true",
                     help="drop tool schemas for the probe (cleaner digit reply)")
     ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--api-key", default=os.environ.get("LITELLM_API_KEY", ""))
     args = ap.parse_args()
 
     df, _ = M.build_dataset()
@@ -325,10 +330,14 @@ def main():
         if not hasattr(local, "s"):
             local.s = requests.Session()
             local.s.headers.update({"Content-Type": "application/json"})
+            if args.api_key:
+                local.s.headers["Authorization"] = "Bearer " + args.api_key
         return local.s
 
     def one(rid):
         payload = reqs[rid]
+        if args.model:
+            payload = dict(payload, model=args.model)
         row = {"run_id": rid}
         for mode in modes:
             try:

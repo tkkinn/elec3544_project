@@ -1,0 +1,17 @@
+v1 exit=0
+v2 exit=0
+v5 exit=0
+v6 exit=0
+v7 exit=1
+ALL_DONE
+v7 exit=1
+v7 retry exit=0
+v4 exit=1
+v4 retry exit=1
+v4 retry2 exit=0
+v3 exit=1
+v3 retry exit=1
+v8 partial exit=1
+v3 retry2 exit=0
+v8 partial retry exit=0
+v8 full exit=0

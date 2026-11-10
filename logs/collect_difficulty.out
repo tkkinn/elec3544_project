@@ -1,0 +1,15 @@
+
+Fontconfig error: No writable cache directories
+	/opt/homebrew/var/cache/fontconfig
+	/Users/remote/.cache/fontconfig
+	/Users/remote/.fontconfig
+Matplotlib is building the font cache; this may take a moment.
+5442 runs, 0 cached, 5442 to go, modes=['forced', 'len', 'elicit']
+  100/5442  errors 0
+  200/5442  errors 0
+  300/5442  errors 0
+  400/5442  errors 0
+  500/5442  errors 0
+  600/5442  errors 0
+  700/5442  errors 0
+  800/5442  errors 0
