@@ -1,1 +1,19 @@
 .venv/
+
+# Python build artifacts
+__pycache__/
+*.pyc
+*.pyo
+
+# Test/tool caches
+.pytest_cache/
+
+# Run outputs (existing tracked logs remain; new ones stay local)
+*.out
+*.status
+
+# OS noise
+.DS_Store
+
+# Large agent-trace corpus (stored compressed as results/merged.jsonl.gz)
+results/merged.jsonl
