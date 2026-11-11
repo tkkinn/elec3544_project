@@ -1,0 +1,49 @@
+{
+  "rows": 5260,
+  "best_set": "full",
+  "metrics": {
+    "base": {
+      "MAE": 502.5056,
+      "MedAE": 276.7284,
+      "logMAE": 0.6394,
+      "within_2x": 0.7152,
+      "R2_log": 0.3421,
+      "Spearman": 0.6271
+    },
+    "+probe": {
+      "MAE": 474.6953,
+      "MedAE": 247.0021,
+      "logMAE": 0.5541,
+      "within_2x": 0.7681,
+      "R2_log": 0.4613,
+      "Spearman": 0.6662
+    },
+    "+diff+len": {
+      "MAE": 501.5446,
+      "MedAE": 276.1148,
+      "logMAE": 0.6345,
+      "within_2x": 0.7171,
+      "R2_log": 0.3538,
+      "Spearman": 0.6297
+    },
+    "full": {
+      "MAE": 473.013,
+      "MedAE": 247.5208,
+      "logMAE": 0.5507,
+      "within_2x": 0.7694,
+      "R2_log": 0.463,
+      "Spearman": 0.6689
+    },
+    "+lp (control)": {
+      "MAE": 499.7683,
+      "MedAE": 267.1195,
+      "logMAE": 0.6356,
+      "within_2x": 0.719,
+      "R2_log": 0.3527,
+      "Spearman": 0.6358
+    }
+  },
+  "gate_best_mae": 471.4118525284888,
+  "gate_auc": 0.9151224683614197,
+  "interval_coverage": 0.6484790874524715
+}

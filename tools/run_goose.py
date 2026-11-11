@@ -49,7 +49,7 @@ SYSTEM_PROMPTS = {
 }
 
 
-def post_meta(port, item):
+def post_meta(port, item, inline_self_assessment=False):
     meta = {
         "run_id": item["id"],
         "temperature": item["temperature"],
@@ -58,6 +58,7 @@ def post_meta(port, item):
         "presence_penalty": item["presence_penalty"],
         "enable_thinking": item["thinking"] == "on",
         "tool_choice": "none",
+        "inline_self_assessment": inline_self_assessment,
     }
     req = urllib.request.Request(
         f"http://127.0.0.1:{port}/__meta",
@@ -108,7 +109,7 @@ def run_one(item, worker, port, logpath, args, offsets):
     # Qwen3 thinking soft switch
     env.setdefault("GOOSE_THINKING", item["thinking"])
 
-    post_meta(port, item)
+    post_meta(port, item, args.inline_self_assessment)
     t0 = time.time()
     ok, err = True, None
     try:
@@ -191,6 +192,17 @@ def run_one(item, worker, port, logpath, args, offsets):
         "system_chars": sys_chars,
         "user_chars": usr_chars,
         "response_text": used.get("response_text", ""),
+        "d_inline_rating": next(
+            (rec["d_inline_rating"] for rec in recs
+             if rec.get("inline_self_assessment")
+             and rec.get("d_inline_rating") is not None), None),
+        "d_inline_len_bucket": next(
+            (rec["d_inline_len_bucket"] for rec in recs
+             if rec.get("inline_self_assessment")
+             and rec.get("d_inline_len_bucket") is not None), None),
+        "d_inline_parse": next(
+            (rec["d_inline_parse"] for rec in recs
+             if rec.get("inline_self_assessment")), None),
         "request_params": {k: used["request"].get(k) for k in
                            ("temperature", "top_p", "max_tokens", "presence_penalty",
                             "stream", "chat_template_kwargs", "extra_body")},
@@ -235,6 +247,8 @@ def main():
     ap.add_argument("--timeout", type=float, default=300)
     ap.add_argument("--context-limit", type=int, default=32768)
     ap.add_argument("--max-turns", type=int, default=1)
+    ap.add_argument("--inline-self-assessment", action="store_true",
+                    help="inject self-assessment into each run's first Goose request")
     ap.add_argument("--require-ok", action="store_true")
     args = ap.parse_args()
     if args.max_turns < 1:

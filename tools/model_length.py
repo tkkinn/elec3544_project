@@ -73,10 +73,12 @@ C_ACC = "#c53030"
 # --------------------------------------------------------------------------- #
 # 1. data cleaning
 # --------------------------------------------------------------------------- #
-def build_dataset() -> tuple[pd.DataFrame, pd.DataFrame]:
+def build_dataset(main_results_path="results/merged.jsonl",
+                  uncapped_results_path="results/uncapped.jsonl"
+                  ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Return (cleaned df, cleaning funnel table)."""
-    main = dataio.load()                        # design + merged results + text feats
-    unc = dataio.load("data/prompts_uncapped.jsonl", "results/uncapped.jsonl")
+    main = dataio.load(results_path=main_results_path)
+    unc = dataio.load("data/prompts_uncapped.jsonl", uncapped_results_path)
 
     # the re-run file can contain failed/duplicated attempts -> keep one good row
     unc = (unc.sort_values("out_len", ascending=False)

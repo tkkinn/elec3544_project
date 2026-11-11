@@ -1,2 +1,0 @@
-MAE,RMSE,R2,R2_log,Spearman,MedAE,MAPE%,model
-254.2378,613.8631,0.2315,0.6369,0.7912,64.1347,135.8296,RandomForest (no PCA)

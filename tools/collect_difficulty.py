@@ -35,6 +35,9 @@ Elicitations (``forced``/``len``/``elicit`` on by default)
             forced,elicit,think``)*: a 1.7B ignores the instruction and starts
             solving the task, so the rating is usually unparseable.  Kept in
             the file as a documented negative result, not used by v8.
+``inline``  read the self-assessment from the first response of an actual
+            Goose run started with ``run_goose.py --inline-self-assessment``.
+            No extra model request is sent by this collector.
 
 Output: ``data/difficulty_features.jsonl`` -- resumable, one row per run_id.
 
@@ -42,10 +45,12 @@ Usage:
     .venv/bin/python tools/collect_difficulty.py --limit 64      # smoke test
     .venv/bin/python tools/collect_difficulty.py --limit 400     # signal check
     .venv/bin/python tools/collect_difficulty.py                  # full run
+    .venv/bin/python tools/collect_difficulty.py --modes inline
 """
 from __future__ import annotations
 
 import argparse
+import glob
 import json
 import os
 import re
@@ -59,6 +64,7 @@ import requests
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import model_length as M                        # noqa: E402
 from collect_probe_features import load_requests  # noqa: E402
+from inline_assessment import parse_assessment  # noqa: E402
 
 LOCK = threading.Lock()
 DIGIT_RE = re.compile(r"[1-5]")
@@ -286,6 +292,29 @@ def think_features(session, base_url, payload, max_tokens=512,
     }
 
 
+def load_inline_features(pattern: str) -> dict[str, dict]:
+    """Read self-assessments captured from Goose's actual first requests."""
+    out = {}
+    for path in sorted(glob.glob(pattern)):
+        with open(path, encoding="utf-8") as file:
+            for line in file:
+                try:
+                    rec = json.loads(line)
+                except json.JSONDecodeError:
+                    continue
+                if not rec.get("inline_self_assessment"):
+                    continue
+                run_id = rec.get("run_id")
+                if not run_id:
+                    continue
+                parsed = parse_assessment(
+                    rec.get("response_reasoning") or "",
+                    rec.get("response_text") or "",
+                )
+                out[run_id] = parsed
+    return out
+
+
 # --------------------------------------------------------------------------- #
 def main():
     ap = argparse.ArgumentParser()
@@ -302,21 +331,44 @@ def main():
 
     df, _ = M.build_dataset()
     reqs = load_requests(args.logs)
+    inline_by_run = load_inline_features(args.logs) if "inline" in args.modes.split(",") else {}
     run_ids = [r for r in df["run_id"].tolist() if r in reqs]
     if args.limit:
         run_ids = run_ids[: args.limit]
 
-    done = set()
+    modes = [m.strip() for m in args.modes.split(",") if m.strip()]
+    mode_keys = {
+        "forced": ("d_ev",),
+        "len": ("dl_ev",),
+        "elicit": ("d_free_parse",),
+        "think": ("d_think_len",),
+        "inline": ("d_inline_parse",),
+    }
+    unknown_modes = set(modes) - set(mode_keys)
+    if unknown_modes:
+        raise SystemExit(f"unknown mode(s): {', '.join(sorted(unknown_modes))}")
+
+    cached: dict[str, set[str]] = {}
     if os.path.exists(args.out):
         with open(args.out, encoding="utf-8") as f:
             for line in f:
                 try:
-                    done.add(json.loads(line)["run_id"])
+                    old = json.loads(line)
+                    rid = old["run_id"]
+                    present = cached.setdefault(rid, set())
+                    present.update(
+                        mode for mode in modes
+                        if any(key in old for key in mode_keys[mode])
+                    )
                 except (json.JSONDecodeError, KeyError):
                     pass
-    todo = [r for r in run_ids if r not in done]
-    modes = [m.strip() for m in args.modes.split(",") if m.strip()]
-    print(f"{len(run_ids)} runs, {len(done)} cached, {len(todo)} to go, "
+    pending = {
+        rid: [mode for mode in modes if mode not in cached.get(rid, set())]
+        for rid in run_ids
+    }
+    pending = {rid: todo_modes for rid, todo_modes in pending.items() if todo_modes}
+    print(f"{len(run_ids)} runs, {len(run_ids) - len(pending)} cached, "
+          f"{len(pending)} to go, "
           f"modes={modes}", flush=True)
 
     local = threading.local()
@@ -327,10 +379,10 @@ def main():
             local.s.headers.update({"Content-Type": "application/json"})
         return local.s
 
-    def one(rid):
+    def one(rid, pending_modes):
         payload = reqs[rid]
         row = {"run_id": rid}
-        for mode in modes:
+        for mode in pending_modes:
             try:
                 if mode == "forced":
                     row.update(forced_features(sess(), args.base_url, payload,
@@ -344,6 +396,13 @@ def main():
                 elif mode == "think":
                     row.update(think_features(sess(), args.base_url, payload,
                                               strip_tools=args.strip_tools))
+                elif mode == "inline":
+                    if rid not in inline_by_run:
+                        raise ValueError(
+                            "no inline self-assessment from Goose; run "
+                            "run_goose.py with --inline-self-assessment first"
+                        )
+                    row.update(inline_by_run[rid])
             except Exception as exc:             # noqa: BLE001
                 row[f"{mode}_error"] = repr(exc)[:120]
         return row
@@ -352,7 +411,8 @@ def main():
     os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)
     with open(args.out, "a", encoding="utf-8") as fout, \
             ThreadPoolExecutor(args.workers) as ex:
-        futs = [ex.submit(one, rid) for rid in todo]
+        futs = [ex.submit(one, rid, todo_modes)
+                for rid, todo_modes in pending.items()]
         for i, fut in enumerate(as_completed(futs), 1):
             row = fut.result()
             err = any(k.endswith("_error") for k in row)
@@ -361,8 +421,8 @@ def main():
                 fout.flush()
                 n_ok += int(not err)
                 n_err += int(err)
-            if i % 100 == 0 or i == len(todo):
-                print(f"  {i}/{len(todo)}  errors {n_err}", flush=True)
+            if i % 100 == 0 or i == len(pending):
+                print(f"  {i}/{len(pending)}  errors {n_err}", flush=True)
 
     print(f"done: {n_ok} ok / {n_err} with errors")
     print("->", args.out)

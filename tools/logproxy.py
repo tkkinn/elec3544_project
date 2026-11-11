@@ -25,9 +25,12 @@ import uvicorn
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, StreamingResponse
 
+from inline_assessment import inject_assessment, parse_assessment
+
 app = FastAPI()
 CFG = {"upstream": "http://127.0.0.1:8000", "log": "logs/proxy.jsonl", "meta": {}}
 CLIENT: httpx.AsyncClient | None = None
+INLINE_INJECTED_RUN: str | None = None
 
 
 def write(rec):
@@ -43,7 +46,9 @@ async def _startup():
 
 @app.post("/__meta")
 async def meta(request: Request):
+    global INLINE_INJECTED_RUN
     CFG["meta"] = await request.json()
+    INLINE_INJECTED_RUN = None
     return {"ok": True}
 
 
@@ -60,6 +65,7 @@ async def models():
 
 @app.post("/v1/chat/completions")
 async def chat(request: Request):
+    global INLINE_INJECTED_RUN
     body = await request.json()
     run_id = request.headers.get("x-run-id") or CFG["meta"].get("run_id", "unknown")
     stream = bool(body.get("stream"))
@@ -80,6 +86,13 @@ async def chat(request: Request):
         ctk = dict(body.get("chat_template_kwargs") or {})
         ctk["enable_thinking"] = bool(think)
         body["chat_template_kwargs"] = ctk
+    inline_assessment = bool(
+        CFG["meta"].get("inline_self_assessment")
+        and INLINE_INJECTED_RUN != run_id
+    )
+    if inline_assessment:
+        inject_assessment(body)
+        INLINE_INJECTED_RUN = run_id
 
     t0 = time.time()
     if not stream:
@@ -88,19 +101,26 @@ async def chat(request: Request):
         data = r.json()
         usage = data.get("usage", {}) or {}
         text = ""
+        reasoning = ""
         try:
-            text = data["choices"][0]["message"]["content"] or ""
+            message = data["choices"][0]["message"]
+            text = message.get("content") or ""
+            reasoning = message.get("reasoning_content") or ""
         except Exception:
             pass
+        inline_features = parse_assessment(reasoning, text) if inline_assessment else {}
         write({"run_id": run_id, "t0": t0, "latency": dt, "request": body,
                "request_original": original,
-               "response_text": text, "usage": usage, "finish_reason":
+               "response_text": text, "response_reasoning": reasoning,
+               "inline_self_assessment": inline_assessment,
+               **inline_features, "usage": usage, "finish_reason":
                (data.get("choices") or [{}])[0].get("finish_reason")})
         return JSONResponse(data, status_code=r.status_code)
 
     # streaming pass-through with accumulation
     async def gen():
         chunks_text = []
+        chunks_reasoning = []
         usage = {}
         finish = None
         buf = b""
@@ -134,11 +154,24 @@ async def chat(request: Request):
                         delta = ch.get("delta") or {}
                         if delta.get("content"):
                             chunks_text.append(delta["content"])
+                        reasoning = (delta.get("reasoning_content")
+                                     or delta.get("reasoning"))
+                        if reasoning:
+                            chunks_reasoning.append(reasoning)
                         if ch.get("finish_reason"):
                             finish = ch["finish_reason"]
+        response_text = "".join(chunks_text)
+        response_reasoning = "".join(chunks_reasoning)
+        inline_features = (
+            parse_assessment(response_reasoning, response_text)
+            if inline_assessment else {}
+        )
         write({"run_id": run_id, "t0": t0, "latency": time.time() - t0,
                "request": body, "request_original": original,
-               "response_text": "".join(chunks_text),
+               "response_text": response_text,
+               "response_reasoning": response_reasoning,
+               "inline_self_assessment": inline_assessment,
+               **inline_features,
                "usage": usage, "finish_reason": finish})
 
     return StreamingResponse(gen(), media_type="text/event-stream")

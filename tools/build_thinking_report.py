@@ -83,6 +83,10 @@ def main() -> None:
     v6 = pd.read_csv("reports/model_v6/metrics.csv")
     accuracy = pd.read_csv("reports/accuracy/metrics_summary.csv")
     prefix_metrics = pd.read_csv("reports/prefix_estimate/metrics.csv")
+    inline_available = (
+        "inline_n" in prefix_metrics
+        and bool(prefix_metrics["inline_n"].fillna(0).gt(0).any())
+    )
     task = (pd.DataFrame({"task_type": main_rows["task_type"], "tokens": target})
             .groupby("task_type")["tokens"].mean().sort_values(ascending=False)
             .rename_axis("任务类型").reset_index(name="平均生成 token"))
@@ -112,18 +116,32 @@ def main() -> None:
     accuracy = accuracy.rename(columns={
         "metric": "指标", "value": "结果", "note": "解释"
     })
-    prefix_table = prefix_metrics[[
+    prefix_columns = [
         "prefix_chars", "n", "coverage", "baseline_MAE", "prefix_MAE",
         "token_prefix_MAE", "token_MAE_improvement_over_char",
         "token_improvement_ci_low", "token_improvement_ci_high",
         "token_prefix_within_2x",
-    ]].rename(columns={
+    ]
+    if inline_available:
+        prefix_columns += [
+            "inline_n", "baseline_inline_MAE", "prefix_inline_MAE",
+            "token_prefix_inline_MAE", "inline_prefix_gain",
+            "inline_prefix_ci_low", "inline_prefix_ci_high",
+        ]
+    prefix_table = prefix_metrics[prefix_columns].rename(columns={
         "prefix_chars": "前缀字符", "n": "样本数", "coverage": "覆盖率",
         "baseline_MAE": "v2 MAE", "prefix_MAE": "字符 MAE",
         "token_prefix_MAE": "Token MAE",
         "token_MAE_improvement_over_char": "Token 改善",
         "token_improvement_ci_low": "CI 下限", "token_improvement_ci_high": "CI 上限",
         "token_prefix_within_2x": "Token ±2 倍",
+        "inline_n": "自评样本数",
+        "baseline_inline_MAE": "v2+自评 MAE",
+        "prefix_inline_MAE": "字符+自评 MAE",
+        "token_prefix_inline_MAE": "Token+自评 MAE",
+        "inline_prefix_gain": "字符前缀增益",
+        "inline_prefix_ci_low": "自评 CI 下限",
+        "inline_prefix_ci_high": "自评 CI 上限",
     })
     prefix_table["Token 改善 (95% CI)"] = prefix_table.apply(
         lambda row: (f"{row['Token 改善']:.1f} "
@@ -134,6 +152,26 @@ def main() -> None:
         columns=["Token 改善", "CI 下限", "CI 上限"])
     prefix_64 = prefix_metrics.loc[prefix_metrics["prefix_chars"] == 64].iloc[0]
     prefix_1024 = prefix_metrics.loc[prefix_metrics["prefix_chars"] == 1024].iloc[0]
+    inline_section = ""
+    if inline_available:
+        inline_rows = prefix_metrics[prefix_metrics["inline_n"].fillna(0).gt(0)]
+        inline_row = inline_rows.iloc[0]
+        inline_image_path = run_dir / "reports" / "prefix_estimate" / \
+            "mae_with_inline_self_assessment.png"
+        inline_figure = (
+            fig("prefix_estimate/mae_with_inline_self_assessment.png",
+                "图 10. 首段自评与生成前/前缀特征的组合效果")
+            if inline_image_path.exists() else ""
+        )
+        inline_section = f"""
+      <p>首段自评把难度和长度档位指令放在 prompt 前部，并从额外短探针的
+      首行提取特征。在与未加自评的字符前缀模型完全相同的样本上，
+      加入自评后的 MAE 为 {inline_row['prefix_inline_MAE']:.1f} token，
+      配对 MAE 改善 {inline_row['inline_prefix_gain']:.1f} token（95% CI
+      {inline_row['inline_prefix_ci_low']:.1f}–{inline_row['inline_prefix_ci_high']:.1f}；
+      n={int(inline_row['inline_n'])}）。这是额外的修改 prompt 探针，不是原答案轨迹的一部分。</p>
+      {inline_figure}
+        """
     funnel = funnel.rename(columns={"step": "清洗步骤", "n": "保留样本", "dropped": "剔除样本"})
 
     fig = lambda name, caption, width="100%": image(run_dir, name, caption, width)
@@ -251,8 +289,13 @@ def main() -> None:
       {table(prefix_table, {
           "覆盖率": "{:.1%}", "v2 MAE": "{:.1f}", "字符 MAE": "{:.1f}",
           "Token MAE": "{:.1f}", "Token ±2 倍": "{:.1%}",
+          "自评样本数": "{:.0f}", "v2+自评 MAE": "{:.1f}",
+          "字符+自评 MAE": "{:.1f}", "Token+自评 MAE": "{:.1f}",
+          "字符前缀增益": "{:.1f}", "自评 CI 下限": "{:.1f}",
+          "自评 CI 上限": "{:.1f}",
       })}
       {fig("prefix_estimate/mae_by_prefix.png", "图 9. 不同前缀检查点下的配对 OOF MAE")}
+      {inline_section}
       <p>观察 64 个字符时，v2 基线、字符前缀模型、精确 tokenizer 计数模型的 MAE
       分别为 {prefix_64['baseline_MAE']:.1f}、{prefix_64['prefix_MAE']:.1f}、
       {prefix_64['token_prefix_MAE']:.1f} token，覆盖率 {prefix_64['coverage']:.1%}。

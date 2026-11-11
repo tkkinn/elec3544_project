@@ -1,10 +1,8 @@
 # Goose × Qwen3-1.7B Output-Length Study
 
 This repository studies how well an agent's generated token count can be
-predicted from its prompt and request configuration. This README focuses on the
-all-thinking experiment in [`runs/thinking_on_20261106/`](runs/thinking_on_20261106/).
-It is a separate experiment from the mixed `thinking=on/off` dataset and results
-in the repository root.
+predicted from its prompt and request configuration. The retained experiment is
+the all-thinking run in [`runs/thinking_on_20261106/`](runs/thinking_on_20261106/).
 
 ## Summary
 
@@ -30,24 +28,6 @@ especially [`summary.md`](runs/thinking_on_20261106/reports/summary.md),
 and the
 [`prefix-estimation report`](runs/thinking_on_20261106/reports/prefix_estimate/report.md).
 
-## Later Project Experiments (v7–v9)
-
-The project continued beyond the all-thinking run described above. Versions
-v7–v9 are documented under the repository-root `reports/` directory and use a
-different, mixed `thinking=on/off` dataset. Their metrics should not be
-compared directly with the all-thinking v1–v6 results above.
-
-| Version | Main change | Result |
-|---|---|---|
-| v7 | Modeled turn outcomes and added short sampling probes replayed with the original request settings | Sampling probes improved the v2 baseline MAE from 243.9 to 238.0 tokens |
-| v8 | Added model-judged difficulty and a five-bucket answer-length estimate | The best probe-plus-self-estimate variant reached an MAE of 223.9 tokens |
-| v9 | Repeated 800 prompts three times to measure output-label variability and test repeated-run training targets | Training on the repeated-run median improved MAE on the repeated subset from 214.6 to 199.6 tokens; this is a subset result, not a directly comparable full-dataset score |
-
-See [`reports/model_report_v7.md`](reports/model_report_v7.md),
-[`reports/model_report_v8.md`](reports/model_report_v8.md), and
-[`reports/model_report_v9_repeat2.md`](reports/model_report_v9_repeat2.md) for
-the detailed results.
-
 ## Experiment Design
 
 The prompt dataset contains 5,400 synthetic tasks across 13 task types, several
@@ -65,8 +45,7 @@ models or prompting systems.
 ## Model Progress
 
 The model reports use five-fold out-of-fold (OOF) evaluation. The following
-results are from the all-thinking experiment and are not directly comparable to
-the mixed-thinking results elsewhere in the repository.
+results are from the all-thinking experiment.
 
 | Version | Main change | OOF MAE |
 |---|---|---:|
@@ -98,18 +77,53 @@ online early-stopping system. Prefix checkpoints have different sample
 coverage, and production use would require tokenizer-based streaming
 measurements and validation under deployment conditions.
 
+An optional follow-up injects a self-assessment instruction into the first
+model request that Goose sends for each task. The model emits difficulty and
+answer-length buckets at the start of its real response; the proxy records and
+parses that response without sending a separate assessment request. This
+changes the Goose–model interaction, and the assessment tokens count toward
+that run's output length. To run it, start a proxy fleet configured for a new
+log directory, then run Goose with a separate results file:
+
+```bash
+cd runs/thinking_on_20261106
+../../.venv/bin/python ../../tools/start_proxies.py \
+  --workers 16 --base-port 9301 --log-dir logs_inline
+```
+
+In another terminal:
+
+```bash
+cd runs/thinking_on_20261106
+../../.venv/bin/python ../../tools/run_goose.py \
+  --workers 16 --prompts data/prompts.jsonl \
+  --out results/inline_merged.jsonl \
+  --proxy-base-port 9301 --proxy-log-dir logs_inline \
+  --max-turns 20 --inline-self-assessment
+../../.venv/bin/python ../../tools/estimate_from_prefix.py \
+  --results results/inline_merged.jsonl \
+  --logs logs_inline
+```
+
+For truncation correction, rerun the same workflow with
+`data/prompts_uncapped.jsonl`, `results/inline_uncapped.jsonl`, a separate
+proxy fleet/log directory, and pass those paths using `--uncapped-results`
+and `--uncapped-logs`. The OOF comparison then uses labels from the same
+self-assessment-enabled Goose runs.
+
 ## Repository Layout
 
 - [`tools/`](tools/): data generation, Goose execution, logging, feature
   collection, modeling, and report-generation scripts.
 - [`runs/thinking_on_20261106/data/`](runs/thinking_on_20261106/data/):
   prompts, results, and feature data for the all-thinking experiment.
+- [`runs/thinking_on_20261106/results/`](runs/thinking_on_20261106/results/):
+  generated outputs for the all-thinking experiment.
+- [`runs/thinking_on_20261106/logs/`](runs/thinking_on_20261106/logs/):
+  execution logs for the all-thinking experiment.
 - [`runs/thinking_on_20261106/reports/`](runs/thinking_on_20261106/reports/):
   descriptive analyses, model comparisons, truncation analysis, and prefix
   estimates.
-- [`reports/`](reports/): reports and experiments for other datasets,
-  including mixed-thinking runs. Their metrics should not be conflated with
-  the all-thinking run.
 
 ## Reproducing the All-Thinking Run
 
@@ -146,10 +160,10 @@ python3 tools/gen_data.py \
 
 ### 3. Correct for truncation and analyze
 
-The experiment's data and reports are stored under `runs/thinking_on_20261106/`.
-Use the corresponding report-generation and modeling scripts in `tools/`;
-some scripts use paths configured for the repository-root dataset, so check
-their input/output arguments or constants before rerunning them for this run.
+The experiment's data, results, logs, and reports are stored under
+`runs/thinking_on_20261106/`. Use the corresponding report-generation and
+modeling scripts in `tools/`; check their input/output arguments or constants
+before rerunning them for this run.
 
 ## Limitations
 
