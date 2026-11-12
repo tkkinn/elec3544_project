@@ -17,3 +17,6 @@ __pycache__/
 
 # Large agent-trace corpus (stored compressed as results/merged.jsonl.gz)
 results/merged.jsonl
+
+# QD-Evolve matplotlib cache
+reports/qd_evolution/.mplcache/

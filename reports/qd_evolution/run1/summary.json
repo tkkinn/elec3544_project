@@ -1,0 +1,371 @@
+{
+  "best_id": "c10_i3_9ce237",
+  "best_fitness": 1.0793834408372298,
+  "best_spec": {
+    "name": "g10_hgbq_tfidf_clf63_extra",
+    "rationale": "Keep the parent's TF-IDF HGB-quantile regression recipe but borrow the structural-density extra features from the linear_tfidf_hgbclf_extra inspiration and widen the failure classifier to 63 leaves, targeting the low-AUC benchmarks (dabench, tau2, bfcl) where prompt-structure ratios and API counts add discriminative signal.",
+    "features": {
+      "groups": [
+        "structural",
+        "config",
+        "text_stats",
+        "meta",
+        "tfidf"
+      ],
+      "tfidf": {
+        "source": "instruction",
+        "max_features": 20000,
+        "ngram_max": 2,
+        "svd": 100
+      },
+      "scale_num": false,
+      "extra": [
+        "user_chars / (system_chars + 1)",
+        "t_in_code_fences / (t_in_lines + 1)",
+        "meta_num_apis + meta_num_apps",
+        "t_in_questions / (t_in_words + 1)",
+        "env_spec_chars / (t_in_chars + 1)"
+      ]
+    },
+    "reg": {
+      "model": "hgb_quantile",
+      "target": "log1p",
+      "params": {
+        "quantile": 0.5,
+        "max_iter": 800,
+        "learning_rate": 0.03,
+        "max_leaf_nodes": 63,
+        "min_samples_leaf": 5,
+        "l2_regularization": 1.0
+      }
+    },
+    "clf": {
+      "model": "hgb",
+      "calibrate": "none",
+      "params": {
+        "max_iter": 500,
+        "learning_rate": 0.05,
+        "max_leaf_nodes": 63,
+        "min_samples_leaf": 8,
+        "l2_regularization": 1.5
+      }
+    }
+  },
+  "best_metrics": {
+    "spec_name": "g10_hgbq_tfidf_clf63_extra",
+    "fitness": 1.0793834408372298,
+    "reg_rel": 1.1625184702895348,
+    "clf_rel": 0.9962484113849247,
+    "regression": {
+      "MAE": 1088.5762526291899,
+      "RMSE": 3033.1434659661054,
+      "R2": 0.3231259048495818,
+      "MAPE_pct": 46.90033137052991,
+      "MedAPE_pct": 35.27928236257927,
+      "agg_ratio": 0.7678832001468678,
+      "agg_err_pct": 23.21167998531322,
+      "agg_calib_factor": 1.3022813883787754,
+      "agg_calib_MAE": 1201.7538185413657,
+      "agg_calib_err_pct": 0.0
+    },
+    "classification": {
+      "accuracy": 0.786103781882146,
+      "precision": 0.8212102689486552,
+      "recall": 0.8098251959011453,
+      "f1": 0.8154779969650986,
+      "roc_auc": 0.860360128072021,
+      "pr_auc": 0.8944912804136385,
+      "brier": 0.16243344490385797,
+      "thr": 0.5,
+      "f1_tuned": 0.8189161404024086,
+      "thr_tuned": 0.38999999999999996
+    },
+    "regression_diagnostics": [
+      {
+        "bench": "spreadsheetbench2",
+        "n": 18,
+        "MAE": 5512.447125980163,
+        "MAPE_pct": 39.901019713892424
+      },
+      {
+        "bench": "scienceagentbench",
+        "n": 100,
+        "MAE": 3949.578423612729,
+        "MAPE_pct": 56.51388801523747
+      },
+      {
+        "bench": "spreadsheetbench",
+        "n": 388,
+        "MAE": 3360.9991587994227,
+        "MAPE_pct": 45.43777581769996
+      },
+      {
+        "bench": "corebench",
+        "n": 45,
+        "MAE": 2767.263456596924,
+        "MAPE_pct": 23.416741709932086
+      },
+      {
+        "bench": "dsbench",
+        "n": 288,
+        "MAE": 2011.4599842053638,
+        "MAPE_pct": 58.7846228084936
+      }
+    ],
+    "classification_diagnostics": [
+      {
+        "bench": "bfcl",
+        "n": 200,
+        "auc": 0.5199905649251091,
+        "fail_rate": 0.305
+      },
+      {
+        "bench": "gaia",
+        "n": 127,
+        "auc": 0.5762886597938145,
+        "fail_rate": 0.7637795275590551
+      },
+      {
+        "bench": "theagentcompany",
+        "n": 174,
+        "auc": 0.5823045267489712,
+        "fail_rate": 0.9310344827586207
+      },
+      {
+        "bench": "appworld",
+        "n": 200,
+        "auc": 0.6002960769800147,
+        "fail_rate": 0.965
+      },
+      {
+        "bench": "mind2web",
+        "n": 64,
+        "auc": 0.6309523809523809,
+        "fail_rate": 0.65625
+      }
+    ],
+    "behavior": {
+      "reg_family": "boosting",
+      "clf_family": "boosting",
+      "feature_regime": "tfidf",
+      "n_features": 155,
+      "feature_groups": [
+        "structural",
+        "config",
+        "text_stats",
+        "meta",
+        "tfidf"
+      ],
+      "notes": [
+        "structural",
+        "config",
+        "text_stats",
+        "meta",
+        "tfidf:instruction"
+      ]
+    },
+    "warnings": {
+      "reg_dropped_params": [],
+      "clf_dropped_params": []
+    },
+    "runtime_s": 486.16,
+    "n_folds": 5
+  },
+  "archive_cells": 9,
+  "archive": {
+    "forest/text": {
+      "id": "c00_i0_229e0d",
+      "fitness": 0.9926426157470827,
+      "MAE": 1148.3293862283822,
+      "AUC": 0.7627818000826616,
+      "spec_name": "iter1_rf_structural_text"
+    },
+    "boosting/tfidf": {
+      "id": "c10_i3_9ce237",
+      "fitness": 1.0793834408372298,
+      "MAE": 1088.5762526291899,
+      "AUC": 0.860360128072021,
+      "spec_name": "g10_hgbq_tfidf_clf63_extra"
+    },
+    "forest/tfidf": {
+      "id": "c05_i0_fa9c40",
+      "fitness": 1.0756957401264056,
+      "MAE": 1094.5094798420946,
+      "AUC": 0.8594330498238666,
+      "spec_name": "g5_rf_tfidf_extra_ratios"
+    },
+    "linear/text": {
+      "id": "c00_i3_28cf6c",
+      "fitness": 0.93865132031954,
+      "MAE": 1226.8958715655767,
+      "AUC": 0.7304725310573124,
+      "spec_name": "course_ridge_logistic"
+    },
+    "boosting/embeddings": {
+      "id": "c01_i1_dd972f",
+      "fitness": 1.0661654713642175,
+      "MAE": 1109.850586488561,
+      "AUC": 0.8567744323507908,
+      "spec_name": "hgb_quantile_tfidf_embed"
+    },
+    "kernel/tfidf": {
+      "id": "c00_i5_176f58",
+      "fitness": 0.9728655852350184,
+      "MAE": 1169.3681842797766,
+      "AUC": 0.7457457027293866,
+      "spec_name": "knn_logistic_tfidf"
+    },
+    "linear/tfidf": {
+      "id": "c02_i3_87a7c2",
+      "fitness": 1.0341625150602805,
+      "MAE": 1179.2264821435879,
+      "AUC": 0.8594308852406749,
+      "spec_name": "linear_tfidf_hgbclf_extra"
+    },
+    "boosting/meta": {
+      "id": "c05_i1_048c4a",
+      "fitness": 1.0536388639772312,
+      "MAE": 1116.6072420097373,
+      "AUC": 0.8410969929355645,
+      "spec_name": "g5_hgbq_extra_structural"
+    },
+    "forest/embeddings": {
+      "id": "c03_i3_801dc2",
+      "fitness": 1.0728060506039059,
+      "MAE": 1097.072172431768,
+      "AUC": 0.8567744323507908,
+      "spec_name": "forest_hgb_quantile_embed_extra"
+    }
+  },
+  "candidates": 57,
+  "tokens_total": 259777,
+  "elapsed_s": 1858.2,
+  "history": [
+    {
+      "gen": 1,
+      "elapsed_s": 238.0,
+      "proposed": 4,
+      "valid": 5,
+      "archive_cells": 7,
+      "best_fitness": 1.0756957401264053,
+      "tokens_total": 27962,
+      "tokens_this_gen": 20008
+    },
+    {
+      "gen": 2,
+      "elapsed_s": 223.1,
+      "proposed": 4,
+      "valid": 4,
+      "archive_cells": 7,
+      "best_fitness": 1.0756957401264053,
+      "tokens_total": 52204,
+      "tokens_this_gen": 20693
+    },
+    {
+      "gen": 3,
+      "elapsed_s": 317.2,
+      "proposed": 4,
+      "valid": 5,
+      "archive_cells": 9,
+      "best_fitness": 1.0756957401264053,
+      "tokens_total": 77483,
+      "tokens_this_gen": 21764
+    },
+    {
+      "gen": 4,
+      "elapsed_s": 336.0,
+      "proposed": 4,
+      "valid": 5,
+      "archive_cells": 9,
+      "best_fitness": 1.0756957401264053,
+      "tokens_total": 103538,
+      "tokens_this_gen": 22584
+    },
+    {
+      "gen": 5,
+      "elapsed_s": 291.0,
+      "proposed": 4,
+      "valid": 5,
+      "archive_cells": 9,
+      "best_fitness": 1.0756957401264056,
+      "tokens_total": 128175,
+      "tokens_this_gen": 21253
+    },
+    {
+      "gen": 6,
+      "elapsed_s": 573.7,
+      "proposed": 4,
+      "valid": 5,
+      "archive_cells": 9,
+      "best_fitness": 1.0788466887250514,
+      "tokens_total": 152493,
+      "tokens_this_gen": 20802
+    },
+    {
+      "gen": 7,
+      "elapsed_s": 462.8,
+      "proposed": 4,
+      "valid": 4,
+      "archive_cells": 9,
+      "best_fitness": 1.0788466887250514,
+      "tokens_total": 179187,
+      "tokens_this_gen": 23084
+    },
+    {
+      "gen": 8,
+      "elapsed_s": 617.2,
+      "proposed": 4,
+      "valid": 5,
+      "archive_cells": 9,
+      "best_fitness": 1.0788466887250514,
+      "tokens_total": 205559,
+      "tokens_this_gen": 22859
+    },
+    {
+      "gen": 9,
+      "elapsed_s": 621.7,
+      "proposed": 4,
+      "valid": 5,
+      "archive_cells": 9,
+      "best_fitness": 1.0788466887250514,
+      "tokens_total": 232598,
+      "tokens_this_gen": 23438
+    },
+    {
+      "gen": 10,
+      "elapsed_s": 619.1,
+      "proposed": 4,
+      "valid": 5,
+      "archive_cells": 9,
+      "best_fitness": 1.0793834408372298,
+      "tokens_total": 259777,
+      "tokens_this_gen": 23496
+    }
+  ],
+  "config": {
+    "gateway": {
+      "base_url": "http://127.0.0.1:4000",
+      "model": "Qwen/Qwen3.8-27B",
+      "api_key_env": "LITELLM_API_KEY",
+      "api_key_fallback": "sk-2qXYBteyV8oD7RXU4eym-g"
+    },
+    "search": {
+      "parallel_llm": 4,
+      "parallel_eval": 4,
+      "islands": 4,
+      "population_size": 6,
+      "generations": 14,
+      "migration_interval": 3,
+      "early_stop_patience": 5,
+      "time_budget_s": 1500.0,
+      "seed": 42,
+      "temperature": 0.75,
+      "max_tokens": 8192,
+      "request_timeout_s": 420,
+      "repair_attempts": 2,
+      "refine_top_k": 1,
+      "enable_thinking": false
+    },
+    "output_dir": "reports/qd_evolution/run1"
+  }
+}

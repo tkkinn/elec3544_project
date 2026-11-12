@@ -1,0 +1,176 @@
+{
+  "spec": {
+    "name": "g10_hgbq_tfidf_clf63_extra",
+    "rationale": "Keep the parent's TF-IDF HGB-quantile regression recipe but borrow the structural-density extra features from the linear_tfidf_hgbclf_extra inspiration and widen the failure classifier to 63 leaves, targeting the low-AUC benchmarks (dabench, tau2, bfcl) where prompt-structure ratios and API counts add discriminative signal.",
+    "features": {
+      "groups": [
+        "structural",
+        "config",
+        "text_stats",
+        "meta",
+        "tfidf"
+      ],
+      "tfidf": {
+        "source": "instruction",
+        "max_features": 20000,
+        "ngram_max": 2,
+        "svd": 100
+      },
+      "scale_num": false,
+      "extra": [
+        "user_chars / (system_chars + 1)",
+        "t_in_code_fences / (t_in_lines + 1)",
+        "meta_num_apis + meta_num_apps",
+        "t_in_questions / (t_in_words + 1)",
+        "env_spec_chars / (t_in_chars + 1)"
+      ]
+    },
+    "reg": {
+      "model": "hgb_quantile",
+      "target": "log1p",
+      "params": {
+        "quantile": 0.5,
+        "max_iter": 800,
+        "learning_rate": 0.03,
+        "max_leaf_nodes": 63,
+        "min_samples_leaf": 5,
+        "l2_regularization": 1.0
+      }
+    },
+    "clf": {
+      "model": "hgb",
+      "calibrate": "none",
+      "params": {
+        "max_iter": 500,
+        "learning_rate": 0.05,
+        "max_leaf_nodes": 63,
+        "min_samples_leaf": 8,
+        "l2_regularization": 1.5
+      }
+    }
+  },
+  "metrics": {
+    "spec_name": "g10_hgbq_tfidf_clf63_extra",
+    "fitness": 1.0793834408372298,
+    "reg_rel": 1.1625184702895348,
+    "clf_rel": 0.9962484113849247,
+    "regression": {
+      "MAE": 1088.5762526291899,
+      "RMSE": 3033.1434659661054,
+      "R2": 0.3231259048495818,
+      "MAPE_pct": 46.90033137052991,
+      "MedAPE_pct": 35.27928236257927,
+      "agg_ratio": 0.7678832001468678,
+      "agg_err_pct": 23.21167998531322,
+      "agg_calib_factor": 1.3022813883787754,
+      "agg_calib_MAE": 1201.7538185413657,
+      "agg_calib_err_pct": 0.0
+    },
+    "classification": {
+      "accuracy": 0.786103781882146,
+      "precision": 0.8212102689486552,
+      "recall": 0.8098251959011453,
+      "f1": 0.8154779969650986,
+      "roc_auc": 0.860360128072021,
+      "pr_auc": 0.8944912804136385,
+      "brier": 0.16243344490385797,
+      "thr": 0.5,
+      "f1_tuned": 0.8189161404024086,
+      "thr_tuned": 0.38999999999999996
+    },
+    "regression_diagnostics": [
+      {
+        "bench": "spreadsheetbench2",
+        "n": 18,
+        "MAE": 5512.447125980163,
+        "MAPE_pct": 39.901019713892424
+      },
+      {
+        "bench": "scienceagentbench",
+        "n": 100,
+        "MAE": 3949.578423612729,
+        "MAPE_pct": 56.51388801523747
+      },
+      {
+        "bench": "spreadsheetbench",
+        "n": 388,
+        "MAE": 3360.9991587994227,
+        "MAPE_pct": 45.43777581769996
+      },
+      {
+        "bench": "corebench",
+        "n": 45,
+        "MAE": 2767.263456596924,
+        "MAPE_pct": 23.416741709932086
+      },
+      {
+        "bench": "dsbench",
+        "n": 288,
+        "MAE": 2011.4599842053638,
+        "MAPE_pct": 58.7846228084936
+      }
+    ],
+    "classification_diagnostics": [
+      {
+        "bench": "bfcl",
+        "n": 200,
+        "auc": 0.5199905649251091,
+        "fail_rate": 0.305
+      },
+      {
+        "bench": "gaia",
+        "n": 127,
+        "auc": 0.5762886597938145,
+        "fail_rate": 0.7637795275590551
+      },
+      {
+        "bench": "theagentcompany",
+        "n": 174,
+        "auc": 0.5823045267489712,
+        "fail_rate": 0.9310344827586207
+      },
+      {
+        "bench": "appworld",
+        "n": 200,
+        "auc": 0.6002960769800147,
+        "fail_rate": 0.965
+      },
+      {
+        "bench": "mind2web",
+        "n": 64,
+        "auc": 0.6309523809523809,
+        "fail_rate": 0.65625
+      }
+    ],
+    "behavior": {
+      "reg_family": "boosting",
+      "clf_family": "boosting",
+      "feature_regime": "tfidf",
+      "n_features": 155,
+      "feature_groups": [
+        "structural",
+        "config",
+        "text_stats",
+        "meta",
+        "tfidf"
+      ],
+      "notes": [
+        "structural",
+        "config",
+        "text_stats",
+        "meta",
+        "tfidf:instruction"
+      ]
+    },
+    "warnings": {
+      "reg_dropped_params": [],
+      "clf_dropped_params": []
+    },
+    "runtime_s": 486.16,
+    "n_folds": 5
+  },
+  "fitness": 1.0793834408372298,
+  "id": "c10_i3_9ce237",
+  "gen": 10,
+  "island": 3
+}

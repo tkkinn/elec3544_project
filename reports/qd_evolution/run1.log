@@ -1,0 +1,180 @@
+[start] output=/Users/remote/workspace/chat_analysis/elec3544_project/reports/qd_evolution/run1 islands=4 parallel_llm=4 parallel_eval=4 generations=14 time_budget=2400s
+[seed] evaluating 6 seed SPECs (parallel 4)
+  seed iter1_rf_structural_text       fitness 0.9926 MAE 1148 AUC 0.763 cell forest/text [ARCHIVE]
+  seed iter2_hgb_text_meta_tfidf      fitness 1.0714 MAE 1103 AUC 0.859 cell boosting/tfidf [ARCHIVE]
+  seed iter4_rf_nopca                 fitness 1.0757 MAE 1095 AUC 0.859 cell forest/tfidf [ARCHIVE]
+  seed course_ridge_logistic          fitness 0.9387 MAE 1227 AUC 0.730 cell linear/text [ARCHIVE]
+  seed embedding_hgb                  fitness 1.0542 MAE 1120 AUC 0.845 cell boosting/embeddings [ARCHIVE]
+  seed knn_logistic_tfidf             fitness 0.9729 MAE 1169 AUC 0.746 cell kernel/tfidf [ARCHIVE]
+  refine REJECTED (non-regression): 1.0721 <= 1.0757
+[gen 1] proposing 4 mutations (parents selected, archive cells 6)
+  gen 01 island 0 exploit  fitness 1.0455 (parent 1.0542, delta -0.0087) MAE 1139 AUC 0.846 cell boosting/embeddings
+  gen 01 island 1 feature  fitness 1.0662 (parent 1.0714, delta -0.0052) MAE 1110 AUC 0.857 cell boosting/embeddings [ARCHIVE]
+  gen 01 island 2 model    fitness 1.0655 (parent 1.0757, delta -0.0102) MAE 1115 AUC 0.860 cell boosting/tfidf
+  gen 01 island 3 combine  fitness 1.0168 (parent 0.9387, delta +0.0782) MAE 1179 AUC 0.830 cell linear/tfidf [ARCHIVE]
+  refine REJECTED (non-regression): 1.0615 <= 1.0662
+[gen 01] done in 238s archive=7 best=1.0757 tokens=27962
+[gen 2] proposing 4 mutations (parents selected, archive cells 7)
+  gen 02 island 0 exploit  fitness 1.0609 (parent 1.0542, delta +0.0067) MAE 1120 AUC 0.857 cell boosting/embeddings
+  gen 02 island 1 feature  EVAL ERROR: ValueError: empty vocabulary; perhaps the documents only contain stop words
+  gen 02 island 2 model    fitness 1.0664 (parent 1.0757, delta -0.0093) MAE 1112 AUC 0.859 cell boosting/tfidf
+  gen 02 island 3 combine  fitness 1.0342 (parent 1.0168, delta +0.0173) MAE 1179 AUC 0.859 cell linear/tfidf [ARCHIVE]
+  gen 02 refine from c02_i2_69a8aa: fitness 1.0691 (parent 1.0664, delta +0.0027) cell boosting/tfidf
+  migration: elites ['c02_i0_f4f785', 'c00_i1_6fb968', 'c00_i2_367e70', 'c02_i3_87a7c2']
+[gen 02] done in 223s archive=7 best=1.0757 tokens=52204
+[gen 3] proposing 4 mutations (parents selected, archive cells 7)
+  gen 03 island 0 exploit  fitness 1.0647 (parent 1.0609, delta +0.0038) MAE 1116 AUC 0.860 cell boosting/tfidf
+  gen 03 island 1 feature  fitness 1.0496 (parent 1.0714, delta -0.0219) MAE 1121 AUC 0.838 cell boosting/meta [ARCHIVE]
+  gen 03 island 2 model    fitness 1.0693 (parent 1.0757, delta -0.0064) MAE 1107 AUC 0.859 cell boosting/tfidf
+  gen 03 island 3 combine  fitness 1.0728 (parent 1.0757, delta -0.0029) MAE 1097 AUC 0.857 cell forest/embeddings [ARCHIVE]
+  refine REJECTED (non-regression): 1.0592 <= 1.0728
+[gen 03] done in 317s archive=9 best=1.0757 tokens=77483
+[gen 4] proposing 4 mutations (parents selected, archive cells 9)
+  gen 04 island 0 exploit  fitness 1.0674 (parent 1.0609, delta +0.0065) MAE 1112 AUC 0.861 cell boosting/tfidf
+  gen 04 island 1 feature  fitness 1.0311 (parent 1.0609, delta -0.0298) MAE 1150 AUC 0.830 cell boosting/meta
+  gen 04 island 2 model    fitness 1.0743 (parent 1.0757, delta -0.0014) MAE 1097 AUC 0.859 cell boosting/tfidf [ARCHIVE]
+  gen 04 island 3 combine  fitness 1.0715 (parent 1.0757, delta -0.0042) MAE 1103 AUC 0.859 cell forest/tfidf
+  refine REJECTED (non-regression): 1.0721 <= 1.0743
+[gen 04] done in 336s archive=9 best=1.0757 tokens=103538
+[gen 5] proposing 4 mutations (parents selected, archive cells 9)
+  gen 05 island 0 exploit  fitness 1.0757 (parent 1.0757, delta +0.0000) MAE 1095 AUC 0.859 cell forest/tfidf [ARCHIVE]
+  gen 05 island 1 feature  fitness 1.0536 (parent 1.0714, delta -0.0178) MAE 1117 AUC 0.841 cell boosting/meta [ARCHIVE]
+  gen 05 island 2 model    fitness 1.0683 (parent 1.0743, delta -0.0061) MAE 1110 AUC 0.861 cell boosting/tfidf
+  gen 05 island 3 combine  fitness 1.0757 (parent 1.0757, delta +0.0000) MAE 1095 AUC 0.859 cell forest/tfidf
+  refine REJECTED (non-regression): 1.0756 <= 1.0757
+  migration: elites ['c05_i0_fa9c40', 'c00_i1_6fb968', 'c00_i2_367e70', 'c00_i2_367e70']
+[gen 05] done in 291s archive=9 best=1.0757 tokens=128175
+[gen 6] proposing 4 mutations (parents selected, archive cells 9)
+  gen 06 island 0 exploit  fitness 1.0757 (parent 1.0757, delta +0.0000) MAE 1095 AUC 0.859 cell forest/tfidf
+  gen 06 island 1 feature  fitness 1.0662 (parent 1.0714, delta -0.0052) MAE 1110 AUC 0.857 cell boosting/embeddings
+  gen 06 island 2 model    fitness 1.0788 (parent 1.0757, delta +0.0032) MAE 1089 AUC 0.859 cell boosting/tfidf [ARCHIVE]
+  gen 06 island 3 combine  fitness 1.0654 (parent 1.0757, delta -0.0103) MAE 1114 AUC 0.859 cell boosting/tfidf
+  refine REJECTED (non-regression): 1.0749 <= 1.0788
+[gen 06] done in 574s archive=9 best=1.0788 tokens=152493
+[gen 7] proposing 4 mutations (parents selected, archive cells 9)
+  gen 07 island 0 exploit  fitness 1.0756 (parent 1.0757, delta -0.0001) MAE 1095 AUC 0.859 cell forest/tfidf
+  gen 07 island 1 feature  EVAL ERROR: ValueError: empty vocabulary; perhaps the documents only contain stop words
+  gen 07 island 2 model    fitness 1.0651 (parent 1.0788, delta -0.0137) MAE 1115 AUC 0.859 cell boosting/tfidf
+  gen 07 island 3 combine  fitness 1.0788 (parent 1.0788, delta +0.0000) MAE 1089 AUC 0.859 cell boosting/tfidf
+  refine REJECTED (non-regression): 1.0718 <= 1.0788
+[gen 07] done in 463s archive=9 best=1.0788 tokens=179187
+[stop] time budget reached
+[final] best fitness 1.0788, archive cells 9, candidates 42, tokens 179187, elapsed 2756s
+[final] best spec: {
+  "name": "g6_hgbq_tfidf_800",
+  "rationale": "Switch the regression family from random forest to a deeper HistGradientBoosting quantile model (quantile 0.5) on the same TF-IDF/structural feature recipe, hoping the boosting tree better captures the heavy-tailed token-cost distribution and reduces MAE on hard benchmarks like spreadsheetbench while keeping the proven HGB classifier unchanged.",
+  "features": {
+    "groups": [
+      "structural",
+      "config",
+      "text_stats",
+      "meta",
+      "tfidf"
+    ],
+    "tfidf": {
+      "source": "instruction",
+      "max_features": 20000,
+      "ngram_max": 2,
+      "svd": 100
+    },
+    "scale_num": false,
+    "extra": []
+  },
+  "reg": {
+    "model": "hgb_quantile",
+    "target": "log1p",
+    "params": {
+      "quantile": 0.5,
+      "max_iter": 800,
+      "learning_rate": 0.03,
+      "max_leaf_nodes": 63,
+      "min_samples_leaf": 5,
+      "l2_regularization": 1.0
+    }
+  },
+  "clf": {
+    "model": "hgb",
+    "calibrate": "none",
+    "params": {
+      "max_iter": 400,
+      "learning_rate": 0.06,
+      "max_leaf_nodes": 31
+    }
+  }
+}
+[resume] gen=8 archive=9 best=1.0788
+[start] output=/Users/remote/workspace/chat_analysis/elec3544_project/reports/qd_evolution/run1 islands=4 parallel_llm=4 parallel_eval=4 generations=14 time_budget=1500.0s
+[gen 8] proposing 4 mutations (parents selected, archive cells 9)
+  gen 08 island 0 exploit  fitness 1.0756 (parent 1.0757, delta -0.0001) MAE 1095 AUC 0.859 cell forest/tfidf
+  gen 08 island 1 feature  fitness 1.0788 (parent 1.0788, delta +0.0000) MAE 1089 AUC 0.859 cell boosting/tfidf
+  gen 08 island 2 model    fitness 1.0727 (parent 1.0788, delta -0.0062) MAE 1100 AUC 0.859 cell boosting/tfidf
+  gen 08 island 3 combine  fitness 1.0758 (parent 1.0788, delta -0.0030) MAE 1092 AUC 0.858 cell boosting/tfidf
+  refine REJECTED (non-regression): 1.0788 <= 1.0788
+  migration: elites ['c05_i0_fa9c40', 'c08_i1_e43060', 'c06_i2_3c488b', 'c07_i3_56a6a6']
+[gen 08] done in 617s archive=9 best=1.0788 tokens=205559
+[gen 9] proposing 4 mutations (parents selected, archive cells 9)
+  gen 09 island 0 exploit  fitness 1.0780 (parent 1.0788, delta -0.0008) MAE 1090 AUC 0.859 cell boosting/tfidf
+  gen 09 island 1 feature  fitness 1.0533 (parent 1.0788, delta -0.0255) MAE 1114 AUC 0.838 cell boosting/meta
+  gen 09 island 2 model    fitness 1.0643 (parent 1.0788, delta -0.0145) MAE 1117 AUC 0.859 cell boosting/tfidf
+  gen 09 island 3 combine  fitness 1.0745 (parent 1.0788, delta -0.0044) MAE 1097 AUC 0.859 cell boosting/tfidf
+  refine REJECTED (non-regression): 1.0771 <= 1.0780
+[gen 09] done in 622s archive=9 best=1.0788 tokens=232598
+[gen 10] proposing 4 mutations (parents selected, archive cells 9)
+  gen 10 island 0 exploit  fitness 1.0777 (parent 1.0788, delta -0.0012) MAE 1091 AUC 0.859 cell boosting/tfidf
+  gen 10 island 1 feature  fitness 1.0788 (parent 1.0788, delta +0.0000) MAE 1089 AUC 0.859 cell boosting/tfidf
+  gen 10 island 2 model    fitness 1.0737 (parent 1.0757, delta -0.0020) MAE 1098 AUC 0.859 cell forest/tfidf
+  gen 10 island 3 combine  fitness 1.0794 (parent 1.0788, delta +0.0005) MAE 1089 AUC 0.860 cell boosting/tfidf [ARCHIVE]
+  refine REJECTED (non-regression): 1.0792 <= 1.0794
+[gen 10] done in 619s archive=9 best=1.0794 tokens=259777
+[stop] time budget reached
+[final] best fitness 1.0794, archive cells 9, candidates 57, tokens 259777, elapsed 1858s
+[final] best spec: {
+  "name": "g10_hgbq_tfidf_clf63_extra",
+  "rationale": "Keep the parent's TF-IDF HGB-quantile regression recipe but borrow the structural-density extra features from the linear_tfidf_hgbclf_extra inspiration and widen the failure classifier to 63 leaves, targeting the low-AUC benchmarks (dabench, tau2, bfcl) where prompt-structure ratios and API counts add discriminative signal.",
+  "features": {
+    "groups": [
+      "structural",
+      "config",
+      "text_stats",
+      "meta",
+      "tfidf"
+    ],
+    "tfidf": {
+      "source": "instruction",
+      "max_features": 20000,
+      "ngram_max": 2,
+      "svd": 100
+    },
+    "scale_num": false,
+    "extra": [
+      "user_chars / (system_chars + 1)",
+      "t_in_code_fences / (t_in_lines + 1)",
+      "meta_num_apis + meta_num_apps",
+      "t_in_questions / (t_in_words + 1)",
+      "env_spec_chars / (t_in_chars + 1)"
+    ]
+  },
+  "reg": {
+    "model": "hgb_quantile",
+    "target": "log1p",
+    "params": {
+      "quantile": 0.5,
+      "max_iter": 800,
+      "learning_rate": 0.03,
+      "max_leaf_nodes": 63,
+      "min_samples_leaf": 5,
+      "l2_regularization": 1.0
+    }
+  },
+  "clf": {
+    "model": "hgb",
+    "calibrate": "none",
+    "params": {
+      "max_iter": 500,
+      "learning_rate": 0.05,
+      "max_leaf_nodes": 63,
+      "min_samples_leaf": 8,
+      "l2_regularization": 1.5
+    }
+  }
+}

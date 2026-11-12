@@ -1,0 +1,10 @@
+{"gen": 1, "elapsed_s": 238.0, "proposed": 4, "valid": 5, "archive_cells": 7, "best_fitness": 1.0756957401264053, "tokens_total": 27962, "tokens_this_gen": 20008}
+{"gen": 2, "elapsed_s": 223.1, "proposed": 4, "valid": 4, "archive_cells": 7, "best_fitness": 1.0756957401264053, "tokens_total": 52204, "tokens_this_gen": 20693}
+{"gen": 3, "elapsed_s": 317.2, "proposed": 4, "valid": 5, "archive_cells": 9, "best_fitness": 1.0756957401264053, "tokens_total": 77483, "tokens_this_gen": 21764}
+{"gen": 4, "elapsed_s": 336.0, "proposed": 4, "valid": 5, "archive_cells": 9, "best_fitness": 1.0756957401264053, "tokens_total": 103538, "tokens_this_gen": 22584}
+{"gen": 5, "elapsed_s": 291.0, "proposed": 4, "valid": 5, "archive_cells": 9, "best_fitness": 1.0756957401264056, "tokens_total": 128175, "tokens_this_gen": 21253}
+{"gen": 6, "elapsed_s": 573.7, "proposed": 4, "valid": 5, "archive_cells": 9, "best_fitness": 1.0788466887250514, "tokens_total": 152493, "tokens_this_gen": 20802}
+{"gen": 7, "elapsed_s": 462.8, "proposed": 4, "valid": 4, "archive_cells": 9, "best_fitness": 1.0788466887250514, "tokens_total": 179187, "tokens_this_gen": 23084}
+{"gen": 8, "elapsed_s": 617.2, "proposed": 4, "valid": 5, "archive_cells": 9, "best_fitness": 1.0788466887250514, "tokens_total": 205559, "tokens_this_gen": 22859}
+{"gen": 9, "elapsed_s": 621.7, "proposed": 4, "valid": 5, "archive_cells": 9, "best_fitness": 1.0788466887250514, "tokens_total": 232598, "tokens_this_gen": 23438}
+{"gen": 10, "elapsed_s": 619.1, "proposed": 4, "valid": 5, "archive_cells": 9, "best_fitness": 1.0793834408372298, "tokens_total": 259777, "tokens_this_gen": 23496}

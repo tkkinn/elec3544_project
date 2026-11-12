@@ -1,0 +1,1707 @@
+{
+  "forest/text": {
+    "id": "c00_i0_229e0d",
+    "gen": 0,
+    "island": 0,
+    "mode": "seed",
+    "parent_id": null,
+    "inspiration_ids": [],
+    "spec": {
+      "name": "iter1_rf_structural_text",
+      "rationale": "Iteration-1 baseline: random forest on structural, config and instruction-text statistics (course L5).",
+      "features": {
+        "groups": [
+          "structural",
+          "config",
+          "text_stats"
+        ]
+      },
+      "reg": {
+        "model": "random_forest",
+        "target": "log1p",
+        "params": {
+          "n_estimators": 300,
+          "min_samples_leaf": 3
+        }
+      },
+      "clf": {
+        "model": "random_forest",
+        "calibrate": "none",
+        "params": {
+          "n_estimators": 300,
+          "min_samples_leaf": 3,
+          "class_weight": "balanced"
+        }
+      }
+    },
+    "rationale": "Iteration-1 baseline: random forest on structural, config and instruction-text statistics (course L5).",
+    "status": "ok",
+    "error": "",
+    "attempts": [],
+    "usage": {
+      "total_tokens": 0
+    },
+    "latency_s": 0.0,
+    "created_at": 1794504916.344667,
+    "metrics": {
+      "spec_name": "iter1_rf_structural_text",
+      "fitness": 0.9926426157470827,
+      "reg_rel": 1.1020270099996523,
+      "clf_rel": 0.8832582214945132,
+      "regression": {
+        "MAE": 1148.3293862283822,
+        "RMSE": 2987.9176248084777,
+        "R2": 0.34316055092604136,
+        "MAPE_pct": 55.99742346705393,
+        "MedAPE_pct": 39.580618648111724,
+        "agg_ratio": 0.8043417371096053,
+        "agg_err_pct": 19.56582628903947,
+        "agg_calib_factor": 1.243252654765238,
+        "agg_calib_MAE": 1254.0764928936785,
+        "agg_calib_err_pct": 1.4488585395220196e-14
+      },
+      "classification": {
+        "accuracy": 0.6821459982409851,
+        "precision": 0.7565365025466892,
+        "recall": 0.6714888487040386,
+        "f1": 0.711480121347597,
+        "roc_auc": 0.7627818000826616,
+        "pr_auc": 0.8266789936635843,
+        "brier": 0.19529089861374382,
+        "thr": 0.5,
+        "f1_tuned": 0.7638992769882822,
+        "thr_tuned": 0.3
+      },
+      "regression_diagnostics": [
+        {
+          "bench": "spreadsheetbench2",
+          "n": 18,
+          "MAE": 5487.638320913436,
+          "MAPE_pct": 42.52313169433239
+        },
+        {
+          "bench": "scienceagentbench",
+          "n": 100,
+          "MAE": 3994.0764491157342,
+          "MAPE_pct": 56.28781829258266
+        },
+        {
+          "bench": "spreadsheetbench",
+          "n": 388,
+          "MAE": 3318.0412445129855,
+          "MAPE_pct": 50.75536695984672
+        },
+        {
+          "bench": "corebench",
+          "n": 45,
+          "MAE": 2683.49238709861,
+          "MAPE_pct": 24.94154876209643
+        },
+        {
+          "bench": "dsbench",
+          "n": 288,
+          "MAE": 2030.2860891639082,
+          "MAPE_pct": 60.92708084452778
+        }
+      ],
+      "classification_diagnostics": [
+        {
+          "bench": "tau2",
+          "n": 100,
+          "auc": 0.10652920962199314,
+          "fail_rate": 0.03
+        },
+        {
+          "bench": "appworld",
+          "n": 200,
+          "auc": 0.36417468541820874,
+          "fail_rate": 0.965
+        },
+        {
+          "bench": "bfcl",
+          "n": 200,
+          "auc": 0.4176200023587687,
+          "fail_rate": 0.305
+        },
+        {
+          "bench": "mind2web",
+          "n": 64,
+          "auc": 0.48593073593073594,
+          "fail_rate": 0.65625
+        },
+        {
+          "bench": "longmemeval",
+          "n": 200,
+          "auc": 0.5053521408563425,
+          "fail_rate": 0.51
+        }
+      ],
+      "behavior": {
+        "reg_family": "forest",
+        "clf_family": "forest",
+        "feature_regime": "text",
+        "n_features": 40,
+        "feature_groups": [
+          "structural",
+          "config",
+          "text_stats"
+        ],
+        "notes": [
+          "structural",
+          "config",
+          "text_stats"
+        ]
+      },
+      "warnings": {
+        "reg_dropped_params": [],
+        "clf_dropped_params": []
+      },
+      "runtime_s": 9.46,
+      "n_folds": 5
+    },
+    "fitness": 0.9926426157470827,
+    "archive_cell": "forest/text"
+  },
+  "boosting/tfidf": {
+    "id": "c10_i3_9ce237",
+    "gen": 10,
+    "island": 3,
+    "mode": "combine",
+    "parent_id": "c06_i2_3c488b",
+    "inspiration_ids": [
+      "c06_i2_3c488b",
+      "c02_i3_87a7c2",
+      "c00_i3_28cf6c",
+      "c07_i3_56a6a6"
+    ],
+    "spec": {
+      "name": "g10_hgbq_tfidf_clf63_extra",
+      "rationale": "Keep the parent's TF-IDF HGB-quantile regression recipe but borrow the structural-density extra features from the linear_tfidf_hgbclf_extra inspiration and widen the failure classifier to 63 leaves, targeting the low-AUC benchmarks (dabench, tau2, bfcl) where prompt-structure ratios and API counts add discriminative signal.",
+      "features": {
+        "groups": [
+          "structural",
+          "config",
+          "text_stats",
+          "meta",
+          "tfidf"
+        ],
+        "tfidf": {
+          "source": "instruction",
+          "max_features": 20000,
+          "ngram_max": 2,
+          "svd": 100
+        },
+        "scale_num": false,
+        "extra": [
+          "user_chars / (system_chars + 1)",
+          "t_in_code_fences / (t_in_lines + 1)",
+          "meta_num_apis + meta_num_apps",
+          "t_in_questions / (t_in_words + 1)",
+          "env_spec_chars / (t_in_chars + 1)"
+        ]
+      },
+      "reg": {
+        "model": "hgb_quantile",
+        "target": "log1p",
+        "params": {
+          "quantile": 0.5,
+          "max_iter": 800,
+          "learning_rate": 0.03,
+          "max_leaf_nodes": 63,
+          "min_samples_leaf": 5,
+          "l2_regularization": 1.0
+        }
+      },
+      "clf": {
+        "model": "hgb",
+        "calibrate": "none",
+        "params": {
+          "max_iter": 500,
+          "learning_rate": 0.05,
+          "max_leaf_nodes": 63,
+          "min_samples_leaf": 8,
+          "l2_regularization": 1.5
+        }
+      }
+    },
+    "rationale": "I kept the parent's proven HGB-quantile regression (quantile 0.5, 800 iters, 63 leaves) unchanged to preserve its MAE, and borrowed the leakage-safe structural-density extra features from the linear_tfidf_hgbclf_extra inspiration (prompt ratio, code-fence density, API/app counts, question density, env-spec ratio) which should add discriminative signal for the low-AUC benchmarks like dabench and tau2. I also widened the failure classifier to 63 leaves with slightly more regularization to better separate failure patterns in complex agentic runs, aiming to push AUC above 0.86 while keeping regression MAE stable, targeting the boosting/tfidf cell with a stronger classifier.",
+    "attempts": [
+      {
+        "attempt": 0,
+        "error": "",
+        "latency_s": 12.27,
+        "reasoning_chars": 0
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 5267,
+      "completion_tokens": 650,
+      "total_tokens": 5917
+    },
+    "latency_s": 12.27,
+    "created_at": 1794509282.880053,
+    "raw_output": "```python\nSPEC = {\n  \"name\": \"g10_hgbq_tfidf_clf63_extra\",\n  \"rationale\": \"Keep the parent's TF-IDF HGB-quantile regression recipe but borrow the structural-density extra features from the linear_tfidf_hgbclf_extra inspiration and widen the failure classifier to 63 leaves, targeting the low-AUC benchmarks (dabench, tau2, bfcl) where prompt-structure ratios and API counts add discriminative signal.\",\n  \"features\": {\n    \"groups\": [\n      \"structural\",\n      \"config\",\n      \"text_stats\",\n      \"meta\",\n      \"tfidf\"\n    ],\n    \"tfidf\": {\n      \"source\": \"instruction\",\n      \"max_features\": 20000,\n      \"ngram_max\": 2,\n      \"svd\": 100\n    },\n    \"scale_num\": false,\n    \"extra\": [\n      \"user_chars / (system_chars + 1)\",\n      \"t_in_code_fences / (t_in_lines + 1)\",\n      \"meta_num_apis + meta_num_apps\",\n      \"t_in_questions / (t_in_words + 1)\",\n      \"env_spec_chars / (t_in_chars + 1)\"\n    ]\n  },\n  \"reg\": {\n    \"model\": \"hgb_quantile\",\n    \"target\": \"log1p\",\n    \"params\": {\n      \"quantile\": 0.5,\n      \"max_iter\": 800,\n      \"learning_rate\": 0.03,\n      \"max_leaf_nodes\": 63,\n      \"min_samples_leaf\": 5,\n      \"l2_regularization\": 1.0\n    }\n  },\n  \"clf\": {\n    \"model\": \"hgb\",\n    \"calibrate\": \"none\",\n    \"params\": {\n      \"max_iter\": 500,\n      \"learning_rate\": 0.05,\n      \"max_leaf_nodes\": 63,\n      \"min_samples_leaf\": 8,\n      \"l2_regularization\": 1.5\n    }\n  }\n}\nRATIONALE = \"I kept the parent's proven HGB-quantile regression (quantile 0.5, 800 iters, 63 leaves) unchanged to preserve its MAE, and borrowed the leakage-safe structural-density extra features from the linear_tfidf_hgbclf_extra inspiration (prompt ratio, code-fence density, API/app counts, question density, env-spec ratio) which should add discriminative signal for the low-AUC benchmarks like dabench and tau2. I also widened the failure classifier to 63 leaves with slightly more regularization to better separate failure patterns in complex agentic runs, aiming to push AUC above 0.86 while keeping regression MAE stable, targeting the boosting/tfidf cell with a stronger classifier.\"\n```",
+    "status": "ok",
+    "metrics": {
+      "spec_name": "g10_hgbq_tfidf_clf63_extra",
+      "fitness": 1.0793834408372298,
+      "reg_rel": 1.1625184702895348,
+      "clf_rel": 0.9962484113849247,
+      "regression": {
+        "MAE": 1088.5762526291899,
+        "RMSE": 3033.1434659661054,
+        "R2": 0.3231259048495818,
+        "MAPE_pct": 46.90033137052991,
+        "MedAPE_pct": 35.27928236257927,
+        "agg_ratio": 0.7678832001468678,
+        "agg_err_pct": 23.21167998531322,
+        "agg_calib_factor": 1.3022813883787754,
+        "agg_calib_MAE": 1201.7538185413657,
+        "agg_calib_err_pct": 0.0
+      },
+      "classification": {
+        "accuracy": 0.786103781882146,
+        "precision": 0.8212102689486552,
+        "recall": 0.8098251959011453,
+        "f1": 0.8154779969650986,
+        "roc_auc": 0.860360128072021,
+        "pr_auc": 0.8944912804136385,
+        "brier": 0.16243344490385797,
+        "thr": 0.5,
+        "f1_tuned": 0.8189161404024086,
+        "thr_tuned": 0.38999999999999996
+      },
+      "regression_diagnostics": [
+        {
+          "bench": "spreadsheetbench2",
+          "n": 18,
+          "MAE": 5512.447125980163,
+          "MAPE_pct": 39.901019713892424
+        },
+        {
+          "bench": "scienceagentbench",
+          "n": 100,
+          "MAE": 3949.578423612729,
+          "MAPE_pct": 56.51388801523747
+        },
+        {
+          "bench": "spreadsheetbench",
+          "n": 388,
+          "MAE": 3360.9991587994227,
+          "MAPE_pct": 45.43777581769996
+        },
+        {
+          "bench": "corebench",
+          "n": 45,
+          "MAE": 2767.263456596924,
+          "MAPE_pct": 23.416741709932086
+        },
+        {
+          "bench": "dsbench",
+          "n": 288,
+          "MAE": 2011.4599842053638,
+          "MAPE_pct": 58.7846228084936
+        }
+      ],
+      "classification_diagnostics": [
+        {
+          "bench": "bfcl",
+          "n": 200,
+          "auc": 0.5199905649251091,
+          "fail_rate": 0.305
+        },
+        {
+          "bench": "gaia",
+          "n": 127,
+          "auc": 0.5762886597938145,
+          "fail_rate": 0.7637795275590551
+        },
+        {
+          "bench": "theagentcompany",
+          "n": 174,
+          "auc": 0.5823045267489712,
+          "fail_rate": 0.9310344827586207
+        },
+        {
+          "bench": "appworld",
+          "n": 200,
+          "auc": 0.6002960769800147,
+          "fail_rate": 0.965
+        },
+        {
+          "bench": "mind2web",
+          "n": 64,
+          "auc": 0.6309523809523809,
+          "fail_rate": 0.65625
+        }
+      ],
+      "behavior": {
+        "reg_family": "boosting",
+        "clf_family": "boosting",
+        "feature_regime": "tfidf",
+        "n_features": 155,
+        "feature_groups": [
+          "structural",
+          "config",
+          "text_stats",
+          "meta",
+          "tfidf"
+        ],
+        "notes": [
+          "structural",
+          "config",
+          "text_stats",
+          "meta",
+          "tfidf:instruction"
+        ]
+      },
+      "warnings": {
+        "reg_dropped_params": [],
+        "clf_dropped_params": []
+      },
+      "runtime_s": 486.16,
+      "n_folds": 5
+    },
+    "fitness": 1.0793834408372298,
+    "error": "",
+    "archive_cell": "boosting/tfidf"
+  },
+  "forest/tfidf": {
+    "id": "c05_i0_fa9c40",
+    "gen": 5,
+    "island": 0,
+    "mode": "exploit",
+    "parent_id": "c00_i2_367e70",
+    "inspiration_ids": [
+      "c00_i2_367e70",
+      "c02_i3_87a7c2",
+      "c00_i3_28cf6c",
+      "c00_i1_6fb968"
+    ],
+    "spec": {
+      "name": "g5_rf_tfidf_extra_ratios",
+      "rationale": "Exploit the parent RF/tfidf cell: add 3 leakage-safe structural/density ratios to sharpen cost prediction on hard benchmarks while keeping the strong forest and HGB classifier unchanged.",
+      "features": {
+        "groups": [
+          "structural",
+          "config",
+          "text_stats",
+          "meta",
+          "tfidf"
+        ],
+        "tfidf": {
+          "source": "instruction",
+          "max_features": 20000,
+          "ngram_max": 2,
+          "svd": 100
+        },
+        "scale_num": false,
+        "extra": [
+          "user_chars / (system_chars + 1)",
+          "t_in_code_fences / (t_in_lines + 1)",
+          "log1p(max_steps) + log1p(max_tokens)"
+        ]
+      },
+      "reg": {
+        "model": "random_forest",
+        "target": "log1p",
+        "params": {
+          "n_estimators": 400,
+          "min_samples_leaf": 2
+        }
+      },
+      "clf": {
+        "model": "hgb",
+        "calibrate": "none",
+        "params": {
+          "max_iter": 400,
+          "learning_rate": 0.06,
+          "max_leaf_nodes": 31
+        }
+      }
+    },
+    "rationale": "Small exploit edit on the parent's forest/tfidf cell: add three pre-run ratio features (prompt-vs-system ratio, code-fence density, and log-step+token budget) that are cheap, leakage-safe, and likely to help the RF separate high-cost spreadsheet/science-agent tasks from lower-cost ones. Keeping the proven RF regression and HGB classifier means we only test whether richer structural ratios improve MAE without disturbing the strong AUC.",
+    "attempts": [
+      {
+        "attempt": 0,
+        "error": "",
+        "latency_s": 10.24,
+        "reasoning_chars": 0
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 4897,
+      "completion_tokens": 449,
+      "total_tokens": 5346
+    },
+    "latency_s": 10.24,
+    "created_at": 1794506363.477781,
+    "raw_output": "```python\nSPEC = {\n  \"name\": \"g5_rf_tfidf_extra_ratios\",\n  \"rationale\": \"Exploit the parent RF/tfidf cell: add 3 leakage-safe structural/density ratios to sharpen cost prediction on hard benchmarks while keeping the strong forest and HGB classifier unchanged.\",\n  \"features\": {\n    \"groups\": [\n      \"structural\",\n      \"config\",\n      \"text_stats\",\n      \"meta\",\n      \"tfidf\"\n    ],\n    \"tfidf\": {\n      \"source\": \"instruction\",\n      \"max_features\": 20000,\n      \"ngram_max\": 2,\n      \"svd\": 100\n    },\n    \"scale_num\": false,\n    \"extra\": [\n      \"user_chars / (system_chars + 1)\",\n      \"t_in_code_fences / (t_in_lines + 1)\",\n      \"log1p(max_steps) + log1p(max_tokens)\"\n    ]\n  },\n  \"reg\": {\n    \"model\": \"random_forest\",\n    \"target\": \"log1p\",\n    \"params\": {\n      \"n_estimators\": 400,\n      \"min_samples_leaf\": 2\n    }\n  },\n  \"clf\": {\n    \"model\": \"hgb\",\n    \"calibrate\": \"none\",\n    \"params\": {\n      \"max_iter\": 400,\n      \"learning_rate\": 0.06,\n      \"max_leaf_nodes\": 31\n    }\n  }\n}\nRATIONALE = \"Small exploit edit on the parent's forest/tfidf cell: add three pre-run ratio features (prompt-vs-system ratio, code-fence density, and log-step+token budget) that are cheap, leakage-safe, and likely to help the RF separate high-cost spreadsheet/science-agent tasks from lower-cost ones. Keeping the proven RF regression and HGB classifier means we only test whether richer structural ratios improve MAE without disturbing the strong AUC.\"\n```",
+    "status": "ok",
+    "metrics": {
+      "spec_name": "g5_rf_tfidf_extra_ratios",
+      "fitness": 1.0756957401264056,
+      "reg_rel": 1.156216573092243,
+      "clf_rel": 0.995174907160568,
+      "regression": {
+        "MAE": 1094.5094798420946,
+        "RMSE": 2975.2420112010404,
+        "R2": 0.3487217368626714,
+        "MAPE_pct": 48.67183725989509,
+        "MedAPE_pct": 36.62501979771828,
+        "agg_ratio": 0.8124590990185454,
+        "agg_err_pct": 18.75409009814546,
+        "agg_calib_factor": 1.2308311904045446,
+        "agg_calib_MAE": 1192.9464718643478,
+        "agg_calib_err_pct": 0.0
+      },
+      "classification": {
+        "accuracy": 0.7869832893579596,
+        "precision": 0.8208955223880597,
+        "recall": 0.8122362869198312,
+        "f1": 0.8165429480381761,
+        "roc_auc": 0.8594330498238666,
+        "pr_auc": 0.8932660124049073,
+        "brier": 0.15541047115771858,
+        "thr": 0.5,
+        "f1_tuned": 0.8217602830605927,
+        "thr_tuned": 0.41999999999999993
+      },
+      "regression_diagnostics": [
+        {
+          "bench": "spreadsheetbench2",
+          "n": 18,
+          "MAE": 5283.724212281999,
+          "MAPE_pct": 42.54526273748567
+        },
+        {
+          "bench": "scienceagentbench",
+          "n": 100,
+          "MAE": 4129.326010443414,
+          "MAPE_pct": 62.847994009421356
+        },
+        {
+          "bench": "spreadsheetbench",
+          "n": 388,
+          "MAE": 3317.17408383931,
+          "MAPE_pct": 48.3615801841448
+        },
+        {
+          "bench": "corebench",
+          "n": 45,
+          "MAE": 2774.6351128292686,
+          "MAPE_pct": 28.98922469997025
+        },
+        {
+          "bench": "dsbench",
+          "n": 288,
+          "MAE": 2012.6566885421166,
+          "MAPE_pct": 60.92366053583794
+        }
+      ],
+      "classification_diagnostics": [
+        {
+          "bench": "dabench",
+          "n": 200,
+          "auc": 0.4230118443316413,
+          "fail_rate": 0.985
+        },
+        {
+          "bench": "tau2",
+          "n": 100,
+          "auc": 0.5292096219931272,
+          "fail_rate": 0.03
+        },
+        {
+          "bench": "bfcl",
+          "n": 200,
+          "auc": 0.5684632621771436,
+          "fail_rate": 0.305
+        },
+        {
+          "bench": "appworld",
+          "n": 200,
+          "auc": 0.5780903034789046,
+          "fail_rate": 0.965
+        },
+        {
+          "bench": "gaia",
+          "n": 127,
+          "auc": 0.6147766323024055,
+          "fail_rate": 0.7637795275590551
+        }
+      ],
+      "behavior": {
+        "reg_family": "forest",
+        "clf_family": "boosting",
+        "feature_regime": "tfidf",
+        "n_features": 155,
+        "feature_groups": [
+          "structural",
+          "config",
+          "text_stats",
+          "meta",
+          "tfidf"
+        ],
+        "notes": [
+          "structural",
+          "config",
+          "text_stats",
+          "meta",
+          "tfidf:instruction"
+        ]
+      },
+      "warnings": {
+        "reg_dropped_params": [],
+        "clf_dropped_params": []
+      },
+      "runtime_s": 180.57,
+      "n_folds": 5
+    },
+    "fitness": 1.0756957401264056,
+    "error": "",
+    "archive_cell": "forest/tfidf"
+  },
+  "linear/text": {
+    "id": "c00_i3_28cf6c",
+    "gen": 0,
+    "island": 3,
+    "mode": "seed",
+    "parent_id": null,
+    "inspiration_ids": [],
+    "spec": {
+      "name": "course_ridge_logistic",
+      "rationale": "Course L5/L6 baseline family: ridge regression and balanced logistic regression on structural/config/text features.",
+      "features": {
+        "groups": [
+          "structural",
+          "config",
+          "text_stats"
+        ],
+        "scale_num": true
+      },
+      "reg": {
+        "model": "ridge",
+        "target": "log1p",
+        "params": {
+          "alpha": 1.0
+        }
+      },
+      "clf": {
+        "model": "logistic",
+        "calibrate": "none",
+        "params": {
+          "C": 1.0,
+          "class_weight": "balanced"
+        }
+      }
+    },
+    "rationale": "Course L5/L6 baseline family: ridge regression and balanced logistic regression on structural/config/text features.",
+    "status": "ok",
+    "error": "",
+    "attempts": [],
+    "usage": {
+      "total_tokens": 0
+    },
+    "latency_s": 0.0,
+    "created_at": 1794504916.346434,
+    "metrics": {
+      "spec_name": "course_ridge_logistic",
+      "fitness": 0.93865132031954,
+      "reg_rel": 1.0314567269553,
+      "clf_rel": 0.8458459136837799,
+      "regression": {
+        "MAE": 1226.8958715655767,
+        "RMSE": 3142.528241219183,
+        "R2": 0.27342514046440514,
+        "MAPE_pct": 58.184740270964205,
+        "MedAPE_pct": 41.11889731865707,
+        "agg_ratio": 0.7810222950646194,
+        "agg_err_pct": 21.897770493538058,
+        "agg_calib_factor": 1.2803731805341907,
+        "agg_calib_MAE": 1335.4391773684556,
+        "agg_calib_err_pct": 1.4488585395220196e-14
+      },
+      "classification": {
+        "accuracy": 0.6633245382585752,
+        "precision": 0.7288135593220338,
+        "recall": 0.6738999397227246,
+        "f1": 0.7002818665831506,
+        "roc_auc": 0.7304725310573124,
+        "pr_auc": 0.7953845839797414,
+        "brier": 0.207341493884717,
+        "thr": 0.5,
+        "f1_tuned": 0.7594423924699154,
+        "thr_tuned": 0.29
+      },
+      "regression_diagnostics": [
+        {
+          "bench": "scienceagentbench",
+          "n": 100,
+          "MAE": 4512.043311495488,
+          "MAPE_pct": 75.38649100605484
+        },
+        {
+          "bench": "spreadsheetbench2",
+          "n": 18,
+          "MAE": 4470.407943001625,
+          "MAPE_pct": 37.42745124142679
+        },
+        {
+          "bench": "spreadsheetbench",
+          "n": 388,
+          "MAE": 3973.985957914852,
+          "MAPE_pct": 73.28767040239875
+        },
+        {
+          "bench": "corebench",
+          "n": 45,
+          "MAE": 3225.41350558792,
+          "MAPE_pct": 40.892659907676396
+        },
+        {
+          "bench": "dsbench",
+          "n": 288,
+          "MAE": 2227.413571793433,
+          "MAPE_pct": 69.01166459240844
+        }
+      ],
+      "classification_diagnostics": [
+        {
+          "bench": "appworld",
+          "n": 200,
+          "auc": 0.26202812731310143,
+          "fail_rate": 0.965
+        },
+        {
+          "bench": "gaia",
+          "n": 127,
+          "auc": 0.31512027491408934,
+          "fail_rate": 0.7637795275590551
+        },
+        {
+          "bench": "tau2",
+          "n": 100,
+          "auc": 0.3986254295532646,
+          "fail_rate": 0.03
+        },
+        {
+          "bench": "agentharm",
+          "n": 352,
+          "auc": 0.42184313725490197,
+          "fail_rate": 0.7102272727272727
+        },
+        {
+          "bench": "mind2web",
+          "n": 64,
+          "auc": 0.4469696969696969,
+          "fail_rate": 0.65625
+        }
+      ],
+      "behavior": {
+        "reg_family": "linear",
+        "clf_family": "linear",
+        "feature_regime": "text",
+        "n_features": 40,
+        "feature_groups": [
+          "structural",
+          "config",
+          "text_stats"
+        ],
+        "notes": [
+          "structural",
+          "config",
+          "text_stats",
+          "scale_num"
+        ]
+      },
+      "warnings": {
+        "reg_dropped_params": [],
+        "clf_dropped_params": []
+      },
+      "runtime_s": 0.95,
+      "n_folds": 5
+    },
+    "fitness": 0.93865132031954,
+    "archive_cell": "linear/text"
+  },
+  "boosting/embeddings": {
+    "id": "c01_i1_dd972f",
+    "gen": 1,
+    "island": 1,
+    "mode": "feature",
+    "parent_id": "c00_i1_6fb968",
+    "inspiration_ids": [
+      "c00_i2_367e70",
+      "c00_i5_176f58",
+      "c00_i0_229e0d",
+      "c00_i4_b9d66a"
+    ],
+    "spec": {
+      "name": "hgb_quantile_tfidf_embed",
+      "rationale": "Feature-exploration mutation: keep the strong HGB quantile regression and HGB classifier but add prompt-embedding SVD components alongside the existing TF-IDF regime to capture semantic task structure that pure word-frequency features miss, targeting the worst-MAE and lowest-AUC benchmarks where task intent (not just length) drives cost and failure.",
+      "features": {
+        "groups": [
+          "structural",
+          "config",
+          "text_stats",
+          "meta",
+          "tfidf",
+          "embeddings"
+        ],
+        "tfidf": {
+          "source": "instruction",
+          "max_features": 20000,
+          "ngram_max": 2,
+          "svd": 100
+        },
+        "embeddings": {
+          "kind": "mean",
+          "svd": 64
+        },
+        "scale_num": false,
+        "extra": [
+          "user_chars / (system_chars + 1)",
+          "log1p(meta_answer_len)",
+          "t_in_code_lines * t_in_digits"
+        ]
+      },
+      "reg": {
+        "model": "hgb_quantile",
+        "target": "log1p",
+        "params": {
+          "max_iter": 500,
+          "learning_rate": 0.05,
+          "max_leaf_nodes": 31,
+          "l2_regularization": 1.0
+        }
+      },
+      "clf": {
+        "model": "hgb",
+        "calibrate": "none",
+        "params": {
+          "max_iter": 400,
+          "learning_rate": 0.06,
+          "max_leaf_nodes": 31
+        }
+      }
+    },
+    "rationale": "Added 64 SVD components of the mean prompt embedding plus three cheap extra expressions (prompt/system ratio, log answer-length, code-digit interaction) to the parent's TF-IDF feature set while keeping the same HGB model families. The embeddings should help distinguish semantically similar but cost-divergent tasks (e.g. spreadsheet vs science benchmarks) and the extras encode expected output length and code-heavy multi-step patterns, which plausibly reduce MAE on the worst benchmarks and improve AUC on the lowest-AUC ones without changing the model regime.",
+    "attempts": [
+      {
+        "attempt": 0,
+        "error": "",
+        "latency_s": 11.1,
+        "reasoning_chars": 0
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 4619,
+      "completion_tokens": 553,
+      "total_tokens": 5172
+    },
+    "latency_s": 11.1,
+    "created_at": 1794505189.307831,
+    "raw_output": "```python\nSPEC = {\n  \"name\": \"hgb_quantile_tfidf_embed\",\n  \"rationale\": \"Feature-exploration mutation: keep the strong HGB quantile regression and HGB classifier but add prompt-embedding SVD components alongside the existing TF-IDF regime to capture semantic task structure that pure word-frequency features miss, targeting the worst-MAE and lowest-AUC benchmarks where task intent (not just length) drives cost and failure.\",\n  \"features\": {\n    \"groups\": [\n      \"structural\",\n      \"config\",\n      \"text_stats\",\n      \"meta\",\n      \"tfidf\",\n      \"embeddings\"\n    ],\n    \"tfidf\": {\n      \"source\": \"instruction\",\n      \"max_features\": 20000,\n      \"ngram_max\": 2,\n      \"svd\": 100\n    },\n    \"embeddings\": {\n      \"kind\": \"mean\",\n      \"svd\": 64\n    },\n    \"scale_num\": false,\n    \"extra\": [\n      \"user_chars / (system_chars + 1)\",\n      \"log1p(meta_answer_len)\",\n      \"t_in_code_lines * t_in_digits\"\n    ]\n  },\n  \"reg\": {\n    \"model\": \"hgb_quantile\",\n    \"target\": \"log1p\",\n    \"params\": {\n      \"max_iter\": 500,\n      \"learning_rate\": 0.05,\n      \"max_leaf_nodes\": 31,\n      \"l2_regularization\": 1.0\n    }\n  },\n  \"clf\": {\n    \"model\": \"hgb\",\n    \"calibrate\": \"none\",\n    \"params\": {\n      \"max_iter\": 400,\n      \"learning_rate\": 0.06,\n      \"max_leaf_nodes\": 31\n    }\n  }\n}\nRATIONALE = \"Added 64 SVD components of the mean prompt embedding plus three cheap extra expressions (prompt/system ratio, log answer-length, code-digit interaction) to the parent's TF-IDF feature set while keeping the same HGB model families. The embeddings should help distinguish semantically similar but cost-divergent tasks (e.g. spreadsheet vs science benchmarks) and the extras encode expected output length and code-heavy multi-step patterns, which plausibly reduce MAE on the worst benchmarks and improve AUC on the lowest-AUC ones without changing the model regime.\"\n```",
+    "status": "ok",
+    "metrics": {
+      "spec_name": "hgb_quantile_tfidf_embed",
+      "fitness": 1.0661654713642175,
+      "reg_rel": 1.1402345643694833,
+      "clf_rel": 0.9920963783589517,
+      "regression": {
+        "MAE": 1109.850586488561,
+        "RMSE": 3078.0748323740995,
+        "R2": 0.3029236701804835,
+        "MAPE_pct": 47.710568038941815,
+        "MedAPE_pct": 35.4491417533185,
+        "agg_ratio": 0.7446633957742517,
+        "agg_err_pct": 25.53366042257484,
+        "agg_calib_factor": 1.3428886201130732,
+        "agg_calib_MAE": 1225.8669759384777,
+        "agg_calib_err_pct": 1.4488585395220196e-14
+      },
+      "classification": {
+        "accuracy": 0.7832893579595427,
+        "precision": 0.8191554467564259,
+        "recall": 0.8068113321277878,
+        "f1": 0.8129365320376556,
+        "roc_auc": 0.8567744323507908,
+        "pr_auc": 0.8920947692155092,
+        "brier": 0.1584412782350394,
+        "thr": 0.5,
+        "f1_tuned": 0.8152238805970149,
+        "thr_tuned": 0.4599999999999999
+      },
+      "regression_diagnostics": [
+        {
+          "bench": "spreadsheetbench2",
+          "n": 18,
+          "MAE": 5586.352051688976,
+          "MAPE_pct": 38.902704649726196
+        },
+        {
+          "bench": "scienceagentbench",
+          "n": 100,
+          "MAE": 3941.2610659914185,
+          "MAPE_pct": 54.05564991471562
+        },
+        {
+          "bench": "spreadsheetbench",
+          "n": 388,
+          "MAE": 3479.032625402121,
+          "MAPE_pct": 47.1081058832263
+        },
+        {
+          "bench": "corebench",
+          "n": 45,
+          "MAE": 2698.620349081649,
+          "MAPE_pct": 22.426557865958873
+        },
+        {
+          "bench": "dsbench",
+          "n": 288,
+          "MAE": 2063.514153916376,
+          "MAPE_pct": 57.02171960105268
+        }
+      ],
+      "classification_diagnostics": [
+        {
+          "bench": "dabench",
+          "n": 200,
+          "auc": 0.3908629441624366,
+          "fail_rate": 0.985
+        },
+        {
+          "bench": "bfcl",
+          "n": 200,
+          "auc": 0.47800448166057313,
+          "fail_rate": 0.305
+        },
+        {
+          "bench": "appworld",
+          "n": 200,
+          "auc": 0.4818652849740933,
+          "fail_rate": 0.965
+        },
+        {
+          "bench": "gaia",
+          "n": 127,
+          "auc": 0.5694158075601374,
+          "fail_rate": 0.7637795275590551
+        },
+        {
+          "bench": "mind2web",
+          "n": 64,
+          "auc": 0.6298701298701298,
+          "fail_rate": 0.65625
+        }
+      ],
+      "behavior": {
+        "reg_family": "boosting",
+        "clf_family": "boosting",
+        "feature_regime": "embeddings",
+        "n_features": 219,
+        "feature_groups": [
+          "structural",
+          "config",
+          "text_stats",
+          "meta",
+          "tfidf",
+          "embeddings"
+        ],
+        "notes": [
+          "structural",
+          "config",
+          "text_stats",
+          "meta",
+          "tfidf:instruction",
+          "embeddings:mean"
+        ]
+      },
+      "warnings": {
+        "reg_dropped_params": [],
+        "clf_dropped_params": []
+      },
+      "runtime_s": 138.35,
+      "n_folds": 5
+    },
+    "fitness": 1.0661654713642175,
+    "error": "",
+    "archive_cell": "boosting/embeddings"
+  },
+  "kernel/tfidf": {
+    "id": "c00_i5_176f58",
+    "gen": 0,
+    "island": 1,
+    "mode": "seed",
+    "parent_id": null,
+    "inspiration_ids": [],
+    "spec": {
+      "name": "knn_logistic_tfidf",
+      "rationale": "Diverse kernel/linear cell: scaled TF-IDF SVD features with KNN regression and logistic classification.",
+      "features": {
+        "groups": [
+          "structural",
+          "config",
+          "text_stats",
+          "tfidf"
+        ],
+        "scale_num": true,
+        "tfidf": {
+          "source": "instruction",
+          "max_features": 8000,
+          "ngram_max": 1,
+          "svd": 48
+        }
+      },
+      "reg": {
+        "model": "knn",
+        "target": "log1p",
+        "params": {
+          "n_neighbors": 25,
+          "weights": "distance"
+        }
+      },
+      "clf": {
+        "model": "logistic",
+        "calibrate": "none",
+        "params": {
+          "C": 0.5,
+          "class_weight": "balanced"
+        }
+      }
+    },
+    "rationale": "Diverse kernel/linear cell: scaled TF-IDF SVD features with KNN regression and logistic classification.",
+    "status": "ok",
+    "error": "",
+    "attempts": [],
+    "usage": {
+      "total_tokens": 0
+    },
+    "latency_s": 0.0,
+    "created_at": 1794504916.346717,
+    "metrics": {
+      "spec_name": "knn_logistic_tfidf",
+      "fitness": 0.9728655852350184,
+      "reg_rel": 1.0821997870409186,
+      "clf_rel": 0.8635313834291183,
+      "regression": {
+        "MAE": 1169.3681842797766,
+        "RMSE": 3116.3285250755507,
+        "R2": 0.28548975878345173,
+        "MAPE_pct": 52.94455622005645,
+        "MedAPE_pct": 38.264881706227094,
+        "agg_ratio": 0.7806499046546744,
+        "agg_err_pct": 21.93500953453255,
+        "agg_calib_factor": 1.2809839520090078,
+        "agg_calib_MAE": 1294.6972996070192,
+        "agg_calib_err_pct": 0.0
+      },
+      "classification": {
+        "accuracy": 0.6779243623570801,
+        "precision": 0.7514372675008455,
+        "recall": 0.6696805304400241,
+        "f1": 0.7082071713147411,
+        "roc_auc": 0.7457457027293866,
+        "pr_auc": 0.8037737613829951,
+        "brier": 0.2030473832215886,
+        "thr": 0.5,
+        "f1_tuned": 0.7627634945777995,
+        "thr_tuned": 0.27999999999999997
+      },
+      "regression_diagnostics": [
+        {
+          "bench": "spreadsheetbench2",
+          "n": 18,
+          "MAE": 5996.187464267462,
+          "MAPE_pct": 41.08949053493636
+        },
+        {
+          "bench": "scienceagentbench",
+          "n": 100,
+          "MAE": 4145.033377156802,
+          "MAPE_pct": 57.740927881958
+        },
+        {
+          "bench": "spreadsheetbench",
+          "n": 388,
+          "MAE": 3622.418382603697,
+          "MAPE_pct": 54.766168257199055
+        },
+        {
+          "bench": "corebench",
+          "n": 45,
+          "MAE": 3438.1118281249883,
+          "MAPE_pct": 44.739731232545985
+        },
+        {
+          "bench": "dsbench",
+          "n": 288,
+          "MAE": 2089.6696320117558,
+          "MAPE_pct": 59.59928235735382
+        }
+      ],
+      "classification_diagnostics": [
+        {
+          "bench": "gaia",
+          "n": 127,
+          "auc": 0.2869415807560138,
+          "fail_rate": 0.7637795275590551
+        },
+        {
+          "bench": "appworld",
+          "n": 200,
+          "auc": 0.32864544781643235,
+          "fail_rate": 0.965
+        },
+        {
+          "bench": "tau2",
+          "n": 100,
+          "auc": 0.3333333333333333,
+          "fail_rate": 0.03
+        },
+        {
+          "bench": "bfcl",
+          "n": 200,
+          "auc": 0.4448637811062625,
+          "fail_rate": 0.305
+        },
+        {
+          "bench": "agentharm",
+          "n": 352,
+          "auc": 0.45278431372549016,
+          "fail_rate": 0.7102272727272727
+        }
+      ],
+      "behavior": {
+        "reg_family": "kernel",
+        "clf_family": "linear",
+        "feature_regime": "tfidf",
+        "n_features": 88,
+        "feature_groups": [
+          "structural",
+          "config",
+          "text_stats",
+          "tfidf"
+        ],
+        "notes": [
+          "structural",
+          "config",
+          "text_stats",
+          "tfidf:instruction",
+          "scale_num"
+        ]
+      },
+      "warnings": {
+        "reg_dropped_params": [],
+        "clf_dropped_params": []
+      },
+      "runtime_s": 4.23,
+      "n_folds": 5
+    },
+    "fitness": 0.9728655852350184,
+    "archive_cell": "kernel/tfidf"
+  },
+  "linear/tfidf": {
+    "id": "c02_i3_87a7c2",
+    "gen": 2,
+    "island": 3,
+    "mode": "combine",
+    "parent_id": "c01_i3_7bc43a",
+    "inspiration_ids": [
+      "c00_i2_367e70",
+      "c00_i0_229e0d",
+      "c00_i4_b9d66a"
+    ],
+    "spec": {
+      "name": "linear_tfidf_hgbclf_extra",
+      "rationale": "Keep the parent's ridge regression on TF-IDF/SVD + structural/config/text/meta features (preserving the linear/tfidf cell) but borrow the HGB classifier from the top forest/tfidf inspiration and add a few leakage-safe extra ratios that capture structural complexity and instruction density to help failure prediction in weak-AUC benchmarks.",
+      "features": {
+        "groups": [
+          "structural",
+          "config",
+          "text_stats",
+          "meta",
+          "tfidf"
+        ],
+        "tfidf": {
+          "source": "instruction",
+          "max_features": 20000,
+          "ngram_max": 2,
+          "svd": 100
+        },
+        "scale_num": true,
+        "extra": [
+          "user_chars / (system_chars + 1)",
+          "log1p(max_steps)",
+          "t_in_code_fences / (t_in_lines + 1)",
+          "meta_num_apis + meta_num_apps",
+          "t_in_questions / (t_in_words + 1)",
+          "env_spec_chars / (t_in_chars + 1)"
+        ]
+      },
+      "reg": {
+        "model": "ridge",
+        "target": "log1p",
+        "params": {
+          "alpha": 1.0
+        }
+      },
+      "clf": {
+        "model": "hgb",
+        "calibrate": "none",
+        "params": {
+          "max_iter": 400,
+          "learning_rate": 0.06,
+          "max_leaf_nodes": 31
+        }
+      }
+    },
+    "rationale": "We keep the parent's ridge/log1p regression to stay in the linear/tfidf cell but swap the balanced logistic classifier for the HGB classifier used by the top forest/tfidf inspiration, which should improve failure AUC especially on weak-AUC benchmarks like appworld and tau2. We also add six leakage-safe extra ratios (prompt-to-system ratio, step budget, code density, API/app count, question density, env-to-instruction ratio) that give the classifier simple structural and complexity cues without changing the feature regime. This should raise fitness by improving the AUC term while preserving the parent's MAE performance.",
+    "attempts": [
+      {
+        "attempt": 0,
+        "error": "",
+        "latency_s": 11.01,
+        "reasoning_chars": 0
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 4282,
+      "completion_tokens": 534,
+      "total_tokens": 4816
+    },
+    "latency_s": 11.01,
+    "created_at": 1794505443.050821,
+    "raw_output": "```python\nSPEC = {\n  \"name\": \"linear_tfidf_hgbclf_extra\",\n  \"rationale\": \"Keep the parent's ridge regression on TF-IDF/SVD + structural/config/text/meta features (preserving the linear/tfidf cell) but borrow the HGB classifier from the top forest/tfidf inspiration and add a few leakage-safe extra ratios that capture structural complexity and instruction density to help failure prediction in weak-AUC benchmarks.\",\n  \"features\": {\n    \"groups\": [\n      \"structural\",\n      \"config\",\n      \"text_stats\",\n      \"meta\",\n      \"tfidf\"\n    ],\n    \"tfidf\": {\n      \"source\": \"instruction\",\n      \"max_features\": 20000,\n      \"ngram_max\": 2,\n      \"svd\": 100\n    },\n    \"scale_num\": true,\n    \"extra\": [\n      \"user_chars / (system_chars + 1)\",\n      \"log1p(max_steps)\",\n      \"t_in_code_fences / (t_in_lines + 1)\",\n      \"meta_num_apis + meta_num_apps\",\n      \"t_in_questions / (t_in_words + 1)\",\n      \"env_spec_chars / (t_in_chars + 1)\"\n    ]\n  },\n  \"reg\": {\n    \"model\": \"ridge\",\n    \"target\": \"log1p\",\n    \"params\": {\n      \"alpha\": 1.0\n    }\n  },\n  \"clf\": {\n    \"model\": \"hgb\",\n    \"calibrate\": \"none\",\n    \"params\": {\n      \"max_iter\": 400,\n      \"learning_rate\": 0.06,\n      \"max_leaf_nodes\": 31\n    }\n  }\n}\nRATIONALE = \"We keep the parent's ridge/log1p regression to stay in the linear/tfidf cell but swap the balanced logistic classifier for the HGB classifier used by the top forest/tfidf inspiration, which should improve failure AUC especially on weak-AUC benchmarks like appworld and tau2. We also add six leakage-safe extra ratios (prompt-to-system ratio, step budget, code density, API/app count, question density, env-to-instruction ratio) that give the classifier simple structural and complexity cues without changing the feature regime. This should raise fitness by improving the AUC term while preserving the parent's MAE performance.\"\n```",
+    "status": "ok",
+    "metrics": {
+      "spec_name": "linear_tfidf_hgbclf_extra",
+      "fitness": 1.0341625150602805,
+      "reg_rel": 1.0731526294250135,
+      "clf_rel": 0.9951724006955476,
+      "regression": {
+        "MAE": 1179.2264821435879,
+        "RMSE": 3115.90311183168,
+        "R2": 0.2856848225387374,
+        "MAPE_pct": 52.677862725313155,
+        "MedAPE_pct": 38.678408154444014,
+        "agg_ratio": 0.8000391123472632,
+        "agg_err_pct": 19.99608876527368,
+        "agg_calib_factor": 1.2499388899450983,
+        "agg_calib_MAE": 1292.4560462784284,
+        "agg_calib_err_pct": 0.0
+      },
+      "classification": {
+        "accuracy": 0.7869832893579596,
+        "precision": 0.8208955223880597,
+        "recall": 0.8122362869198312,
+        "f1": 0.8165429480381761,
+        "roc_auc": 0.8594308852406749,
+        "pr_auc": 0.8932642838251138,
+        "brier": 0.15541173802303537,
+        "thr": 0.5,
+        "f1_tuned": 0.8217602830605927,
+        "thr_tuned": 0.41999999999999993
+      },
+      "regression_diagnostics": [
+        {
+          "bench": "spreadsheetbench2",
+          "n": 18,
+          "MAE": 4684.07625705693,
+          "MAPE_pct": 38.39432640426727
+        },
+        {
+          "bench": "scienceagentbench",
+          "n": 100,
+          "MAE": 4408.314561443698,
+          "MAPE_pct": 73.18043477122029
+        },
+        {
+          "bench": "spreadsheetbench",
+          "n": 388,
+          "MAE": 4021.701034931784,
+          "MAPE_pct": 72.56978602119713
+        },
+        {
+          "bench": "corebench",
+          "n": 45,
+          "MAE": 3102.215353933757,
+          "MAPE_pct": 38.355782960412654
+        },
+        {
+          "bench": "dsbench",
+          "n": 288,
+          "MAE": 2112.3649904275303,
+          "MAPE_pct": 62.83834868270429
+        }
+      ],
+      "classification_diagnostics": [
+        {
+          "bench": "dabench",
+          "n": 200,
+          "auc": 0.4230118443316413,
+          "fail_rate": 0.985
+        },
+        {
+          "bench": "tau2",
+          "n": 100,
+          "auc": 0.5292096219931272,
+          "fail_rate": 0.03
+        },
+        {
+          "bench": "bfcl",
+          "n": 200,
+          "auc": 0.5684632621771436,
+          "fail_rate": 0.305
+        },
+        {
+          "bench": "appworld",
+          "n": 200,
+          "auc": 0.5780903034789046,
+          "fail_rate": 0.965
+        },
+        {
+          "bench": "gaia",
+          "n": 127,
+          "auc": 0.6147766323024055,
+          "fail_rate": 0.7637795275590551
+        }
+      ],
+      "behavior": {
+        "reg_family": "linear",
+        "clf_family": "boosting",
+        "feature_regime": "tfidf",
+        "n_features": 155,
+        "feature_groups": [
+          "structural",
+          "config",
+          "text_stats",
+          "meta",
+          "tfidf"
+        ],
+        "notes": [
+          "structural",
+          "config",
+          "text_stats",
+          "meta",
+          "tfidf:instruction",
+          "scale_num"
+        ]
+      },
+      "warnings": {
+        "reg_dropped_params": [],
+        "clf_dropped_params": []
+      },
+      "runtime_s": 92.23,
+      "n_folds": 5
+    },
+    "fitness": 1.0341625150602805,
+    "error": "",
+    "archive_cell": "linear/tfidf"
+  },
+  "boosting/meta": {
+    "id": "c05_i1_048c4a",
+    "gen": 5,
+    "island": 1,
+    "mode": "feature",
+    "parent_id": "c00_i1_6fb968",
+    "inspiration_ids": [
+      "c00_i2_367e70",
+      "c00_i3_28cf6c",
+      "c04_i0_984f0c"
+    ],
+    "spec": {
+      "name": "g5_hgbq_extra_structural",
+      "rationale": "Move to the boosting/extra cell by replacing TF-IDF with targeted structural/complexity ratios, which may better capture the high-MAE spreadsheet/science benchmarks driven by task length and API complexity rather than raw text content.",
+      "features": {
+        "groups": [
+          "structural",
+          "config",
+          "text_stats",
+          "meta"
+        ],
+        "scale_num": false,
+        "extra": [
+          "user_chars / (system_chars + 1)",
+          "t_in_code_fences / (t_in_lines + 1)",
+          "log1p(request_messages_chars / (first_prompt_tokens + 1))",
+          "meta_num_apis + meta_num_apps",
+          "t_in_words / (t_in_lines + 1)",
+          "meta_answer_len / (meta_n_keys + 1)",
+          "t_in_digits / (t_in_words + 1)",
+          "n_tool_defs / (tool_schema_chars / 100 + 1)",
+          "t_in_code_lines / (t_in_words + 1)",
+          "meta_difficulty * meta_level"
+        ]
+      },
+      "reg": {
+        "model": "hgb_quantile",
+        "target": "log1p",
+        "params": {
+          "quantile": 0.45,
+          "max_iter": 600,
+          "learning_rate": 0.04,
+          "max_leaf_nodes": 31,
+          "min_samples_leaf": 10,
+          "l2_regularization": 2.0
+        }
+      },
+      "clf": {
+        "model": "hgb",
+        "calibrate": "none",
+        "params": {
+          "max_iter": 500,
+          "learning_rate": 0.05,
+          "max_leaf_nodes": 31,
+          "min_samples_leaf": 8,
+          "l2_regularization": 1.5
+        }
+      }
+    },
+    "rationale": "This candidate targets the empty 'boosting/extra' cell by dropping the high-dimensional TF-IDF features in favor of 10 hand-crafted structural and complexity ratios. The parent's worst regression benchmarks (spreadsheetbench, scienceagentbench) likely suffer from high variance in token counts that correlates with task complexity (code fences, API counts, answer length) rather than semantic text content; these explicit ratios should provide stronger, more stable signals for the HGB quantile regressor while keeping the feature space small and interpretable.",
+    "attempts": [
+      {
+        "attempt": 0,
+        "error": "",
+        "latency_s": 11.18,
+        "reasoning_chars": 0
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 4551,
+      "completion_tokens": 599,
+      "total_tokens": 5150
+    },
+    "latency_s": 11.18,
+    "created_at": 1794506363.478403,
+    "raw_output": "```python\nSPEC = {\n  \"name\": \"g5_hgbq_extra_structural\",\n  \"rationale\": \"Move to the boosting/extra cell by replacing TF-IDF with targeted structural/complexity ratios, which may better capture the high-MAE spreadsheet/science benchmarks driven by task length and API complexity rather than raw text content.\",\n  \"features\": {\n    \"groups\": [\n      \"structural\",\n      \"config\",\n      \"text_stats\",\n      \"meta\"\n    ],\n    \"scale_num\": false,\n    \"extra\": [\n      \"user_chars / (system_chars + 1)\",\n      \"t_in_code_fences / (t_in_lines + 1)\",\n      \"log1p(request_messages_chars / (first_prompt_tokens + 1))\",\n      \"meta_num_apis + meta_num_apps\",\n      \"t_in_words / (t_in_lines + 1)\",\n      \"meta_answer_len / (meta_n_keys + 1)\",\n      \"t_in_digits / (t_in_words + 1)\",\n      \"n_tool_defs / (tool_schema_chars / 100 + 1)\",\n      \"t_in_code_lines / (t_in_words + 1)\",\n      \"meta_difficulty * meta_level\"\n    ]\n  },\n  \"reg\": {\n    \"model\": \"hgb_quantile\",\n    \"target\": \"log1p\",\n    \"params\": {\n      \"quantile\": 0.45,\n      \"max_iter\": 600,\n      \"learning_rate\": 0.04,\n      \"max_leaf_nodes\": 31,\n      \"min_samples_leaf\": 10,\n      \"l2_regularization\": 2.0\n    }\n  },\n  \"clf\": {\n    \"model\": \"hgb\",\n    \"calibrate\": \"none\",\n    \"params\": {\n      \"max_iter\": 500,\n      \"learning_rate\": 0.05,\n      \"max_leaf_nodes\": 31,\n      \"min_samples_leaf\": 8,\n      \"l2_regularization\": 1.5\n    }\n  }\n}\nRATIONALE = \"This candidate targets the empty 'boosting/extra' cell by dropping the high-dimensional TF-IDF features in favor of 10 hand-crafted structural and complexity ratios. The parent's worst regression benchmarks (spreadsheetbench, scienceagentbench) likely suffer from high variance in token counts that correlates with task complexity (code fences, API counts, answer length) rather than semantic text content; these explicit ratios should provide stronger, more stable signals for the HGB quantile regressor while keeping the feature space small and interpretable.\"\n```",
+    "status": "ok",
+    "metrics": {
+      "spec_name": "g5_hgbq_extra_structural",
+      "fitness": 1.0536388639772312,
+      "reg_rel": 1.133334938543202,
+      "clf_rel": 0.9739427894112603,
+      "regression": {
+        "MAE": 1116.6072420097373,
+        "RMSE": 3061.6999340533434,
+        "R2": 0.31032062625295465,
+        "MAPE_pct": 45.153314881591754,
+        "MedAPE_pct": 34.68805385987433,
+        "agg_ratio": 0.7308694030551509,
+        "agg_err_pct": 26.913059694484907,
+        "agg_calib_factor": 1.3682334981049147,
+        "agg_calib_MAE": 1226.002830231317,
+        "agg_calib_err_pct": 0.0
+      },
+      "classification": {
+        "accuracy": 0.7686895338610378,
+        "precision": 0.8058015267175572,
+        "recall": 0.7953586497890295,
+        "f1": 0.8005460336720764,
+        "roc_auc": 0.8410969929355645,
+        "pr_auc": 0.881580516779501,
+        "brier": 0.16015494381453887,
+        "thr": 0.5,
+        "f1_tuned": 0.804500292226768,
+        "thr_tuned": 0.42999999999999994
+      },
+      "regression_diagnostics": [
+        {
+          "bench": "spreadsheetbench2",
+          "n": 18,
+          "MAE": 5747.707636146354,
+          "MAPE_pct": 44.84146676562498
+        },
+        {
+          "bench": "scienceagentbench",
+          "n": 100,
+          "MAE": 4162.914006658011,
+          "MAPE_pct": 60.479985511833625
+        },
+        {
+          "bench": "spreadsheetbench",
+          "n": 388,
+          "MAE": 3456.9349674806904,
+          "MAPE_pct": 47.699588192728406
+        },
+        {
+          "bench": "corebench",
+          "n": 45,
+          "MAE": 2755.931559565168,
+          "MAPE_pct": 22.036465828012293
+        },
+        {
+          "bench": "dsbench",
+          "n": 288,
+          "MAE": 2063.464397749559,
+          "MAPE_pct": 57.08078023043698
+        }
+      ],
+      "classification_diagnostics": [
+        {
+          "bench": "appworld",
+          "n": 200,
+          "auc": 0.3316062176165803,
+          "fail_rate": 0.965
+        },
+        {
+          "bench": "bfcl",
+          "n": 200,
+          "auc": 0.4493454416794433,
+          "fail_rate": 0.305
+        },
+        {
+          "bench": "theagentcompany",
+          "n": 174,
+          "auc": 0.5087448559670782,
+          "fail_rate": 0.9310344827586207
+        },
+        {
+          "bench": "tau2",
+          "n": 100,
+          "auc": 0.5584192439862543,
+          "fail_rate": 0.03
+        },
+        {
+          "bench": "longmemeval",
+          "n": 200,
+          "auc": 0.6034413765506204,
+          "fail_rate": 0.51
+        }
+      ],
+      "behavior": {
+        "reg_family": "boosting",
+        "clf_family": "boosting",
+        "feature_regime": "meta",
+        "n_features": 55,
+        "feature_groups": [
+          "structural",
+          "config",
+          "text_stats",
+          "meta"
+        ],
+        "notes": [
+          "structural",
+          "config",
+          "text_stats",
+          "meta"
+        ]
+      },
+      "warnings": {
+        "reg_dropped_params": [],
+        "clf_dropped_params": []
+      },
+      "runtime_s": 198.8,
+      "n_folds": 5
+    },
+    "fitness": 1.0536388639772312,
+    "error": "",
+    "archive_cell": "boosting/meta"
+  },
+  "forest/embeddings": {
+    "id": "c03_i3_801dc2",
+    "gen": 3,
+    "island": 3,
+    "mode": "combine",
+    "parent_id": "c00_i2_367e70",
+    "inspiration_ids": [
+      "c00_i2_367e70",
+      "c00_i1_6fb968",
+      "c01_i1_dd972f",
+      "c02_i0_f4f785"
+    ],
+    "spec": {
+      "name": "forest_hgb_quantile_embed_extra",
+      "rationale": "Keep parent random-forest cost model and HGB failure classifier, add embedding SVD plus context/answer-length extra features to capture semantic structure and ratio signals for worst-MAE benchmarks.",
+      "features": {
+        "groups": [
+          "structural",
+          "config",
+          "text_stats",
+          "meta",
+          "tfidf",
+          "embeddings"
+        ],
+        "tfidf": {
+          "source": "instruction",
+          "max_features": 20000,
+          "ngram_max": 2,
+          "svd": 100
+        },
+        "embeddings": {
+          "kind": "mean",
+          "svd": 64
+        },
+        "scale_num": false,
+        "extra": [
+          "user_chars / (system_chars + 1)",
+          "log1p(meta_answer_len)",
+          "log1p(request_messages_chars / (first_prompt_tokens + 1))",
+          "t_in_code_lines * t_in_digits"
+        ]
+      },
+      "reg": {
+        "model": "random_forest",
+        "target": "log1p",
+        "params": {
+          "n_estimators": 400,
+          "min_samples_leaf": 2
+        }
+      },
+      "clf": {
+        "model": "hgb",
+        "calibrate": "none",
+        "params": {
+          "max_iter": 400,
+          "learning_rate": 0.06,
+          "max_leaf_nodes": 31
+        }
+      }
+    },
+    "rationale": "Borrowed the embedding-SVD idea from the hgb_quantile_tfidf_embed inspiration while keeping the parent's random-forest regression and HGB classifier in the tfidf regime. Added a few ratio/answer-length extra features (context share, expected answer length, message-to-prompt ratio, code-digit interaction) to give forests more interpretable splits for benchmarks with high MAE and low AUC. This should improve cost accuracy on task-intent-driven cells without changing the already-strong failure classifier.",
+    "attempts": [
+      {
+        "attempt": 0,
+        "error": "",
+        "latency_s": 10.65,
+        "reasoning_chars": 0
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 5156,
+      "completion_tokens": 503,
+      "total_tokens": 5659
+    },
+    "latency_s": 10.65,
+    "created_at": 1794505764.872853,
+    "raw_output": "```python\nSPEC = {\n  \"name\": \"forest_hgb_quantile_embed_extra\",\n  \"rationale\": \"Keep parent random-forest cost model and HGB failure classifier, add embedding SVD plus context/answer-length extra features to capture semantic structure and ratio signals for worst-MAE benchmarks.\",\n  \"features\": {\n    \"groups\": [\n      \"structural\",\n      \"config\",\n      \"text_stats\",\n      \"meta\",\n      \"tfidf\",\n      \"embeddings\"\n    ],\n    \"tfidf\": {\n      \"source\": \"instruction\",\n      \"max_features\": 20000,\n      \"ngram_max\": 2,\n      \"svd\": 100\n    },\n    \"embeddings\": {\n      \"kind\": \"mean\",\n      \"svd\": 64\n    },\n    \"scale_num\": false,\n    \"extra\": [\n      \"user_chars / (system_chars + 1)\",\n      \"log1p(meta_answer_len)\",\n      \"log1p(request_messages_chars / (first_prompt_tokens + 1))\",\n      \"t_in_code_lines * t_in_digits\"\n    ]\n  },\n  \"reg\": {\n    \"model\": \"random_forest\",\n    \"target\": \"log1p\",\n    \"params\": {\n      \"n_estimators\": 400,\n      \"min_samples_leaf\": 2\n    }\n  },\n  \"clf\": {\n    \"model\": \"hgb\",\n    \"calibrate\": \"none\",\n    \"params\": {\n      \"max_iter\": 400,\n      \"learning_rate\": 0.06,\n      \"max_leaf_nodes\": 31\n    }\n  }\n}\nRATIONALE = \"Borrowed the embedding-SVD idea from the hgb_quantile_tfidf_embed inspiration while keeping the parent's random-forest regression and HGB classifier in the tfidf regime. Added a few ratio/answer-length extra features (context share, expected answer length, message-to-prompt ratio, code-digit interaction) to give forests more interpretable splits for benchmarks with high MAE and low AUC. This should improve cost accuracy on task-intent-driven cells without changing the already-strong failure classifier.\"\n```",
+    "status": "ok",
+    "metrics": {
+      "spec_name": "forest_hgb_quantile_embed_extra",
+      "fitness": 1.0728060506039059,
+      "reg_rel": 1.15351572284886,
+      "clf_rel": 0.9920963783589517,
+      "regression": {
+        "MAE": 1097.072172431768,
+        "RMSE": 2990.8195943834967,
+        "R2": 0.34188404067018907,
+        "MAPE_pct": 48.86057489203463,
+        "MedAPE_pct": 36.14767583365662,
+        "agg_ratio": 0.8089972718933135,
+        "agg_err_pct": 19.10027281066865,
+        "agg_calib_factor": 1.236098111504973,
+        "agg_calib_MAE": 1199.369482794432,
+        "agg_calib_err_pct": 0.0
+      },
+      "classification": {
+        "accuracy": 0.7832893579595427,
+        "precision": 0.8191554467564259,
+        "recall": 0.8068113321277878,
+        "f1": 0.8129365320376556,
+        "roc_auc": 0.8567744323507908,
+        "pr_auc": 0.8920947692155092,
+        "brier": 0.1584412782350394,
+        "thr": 0.5,
+        "f1_tuned": 0.8152238805970149,
+        "thr_tuned": 0.4599999999999999
+      },
+      "regression_diagnostics": [
+        {
+          "bench": "spreadsheetbench2",
+          "n": 18,
+          "MAE": 5407.239566913174,
+          "MAPE_pct": 42.41970032103913
+        },
+        {
+          "bench": "scienceagentbench",
+          "n": 100,
+          "MAE": 4065.730205042264,
+          "MAPE_pct": 61.75716018459486
+        },
+        {
+          "bench": "spreadsheetbench",
+          "n": 388,
+          "MAE": 3302.7654192117693,
+          "MAPE_pct": 47.58658113866413
+        },
+        {
+          "bench": "corebench",
+          "n": 45,
+          "MAE": 2849.6075070224833,
+          "MAPE_pct": 29.635043133845624
+        },
+        {
+          "bench": "dsbench",
+          "n": 288,
+          "MAE": 2109.1442968354727,
+          "MAPE_pct": 62.204423936126084
+        }
+      ],
+      "classification_diagnostics": [
+        {
+          "bench": "dabench",
+          "n": 200,
+          "auc": 0.3908629441624366,
+          "fail_rate": 0.985
+        },
+        {
+          "bench": "bfcl",
+          "n": 200,
+          "auc": 0.47800448166057313,
+          "fail_rate": 0.305
+        },
+        {
+          "bench": "appworld",
+          "n": 200,
+          "auc": 0.4818652849740933,
+          "fail_rate": 0.965
+        },
+        {
+          "bench": "gaia",
+          "n": 127,
+          "auc": 0.5694158075601374,
+          "fail_rate": 0.7637795275590551
+        },
+        {
+          "bench": "mind2web",
+          "n": 64,
+          "auc": 0.6298701298701298,
+          "fail_rate": 0.65625
+        }
+      ],
+      "behavior": {
+        "reg_family": "forest",
+        "clf_family": "boosting",
+        "feature_regime": "embeddings",
+        "n_features": 219,
+        "feature_groups": [
+          "structural",
+          "config",
+          "text_stats",
+          "meta",
+          "tfidf",
+          "embeddings"
+        ],
+        "notes": [
+          "structural",
+          "config",
+          "text_stats",
+          "meta",
+          "tfidf:instruction",
+          "embeddings:mean"
+        ]
+      },
+      "warnings": {
+        "reg_dropped_params": [],
+        "clf_dropped_params": []
+      },
+      "runtime_s": 199.47,
+      "n_folds": 5
+    },
+    "fitness": 1.0728060506039059,
+    "error": "",
+    "archive_cell": "forest/embeddings"
+  }
+}
