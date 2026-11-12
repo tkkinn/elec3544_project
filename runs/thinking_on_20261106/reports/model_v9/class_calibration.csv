@@ -1,0 +1,3 @@
+probabilities,multiclass_brier,macro_classwise_ece
+uncalibrated,0.3785211718303111,0.027991279523857673
+sigmoid calibrated,0.3802339779875792,0.029532674773571507

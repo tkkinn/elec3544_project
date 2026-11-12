@@ -55,12 +55,31 @@ results are from the all-thinking experiment.
 | v4 | Tested last-layer hidden-state embeddings; they did not improve on v2 | No improvement |
 | v5 | Compared MLP, mixture-density, KNN, and SVR models; the v2 HistGBM remained best | 502.5 tokens for HistGBM |
 | v6 | Added a gate for short versus long outputs, with separate regressors for confident cases | 493.3 tokens |
+| v9 | Adds calibrated probabilities for four output-length bands and evaluates low-token overestimation by band | See the v9 report |
 
 The v6 gate predicts whether an output is shorter than 100 tokens. Its OOF AUC
 for this classification was 0.884. Compared with v2, v6 improved MAE by about
 9.2 tokens and improved the within-two-times rate from 71.5% to 74.1%. These
 results apply only to this all-thinking run; they do not measure the causal
 effect of switching thinking on or off.
+
+The v9 experiment further splits outputs into 2–32, 33–128, 129–512, and
+over-512-token bands. It compares calibrated band probabilities and
+confidence-gated, within-band median regressors against v2 and v6, with
+out-of-fold error summaries for the two shortest bands. Reproduce it from the
+experiment directory:
+
+```bash
+cd runs/thinking_on_20261106
+../../.venv/bin/python ../../tools/model_length_v9.py
+```
+
+The generated report and OOF tables are written to `reports/model_report_v9.md`
+and `reports/model_v9/`. The confidence threshold is reported as a sensitivity
+analysis rather than selected using the outer test-fold labels. This experiment
+did not improve overall MAE over v6; a low-band gate reduced error on the
+2–32-token subgroup at the cost of overall error and is exploratory, not a
+replacement for the global model.
 
 ## Generation-Time Prefix Experiment
 
