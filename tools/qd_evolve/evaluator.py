@@ -61,7 +61,7 @@ def validate_spec(spec):
     that can be fed straight to the repair loop."""
     if not isinstance(spec, dict):
         raise F.SpecError("SPEC must be a Python dict")
-    allowed = {"name", "rationale", "features", "reg", "clf", "notes"}
+    allowed = {"name", "rationale", "features", "reg", "clf", "notes", "censor"}
     unknown = [k for k in spec if k not in allowed]
     if unknown:
         raise F.SpecError(f"unknown top-level keys {unknown}; allowed {sorted(allowed)}")
@@ -74,6 +74,18 @@ def validate_spec(spec):
         raise F.SpecError("SPEC is missing the 'features' object")
     F.validate_features(spec["features"])
     M.validate_model_spec(spec)
+    censor = spec.get("censor")
+    if censor is not None:
+        if not isinstance(censor, dict):
+            raise F.SpecError("censor must be an object")
+        unknown = [k for k in censor if k not in ("include", "weight")]
+        if unknown:
+            raise F.SpecError(f"unknown censor keys {unknown}; allowed include, weight")
+        if not isinstance(censor.get("include", False), bool):
+            raise F.SpecError("censor.include must be a boolean")
+        w = float(censor.get("weight", 0.3))
+        if not 0.05 <= w <= 1.0:
+            raise F.SpecError("censor.weight must be in [0.05, 1.0]")
     return spec
 
 

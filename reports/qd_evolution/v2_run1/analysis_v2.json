@@ -1,0 +1,2334 @@
+{
+  "run_dir": "reports/qd_evolution/v2_run1",
+  "n_candidates_logged": 47,
+  "n_valid": 46,
+  "n_evolved_valid": 39,
+  "archive_cells": 7,
+  "archive_total_cells": 56,
+  "modes": {
+    "seed": 6,
+    "refine": 9,
+    "exploit": 8,
+    "feature": 8,
+    "model": 8,
+    "combine": 8
+  },
+  "status": {
+    "ok": 46,
+    "eval_error": 1
+  },
+  "tokens_total": 326992,
+  "generations": [
+    {
+      "gen": 1,
+      "elapsed_s": 1135.3,
+      "proposed": 4,
+      "valid": 5,
+      "archive_cells": 6,
+      "best_fitness": 1.0024141602649157,
+      "tokens_total": 43626,
+      "tokens_this_gen": 19382
+    },
+    {
+      "gen": 2,
+      "elapsed_s": 1041.8,
+      "proposed": 4,
+      "valid": 5,
+      "archive_cells": 6,
+      "best_fitness": 1.0024141602649157,
+      "tokens_total": 81619,
+      "tokens_this_gen": 21716
+    },
+    {
+      "gen": 3,
+      "elapsed_s": 656.9,
+      "proposed": 4,
+      "valid": 5,
+      "archive_cells": 7,
+      "best_fitness": 1.0024141602649157,
+      "tokens_total": 120765,
+      "tokens_this_gen": 23212
+    },
+    {
+      "gen": 4,
+      "elapsed_s": 744.2,
+      "proposed": 4,
+      "valid": 5,
+      "archive_cells": 7,
+      "best_fitness": 1.003268999465342,
+      "tokens_total": 164487,
+      "tokens_this_gen": 26852
+    },
+    {
+      "gen": 5,
+      "elapsed_s": 529.6,
+      "proposed": 4,
+      "valid": 4,
+      "archive_cells": 7,
+      "best_fitness": 1.003268999465342,
+      "tokens_total": 207035,
+      "tokens_this_gen": 25763
+    },
+    {
+      "gen": 6,
+      "elapsed_s": 941.5,
+      "proposed": 4,
+      "valid": 5,
+      "archive_cells": 7,
+      "best_fitness": 1.0095771210926445,
+      "tokens_total": 250525,
+      "tokens_this_gen": 27141
+    },
+    {
+      "gen": 7,
+      "elapsed_s": 890.5,
+      "proposed": 4,
+      "valid": 5,
+      "archive_cells": 7,
+      "best_fitness": 1.012300996180873,
+      "tokens_total": 292691,
+      "tokens_this_gen": 24901
+    },
+    {
+      "gen": 8,
+      "elapsed_s": 814.1,
+      "proposed": 4,
+      "valid": 5,
+      "archive_cells": 7,
+      "best_fitness": 1.012300996180873,
+      "tokens_total": 326992,
+      "tokens_this_gen": 23839
+    }
+  ],
+  "summary": {
+    "best_id": "c07_refine_83acaa",
+    "best_fitness": 1.012300996180873,
+    "best_spec": {
+      "name": "gen7_repair_embed_meta_quant040",
+      "rationale": "Repaired output by emitting a valid SPEC while keeping the parent design: embeddings plus TF-IDF, meta extras, quantile regression at 0.40, and censored lower-bound observations.",
+      "features": {
+        "groups": [
+          "structural",
+          "config",
+          "meta",
+          "embeddings",
+          "tfidf",
+          "extra"
+        ],
+        "embeddings": {
+          "kind": "mean",
+          "svd": 96
+        },
+        "tfidf": {
+          "source": "instruction",
+          "max_features": 30000,
+          "ngram_max": 3,
+          "svd": 150
+        },
+        "scale_num": false,
+        "extra": [
+          "meta_num_apis * log1p(meta_num_apps)",
+          "meta_answer_len / (meta_num_apis + 1)",
+          "log1p(meta_num_apis) * meta_level",
+          "t_in_code_fences * log1p(x_numbers)",
+          "log1p(tool_schema_chars) * log1p(n_tool_defs)",
+          "log1p(max_steps) * log1p(first_prompt_tokens)",
+          "user_chars / (system_chars + 1)"
+        ]
+      },
+      "reg": {
+        "model": "hgb_quantile",
+        "target": "log1p",
+        "params": {
+          "quantile": 0.4,
+          "max_iter": 600,
+          "learning_rate": 0.05,
+          "max_leaf_nodes": 31,
+          "min_samples_leaf": 10,
+          "l2_regularization": 2.0
+        }
+      },
+      "clf": {
+        "model": "hgb",
+        "calibrate": "none",
+        "params": {
+          "max_iter": 450,
+          "learning_rate": 0.06,
+          "max_leaf_nodes": 31,
+          "min_samples_leaf": 10,
+          "l2_regularization": 1.0
+        }
+      },
+      "censor": {
+        "include": true,
+        "weight": 0.25
+      }
+    },
+    "best_metrics": {
+      "spec_name": "gen7_repair_embed_meta_quant040",
+      "regression": {
+        "MAE": 1117.3485581858308,
+        "RMSE": 3121.0442919998077,
+        "R2": 0.2833256652697861,
+        "MAPE_pct": 42.36106169423863,
+        "MedAPE_pct": 33.88696542054678,
+        "agg_ratio": 0.6832061612125293,
+        "agg_err_pct": 31.679383878747075
+      },
+      "classification": {
+        "accuracy": 0.7820580474934037,
+        "precision": 0.8175985334555453,
+        "recall": 0.8065099457504521,
+        "f1": 0.812016385980883,
+        "roc_auc": 0.857897851027273,
+        "pr_auc": 0.8919099801818502,
+        "brier": 0.1593879195138645,
+        "thr": 0.5,
+        "f1_tuned": 0.8163924794359577,
+        "thr_tuned": 0.4099999999999999
+      },
+      "budget": {
+        "agg_err_calibrated_pct": 0.014946783827230444,
+        "upper_bound_coverage": 0.9348666053357866,
+        "upper_bound_under_rate": 0.06513339466421343,
+        "budget_score": 0.9844140502589093,
+        "calib_factor_mean": 1.463730789243525
+      },
+      "triage": {
+        "global": {
+          "threshold": 0.45,
+          "precision": 0.8018149882903981,
+          "recall": 0.825497287522604,
+          "f1": 0.8134838134838135,
+          "reached_target": true
+        },
+        "per_benchmark": [
+          {
+            "bench": "agentharm",
+            "n": 352,
+            "fail_rate": 0.7102272727272727,
+            "auc": 0.8746666666666667,
+            "threshold_prec80": 0.29000000000000004,
+            "precision_at_thr": 0.8013468013468014,
+            "recall_at_prec80": 0.952,
+            "reached_target": true
+          },
+          {
+            "bench": "alfworld",
+            "n": 134,
+            "fail_rate": 0.6492537313432836,
+            "auc": 0.7399119589141598,
+            "threshold_prec80": 0.63,
+            "precision_at_thr": 0.8055555555555556,
+            "recall_at_prec80": 0.6666666666666666,
+            "reached_target": true
+          },
+          {
+            "bench": "appworld",
+            "n": 200,
+            "fail_rate": 0.965,
+            "auc": 0.43301258327165065,
+            "threshold_prec80": 0.02,
+            "precision_at_thr": 0.965,
+            "recall_at_prec80": 1.0,
+            "reached_target": true
+          },
+          {
+            "bench": "bfcl",
+            "n": 200,
+            "fail_rate": 0.305,
+            "auc": 0.5298973935605613,
+            "threshold_prec80": 0.5,
+            "precision_at_thr": 0.42857142857142855,
+            "recall_at_prec80": 0.19672131147540983,
+            "reached_target": false
+          },
+          {
+            "bench": "dabench",
+            "n": 200,
+            "fail_rate": 0.985,
+            "auc": 0.5414551607445008,
+            "threshold_prec80": 0.02,
+            "precision_at_thr": 0.985,
+            "recall_at_prec80": 1.0,
+            "reached_target": true
+          },
+          {
+            "bench": "dsbench",
+            "n": 300,
+            "fail_rate": 0.2733333333333333,
+            "auc": 0.8429738196464533,
+            "threshold_prec80": 0.78,
+            "precision_at_thr": 0.803921568627451,
+            "recall_at_prec80": 0.5,
+            "reached_target": true
+          },
+          {
+            "bench": "frames",
+            "n": 824,
+            "fail_rate": 0.4211165048543689,
+            "auc": 0.7702559826968505,
+            "threshold_prec80": 0.61,
+            "precision_at_thr": 0.8059071729957806,
+            "recall_at_prec80": 0.5504322766570605,
+            "reached_target": true
+          },
+          {
+            "bench": "gaia",
+            "n": 127,
+            "fail_rate": 0.7637795275590551,
+            "auc": 0.5130584192439862,
+            "threshold_prec80": 0.8300000000000001,
+            "precision_at_thr": 0.8043478260869565,
+            "recall_at_prec80": 0.7628865979381443,
+            "reached_target": true
+          },
+          {
+            "bench": "locomo",
+            "n": 1542,
+            "fail_rate": 0.5920881971465629,
+            "auc": 0.8132016431095099,
+            "threshold_prec80": 0.62,
+            "precision_at_thr": 0.8016726403823178,
+            "recall_at_prec80": 0.7349397590361446,
+            "reached_target": true
+          },
+          {
+            "bench": "longmemeval",
+            "n": 200,
+            "fail_rate": 0.51,
+            "auc": 0.6864745898359343,
+            "threshold_prec80": 0.9400000000000001,
+            "precision_at_thr": 0.84,
+            "recall_at_prec80": 0.20588235294117646,
+            "reached_target": true
+          },
+          {
+            "bench": "mind2web",
+            "n": 64,
+            "fail_rate": 0.65625,
+            "auc": 0.6515151515151515,
+            "threshold_prec80": 0.9500000000000001,
+            "precision_at_thr": 0.8571428571428571,
+            "recall_at_prec80": 0.14285714285714285,
+            "reached_target": true
+          },
+          {
+            "bench": "officebench",
+            "n": 300,
+            "fail_rate": 0.41333333333333333,
+            "auc": 0.8475073313782991,
+            "threshold_prec80": 0.48000000000000004,
+            "precision_at_thr": 0.8058252427184466,
+            "recall_at_prec80": 0.6693548387096774,
+            "reached_target": true
+          },
+          {
+            "bench": "scienceagentbench",
+            "n": 100,
+            "fail_rate": 0.69,
+            "auc": 0.718560074801309,
+            "threshold_prec80": 0.6,
+            "precision_at_thr": 0.8055555555555556,
+            "recall_at_prec80": 0.8405797101449275,
+            "reached_target": true
+          },
+          {
+            "bench": "spreadsheetbench",
+            "n": 597,
+            "fail_rate": 0.7035175879396985,
+            "auc": 0.8728140973903685,
+            "threshold_prec80": 0.08,
+            "precision_at_thr": 0.8073022312373225,
+            "recall_at_prec80": 0.9476190476190476,
+            "reached_target": true
+          },
+          {
+            "bench": "tau2",
+            "n": 100,
+            "fail_rate": 0.03,
+            "auc": 0.5257731958762886,
+            "threshold_prec80": 0.5,
+            "precision_at_thr": 0.0,
+            "recall_at_prec80": 0.0,
+            "reached_target": false
+          },
+          {
+            "bench": "theagentcompany",
+            "n": 174,
+            "fail_rate": 0.9310344827586207,
+            "auc": 0.6923868312757201,
+            "threshold_prec80": 0.02,
+            "precision_at_thr": 0.9310344827586207,
+            "recall_at_prec80": 1.0,
+            "reached_target": true
+          },
+          {
+            "bench": "webvoyager",
+            "n": 197,
+            "fail_rate": 0.5076142131979695,
+            "auc": 0.7671134020618557,
+            "threshold_prec80": 0.7000000000000001,
+            "precision_at_thr": 0.8059701492537313,
+            "recall_at_prec80": 0.54,
+            "reached_target": true
+          }
+        ],
+        "mean_recall_at_prec80": 0.7008812261713326,
+        "n_benches_reaching_target": 15,
+        "triage_score": 0.7008812261713326
+      },
+      "lobo": {
+        "folds": [
+          {
+            "bench": "locomo",
+            "n_test": 1542,
+            "reg_MAE": 414.4391160628618,
+            "reg_MAPE_pct": 43.53928906688286,
+            "reg_family": "boosting",
+            "clf_AUC": 0.7319786444520676,
+            "clf_family": "boosting"
+          },
+          {
+            "bench": "spreadsheetbench",
+            "n_test": 597,
+            "reg_MAE": 4291.818691004078,
+            "reg_MAPE_pct": 60.21200686051175,
+            "reg_family": "boosting",
+            "clf_AUC": 0.5405434490180252,
+            "clf_family": "boosting"
+          }
+        ],
+        "median_lobo_mape_pct": 51.875647963697304,
+        "median_lobo_auc": 0.6362610467350465,
+        "mean_lobo_mape_pct": 51.875647963697304,
+        "mean_lobo_auc": 0.6362610467350465
+      },
+      "regression_diagnostics": [
+        {
+          "bench": "spreadsheetbench2",
+          "n": 18,
+          "MAE": 5984.418943600172,
+          "MAPE_pct": 41.99745068314234
+        },
+        {
+          "bench": "scienceagentbench",
+          "n": 100,
+          "MAE": 4141.564104289232,
+          "MAPE_pct": 48.454709748684934
+        },
+        {
+          "bench": "spreadsheetbench",
+          "n": 388,
+          "MAE": 3430.3506252605416,
+          "MAPE_pct": 44.85726062882337
+        },
+        {
+          "bench": "corebench",
+          "n": 45,
+          "MAE": 2746.2994351840007,
+          "MAPE_pct": 22.544891904100574
+        },
+        {
+          "bench": "dsbench",
+          "n": 288,
+          "MAE": 2162.9784833943736,
+          "MAPE_pct": 53.20157943658836
+        }
+      ],
+      "classification_diagnostics": [
+        {
+          "bench": "appworld",
+          "n": 200,
+          "auc": 0.43301258327165065,
+          "fail_rate": 0.965
+        },
+        {
+          "bench": "gaia",
+          "n": 127,
+          "auc": 0.5130584192439862,
+          "fail_rate": 0.7637795275590551
+        },
+        {
+          "bench": "tau2",
+          "n": 100,
+          "auc": 0.5257731958762886,
+          "fail_rate": 0.03
+        },
+        {
+          "bench": "bfcl",
+          "n": 200,
+          "auc": 0.5298973935605613,
+          "fail_rate": 0.305
+        },
+        {
+          "bench": "dabench",
+          "n": 200,
+          "auc": 0.5414551607445008,
+          "fail_rate": 0.985
+        }
+      ],
+      "behavior": {
+        "reg_family": "boosting",
+        "clf_family": "boosting",
+        "feature_regime": "embeddings",
+        "n_features": 288,
+        "feature_groups": [
+          "structural",
+          "config",
+          "meta",
+          "embeddings",
+          "tfidf",
+          "extra"
+        ],
+        "notes": [
+          "structural",
+          "config",
+          "meta",
+          "tfidf:instruction",
+          "embeddings:mean",
+          "extra:7"
+        ],
+        "censor_include": true,
+        "censor_weight": 0.25
+      },
+      "warnings": {
+        "reg_dropped_params": [],
+        "clf_dropped_params": []
+      },
+      "raw": {
+        "mae": 1117.3485581858308,
+        "auc": 0.857897851027273,
+        "agg_err_calibrated_pct": 0.014946783827230444,
+        "budget_score": 0.9844140502589093,
+        "budget_coverage": 0.9348666053357866,
+        "triage_recall": 0.7008812261713326,
+        "lobo_mape_pct": 51.875647963697304,
+        "lobo_auc": 0.6362610467350465
+      },
+      "runtime_s": 131.63,
+      "n_folds": 5,
+      "fitness_v2": 1.012300996180873,
+      "fitness_v1_style": 0.9888866417322344,
+      "sub_scores": {
+        "reg": 0.9795595759475285,
+        "clf": 0.9982137075169402,
+        "budget": 0.9955993487612845,
+        "triage": 0.7097531404266659,
+        "lobo": 1.086075454555461
+      }
+    },
+    "archive_cells": 7,
+    "archive": {
+      "forest/text": {
+        "id": "c00_i0_157c61",
+        "fitness": 0.9280919916757935,
+        "MAE": 1148.3293862283822,
+        "AUC": 0.7627818000826616,
+        "spec_name": "iter1_rf_structural_text"
+      },
+      "boosting/tfidf": {
+        "id": "c06_i2_237f50",
+        "fitness": 0.9998097038340431,
+        "MAE": 1108.0497169313667,
+        "AUC": 0.8567706761623111,
+        "spec_name": "gen6_hgb_quant_forest_features"
+      },
+      "forest/tfidf": {
+        "id": "c00_i2_5f01ed",
+        "fitness": 0.9714724119464173,
+        "MAE": 1094.5094798420948,
+        "AUC": 0.8594330498238666,
+        "spec_name": "iter4_rf_nopca"
+      },
+      "linear/text": {
+        "id": "c00_i3_b111ac",
+        "fitness": 0.8573355379880897,
+        "MAE": 1226.8958715655767,
+        "AUC": 0.7304725310573124,
+        "spec_name": "course_ridge_logistic"
+      },
+      "boosting/embeddings": {
+        "id": "c07_refine_83acaa",
+        "fitness": 1.012300996180873,
+        "MAE": 1117.3485581858308,
+        "AUC": 0.857897851027273,
+        "spec_name": "gen7_repair_embed_meta_quant040"
+      },
+      "kernel/tfidf": {
+        "id": "c00_i5_5496fc",
+        "fitness": 0.8895343956791467,
+        "MAE": 1169.3681842797766,
+        "AUC": 0.7457457027293866,
+        "spec_name": "knn_logistic_tfidf"
+      },
+      "boosting/meta": {
+        "id": "c04_i1_1ebd63",
+        "fitness": 0.9330244411913741,
+        "MAE": 1209.996181824069,
+        "AUC": 0.8373588214277439,
+        "spec_name": "gen4_hgb_extra_interactions"
+      }
+    },
+    "candidates": 47,
+    "tokens_total": 326992,
+    "elapsed_s": 2646.5,
+    "history": [
+      {
+        "gen": 1,
+        "elapsed_s": 1135.3,
+        "proposed": 4,
+        "valid": 5,
+        "archive_cells": 6,
+        "best_fitness": 1.0024141602649157,
+        "tokens_total": 43626,
+        "tokens_this_gen": 19382
+      },
+      {
+        "gen": 2,
+        "elapsed_s": 1041.8,
+        "proposed": 4,
+        "valid": 5,
+        "archive_cells": 6,
+        "best_fitness": 1.0024141602649157,
+        "tokens_total": 81619,
+        "tokens_this_gen": 21716
+      },
+      {
+        "gen": 3,
+        "elapsed_s": 656.9,
+        "proposed": 4,
+        "valid": 5,
+        "archive_cells": 7,
+        "best_fitness": 1.0024141602649157,
+        "tokens_total": 120765,
+        "tokens_this_gen": 23212
+      },
+      {
+        "gen": 4,
+        "elapsed_s": 744.2,
+        "proposed": 4,
+        "valid": 5,
+        "archive_cells": 7,
+        "best_fitness": 1.003268999465342,
+        "tokens_total": 164487,
+        "tokens_this_gen": 26852
+      },
+      {
+        "gen": 5,
+        "elapsed_s": 529.6,
+        "proposed": 4,
+        "valid": 4,
+        "archive_cells": 7,
+        "best_fitness": 1.003268999465342,
+        "tokens_total": 207035,
+        "tokens_this_gen": 25763
+      },
+      {
+        "gen": 6,
+        "elapsed_s": 941.5,
+        "proposed": 4,
+        "valid": 5,
+        "archive_cells": 7,
+        "best_fitness": 1.0095771210926445,
+        "tokens_total": 250525,
+        "tokens_this_gen": 27141
+      },
+      {
+        "gen": 7,
+        "elapsed_s": 890.5,
+        "proposed": 4,
+        "valid": 5,
+        "archive_cells": 7,
+        "best_fitness": 1.012300996180873,
+        "tokens_total": 292691,
+        "tokens_this_gen": 24901
+      },
+      {
+        "gen": 8,
+        "elapsed_s": 814.1,
+        "proposed": 4,
+        "valid": 5,
+        "archive_cells": 7,
+        "best_fitness": 1.012300996180873,
+        "tokens_total": 326992,
+        "tokens_this_gen": 23839
+      }
+    ],
+    "config": {
+      "gateway": {
+        "base_url": "http://127.0.0.1:4000",
+        "model": "Qwen/Qwen3.8-27B",
+        "api_key_env": "LITELLM_API_KEY",
+        "api_key_fallback": "sk-2qXYBteyV8oD7RXU4eym-g",
+        "models": [
+          {
+            "model": "Qwen/Qwen3.8-27B",
+            "weight": 3
+          },
+          {
+            "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+            "weight": 1
+          }
+        ]
+      },
+      "search": {
+        "parallel_llm": 4,
+        "parallel_eval": 4,
+        "islands": 4,
+        "population_size": 6,
+        "generations": 12,
+        "migration_interval": 3,
+        "early_stop_patience": 4,
+        "time_budget_s": 2400.0,
+        "seed": 42,
+        "temperature": 0.75,
+        "max_tokens": 8192,
+        "request_timeout_s": 420,
+        "repair_attempts": 2,
+        "enable_thinking": false,
+        "enable_thinking_refine": true,
+        "fitness_mode": "v2"
+      },
+      "output_dir": "reports/qd_evolution/v2_run1"
+    }
+  },
+  "best_seed": {
+    "id": "c00_i4_a41046",
+    "name": "embedding_hgb",
+    "gen": 0,
+    "mode": "seed",
+    "fitness_v2": 0.9881442965232587,
+    "fitness_v1_style": 0.9802327590603765,
+    "sub_scores": {
+      "reg": 0.9773540342542396,
+      "clf": 0.9831114838665136,
+      "budget": 1.0,
+      "triage": 0.9887719298245615,
+      "lobo": 1.0
+    },
+    "MAE": 1119.8700179073282,
+    "AUC": 0.8449185008962647,
+    "budget_agg_err_pct": 0.007112193594509772,
+    "budget_coverage": 0.9252989880404784,
+    "triage_recall": 0.9393333333333334,
+    "lobo_mape_pct": 55.64120395772119,
+    "lobo_auc": 0.5786491282284024,
+    "censor_include": false,
+    "cell": "boosting/embeddings",
+    "spec": {
+      "name": "embedding_hgb",
+      "rationale": "Embedding-augmented variant: prompt-embedding SVD components with gradient boosting, seeding the embeddings behaviour cell.",
+      "features": {
+        "groups": [
+          "structural",
+          "config",
+          "meta",
+          "embeddings"
+        ],
+        "embeddings": {
+          "kind": "mean",
+          "svd": 64
+        }
+      },
+      "reg": {
+        "model": "hgb_l2",
+        "target": "log1p",
+        "params": {
+          "max_iter": 400,
+          "learning_rate": 0.06,
+          "max_leaf_nodes": 31,
+          "l2_regularization": 1.0
+        }
+      },
+      "clf": {
+        "model": "hgb",
+        "calibrate": "none",
+        "params": {
+          "max_iter": 400,
+          "learning_rate": 0.06,
+          "max_leaf_nodes": 31
+        }
+      }
+    }
+  },
+  "best_evolved": {
+    "id": "c07_refine_83acaa",
+    "name": "gen7_repair_embed_meta_quant040",
+    "gen": 7,
+    "mode": "refine",
+    "fitness_v2": 1.012300996180873,
+    "fitness_v1_style": 0.9888866417322344,
+    "sub_scores": {
+      "reg": 0.9795595759475285,
+      "clf": 0.9982137075169402,
+      "budget": 0.9955993487612845,
+      "triage": 0.7097531404266659,
+      "lobo": 1.086075454555461
+    },
+    "MAE": 1117.3485581858308,
+    "AUC": 0.857897851027273,
+    "budget_agg_err_pct": 0.014946783827230444,
+    "budget_coverage": 0.9348666053357866,
+    "triage_recall": 0.7008812261713326,
+    "lobo_mape_pct": 51.875647963697304,
+    "lobo_auc": 0.6362610467350465,
+    "censor_include": true,
+    "cell": "boosting/embeddings",
+    "spec": {
+      "name": "gen7_repair_embed_meta_quant040",
+      "rationale": "Repaired output by emitting a valid SPEC while keeping the parent design: embeddings plus TF-IDF, meta extras, quantile regression at 0.40, and censored lower-bound observations.",
+      "features": {
+        "groups": [
+          "structural",
+          "config",
+          "meta",
+          "embeddings",
+          "tfidf",
+          "extra"
+        ],
+        "embeddings": {
+          "kind": "mean",
+          "svd": 96
+        },
+        "tfidf": {
+          "source": "instruction",
+          "max_features": 30000,
+          "ngram_max": 3,
+          "svd": 150
+        },
+        "scale_num": false,
+        "extra": [
+          "meta_num_apis * log1p(meta_num_apps)",
+          "meta_answer_len / (meta_num_apis + 1)",
+          "log1p(meta_num_apis) * meta_level",
+          "t_in_code_fences * log1p(x_numbers)",
+          "log1p(tool_schema_chars) * log1p(n_tool_defs)",
+          "log1p(max_steps) * log1p(first_prompt_tokens)",
+          "user_chars / (system_chars + 1)"
+        ]
+      },
+      "reg": {
+        "model": "hgb_quantile",
+        "target": "log1p",
+        "params": {
+          "quantile": 0.4,
+          "max_iter": 600,
+          "learning_rate": 0.05,
+          "max_leaf_nodes": 31,
+          "min_samples_leaf": 10,
+          "l2_regularization": 2.0
+        }
+      },
+      "clf": {
+        "model": "hgb",
+        "calibrate": "none",
+        "params": {
+          "max_iter": 450,
+          "learning_rate": 0.06,
+          "max_leaf_nodes": 31,
+          "min_samples_leaf": 10,
+          "l2_regularization": 1.0
+        }
+      },
+      "censor": {
+        "include": true,
+        "weight": 0.25
+      }
+    }
+  },
+  "best_overall": {
+    "id": "c07_refine_83acaa",
+    "name": "gen7_repair_embed_meta_quant040",
+    "gen": 7,
+    "mode": "refine",
+    "fitness_v2": 1.012300996180873,
+    "fitness_v1_style": 0.9888866417322344,
+    "sub_scores": {
+      "reg": 0.9795595759475285,
+      "clf": 0.9982137075169402,
+      "budget": 0.9955993487612845,
+      "triage": 0.7097531404266659,
+      "lobo": 1.086075454555461
+    },
+    "MAE": 1117.3485581858308,
+    "AUC": 0.857897851027273,
+    "budget_agg_err_pct": 0.014946783827230444,
+    "budget_coverage": 0.9348666053357866,
+    "triage_recall": 0.7008812261713326,
+    "lobo_mape_pct": 51.875647963697304,
+    "lobo_auc": 0.6362610467350465,
+    "censor_include": true,
+    "cell": "boosting/embeddings",
+    "spec": {
+      "name": "gen7_repair_embed_meta_quant040",
+      "rationale": "Repaired output by emitting a valid SPEC while keeping the parent design: embeddings plus TF-IDF, meta extras, quantile regression at 0.40, and censored lower-bound observations.",
+      "features": {
+        "groups": [
+          "structural",
+          "config",
+          "meta",
+          "embeddings",
+          "tfidf",
+          "extra"
+        ],
+        "embeddings": {
+          "kind": "mean",
+          "svd": 96
+        },
+        "tfidf": {
+          "source": "instruction",
+          "max_features": 30000,
+          "ngram_max": 3,
+          "svd": 150
+        },
+        "scale_num": false,
+        "extra": [
+          "meta_num_apis * log1p(meta_num_apps)",
+          "meta_answer_len / (meta_num_apis + 1)",
+          "log1p(meta_num_apis) * meta_level",
+          "t_in_code_fences * log1p(x_numbers)",
+          "log1p(tool_schema_chars) * log1p(n_tool_defs)",
+          "log1p(max_steps) * log1p(first_prompt_tokens)",
+          "user_chars / (system_chars + 1)"
+        ]
+      },
+      "reg": {
+        "model": "hgb_quantile",
+        "target": "log1p",
+        "params": {
+          "quantile": 0.4,
+          "max_iter": 600,
+          "learning_rate": 0.05,
+          "max_leaf_nodes": 31,
+          "min_samples_leaf": 10,
+          "l2_regularization": 2.0
+        }
+      },
+      "clf": {
+        "model": "hgb",
+        "calibrate": "none",
+        "params": {
+          "max_iter": 450,
+          "learning_rate": 0.06,
+          "max_leaf_nodes": 31,
+          "min_samples_leaf": 10,
+          "l2_regularization": 1.0
+        }
+      },
+      "censor": {
+        "include": true,
+        "weight": 0.25
+      }
+    }
+  },
+  "top_candidates": [
+    {
+      "id": "c07_refine_83acaa",
+      "name": "gen7_repair_embed_meta_quant040",
+      "gen": 7,
+      "mode": "refine",
+      "fitness_v2": 1.012300996180873,
+      "fitness_v1_style": 0.9888866417322344,
+      "sub_scores": {
+        "reg": 0.9795595759475285,
+        "clf": 0.9982137075169402,
+        "budget": 0.9955993487612845,
+        "triage": 0.7097531404266659,
+        "lobo": 1.086075454555461
+      },
+      "MAE": 1117.3485581858308,
+      "AUC": 0.857897851027273,
+      "budget_agg_err_pct": 0.014946783827230444,
+      "budget_coverage": 0.9348666053357866,
+      "triage_recall": 0.7008812261713326,
+      "lobo_mape_pct": 51.875647963697304,
+      "lobo_auc": 0.6362610467350465,
+      "censor_include": true,
+      "cell": "boosting/embeddings",
+      "spec": {
+        "name": "gen7_repair_embed_meta_quant040",
+        "rationale": "Repaired output by emitting a valid SPEC while keeping the parent design: embeddings plus TF-IDF, meta extras, quantile regression at 0.40, and censored lower-bound observations.",
+        "features": {
+          "groups": [
+            "structural",
+            "config",
+            "meta",
+            "embeddings",
+            "tfidf",
+            "extra"
+          ],
+          "embeddings": {
+            "kind": "mean",
+            "svd": 96
+          },
+          "tfidf": {
+            "source": "instruction",
+            "max_features": 30000,
+            "ngram_max": 3,
+            "svd": 150
+          },
+          "scale_num": false,
+          "extra": [
+            "meta_num_apis * log1p(meta_num_apps)",
+            "meta_answer_len / (meta_num_apis + 1)",
+            "log1p(meta_num_apis) * meta_level",
+            "t_in_code_fences * log1p(x_numbers)",
+            "log1p(tool_schema_chars) * log1p(n_tool_defs)",
+            "log1p(max_steps) * log1p(first_prompt_tokens)",
+            "user_chars / (system_chars + 1)"
+          ]
+        },
+        "reg": {
+          "model": "hgb_quantile",
+          "target": "log1p",
+          "params": {
+            "quantile": 0.4,
+            "max_iter": 600,
+            "learning_rate": 0.05,
+            "max_leaf_nodes": 31,
+            "min_samples_leaf": 10,
+            "l2_regularization": 2.0
+          }
+        },
+        "clf": {
+          "model": "hgb",
+          "calibrate": "none",
+          "params": {
+            "max_iter": 450,
+            "learning_rate": 0.06,
+            "max_leaf_nodes": 31,
+            "min_samples_leaf": 10,
+            "l2_regularization": 1.0
+          }
+        },
+        "censor": {
+          "include": true,
+          "weight": 0.25
+        }
+      }
+    },
+    {
+      "id": "c08_i0_465563",
+      "name": "gen8_embed_tfidf_quant045_tuned",
+      "gen": 8,
+      "mode": "exploit",
+      "fitness_v2": 1.0117785640234873,
+      "fitness_v1_style": 0.9941964468189104,
+      "sub_scores": {
+        "reg": 0.9898842115555849,
+        "clf": 0.998508682082236,
+        "budget": 0.9978239166297156,
+        "triage": 0.7142682279243436,
+        "lobo": 1.0668907837782062
+      },
+      "MAE": 1105.6944509924986,
+      "AUC": 0.8581513619175457,
+      "budget_agg_err_pct": 0.002707074986812573,
+      "budget_coverage": 0.9300827966881324,
+      "triage_recall": 0.7053398750752894,
+      "lobo_mape_pct": 53.704571821097744,
+      "lobo_auc": 0.6351951402618679,
+      "censor_include": true,
+      "cell": "boosting/embeddings",
+      "spec": {
+        "name": "gen8_embed_tfidf_quant045_tuned",
+        "rationale": "Exploit parent by nudging quantile to 0.45 for better P90 coverage, adding two structural interaction extras for tool-heavy benchmarks, and slightly tightening the classifier.",
+        "features": {
+          "groups": [
+            "structural",
+            "config",
+            "meta",
+            "embeddings",
+            "tfidf",
+            "extra"
+          ],
+          "embeddings": {
+            "kind": "mean",
+            "svd": 96
+          },
+          "tfidf": {
+            "source": "instruction",
+            "max_features": 30000,
+            "ngram_max": 3,
+            "svd": 150
+          },
+          "scale_num": false,
+          "extra": [
+            "meta_num_apis * log1p(meta_num_apps)",
+            "meta_answer_len / (meta_num_apis + 1)",
+            "log1p(meta_num_apis) * meta_level",
+            "t_in_code_fences * log1p(x_numbers)",
+            "log1p(tool_schema_chars) * log1p(n_tool_defs)",
+            "log1p(max_steps) * log1p(first_prompt_tokens)",
+            "user_chars / (system_chars + 1)",
+            "log1p(n_tool_defs) * log1p(tool_schema_chars) * log1p(max_steps)",
+            "meta_num_apis * meta_num_apps * log1p(max_steps)"
+          ]
+        },
+        "reg": {
+          "model": "hgb_quantile",
+          "target": "log1p",
+          "params": {
+            "quantile": 0.45,
+            "max_iter": 650,
+            "learning_rate": 0.045,
+            "max_leaf_nodes": 31,
+            "min_samples_leaf": 10,
+            "l2_regularization": 2.0
+          }
+        },
+        "clf": {
+          "model": "hgb",
+          "calibrate": "none",
+          "params": {
+            "max_iter": 500,
+            "learning_rate": 0.055,
+            "max_leaf_nodes": 31,
+            "min_samples_leaf": 10,
+            "l2_regularization": 1.5
+          }
+        },
+        "censor": {
+          "include": true,
+          "weight": 0.25
+        }
+      }
+    },
+    {
+      "id": "c06_i1_b05407",
+      "name": "gen6_hgb_quant_struct_embed_tfidf",
+      "gen": 6,
+      "mode": "feature",
+      "fitness_v2": 1.0095771210926445,
+      "fitness_v1_style": 0.9927634885692294,
+      "sub_scores": {
+        "reg": 0.9871165952189923,
+        "clf": 0.9984103819194665,
+        "budget": 0.9975535547626462,
+        "triage": 0.6752197523948056,
+        "lobo": 1.062051187780182
+      },
+      "MAE": 1108.794528572663,
+      "AUC": 0.8580668795088585,
+      "budget_agg_err_pct": 0.006373891945844922,
+      "budget_coverage": 0.9306347746090157,
+      "triage_recall": 0.6667795054898705,
+      "lobo_mape_pct": 53.65844944417196,
+      "lobo_auc": 0.6290789676602119,
+      "censor_include": true,
+      "cell": "boosting/embeddings",
+      "spec": {
+        "name": "gen6_hgb_quant_struct_embed_tfidf",
+        "rationale": "Explore the empty 'boosting/embeddings' cell by adding mean prompt embeddings to the parent's structural/config/meta/TF-IDF stack to capture semantic task similarity for LOBO transfer, while adding prompt-to-tool interaction extras to improve triage on tool-heavy unseen benchmarks.",
+        "features": {
+          "groups": [
+            "structural",
+            "config",
+            "meta",
+            "embeddings",
+            "tfidf"
+          ],
+          "embeddings": {
+            "kind": "mean",
+            "svd": 96
+          },
+          "tfidf": {
+            "source": "instruction",
+            "max_features": 30000,
+            "ngram_max": 3,
+            "svd": 150
+          },
+          "scale_num": false,
+          "extra": [
+            "log1p(max_steps)",
+            "log1p(first_prompt_tokens)",
+            "meta_num_apis * log1p(meta_num_apps)",
+            "log1p(tool_schema_chars) * log1p(n_tool_defs)",
+            "user_chars / (system_chars + 1)",
+            "t_in_code_lines * log1p(meta_num_apis)",
+            "meta_answer_len / (meta_level + 1)"
+          ]
+        },
+        "reg": {
+          "model": "hgb_quantile",
+          "target": "log1p",
+          "params": {
+            "quantile": 0.45,
+            "max_iter": 550,
+            "learning_rate": 0.05,
+            "max_leaf_nodes": 31,
+            "min_samples_leaf": 10,
+            "l2_regularization": 2.0
+          }
+        },
+        "clf": {
+          "model": "hgb",
+          "calibrate": "none",
+          "params": {
+            "max_iter": 450,
+            "learning_rate": 0.06,
+            "max_leaf_nodes": 31,
+            "min_samples_leaf": 10,
+            "l2_regularization": 1.0
+          }
+        },
+        "censor": {
+          "include": true,
+          "weight": 0.25
+        }
+      }
+    },
+    {
+      "id": "c07_i0_ae304b",
+      "name": "gen7_exploit_embed_meta_quant040",
+      "gen": 7,
+      "mode": "exploit",
+      "fitness_v2": 1.0093385907135255,
+      "fitness_v1_style": 0.9862012886283752,
+      "sub_scores": {
+        "reg": 0.9739921953372839,
+        "clf": 0.9984103819194665,
+        "budget": 0.9953667473557649,
+        "triage": 0.6752197523948056,
+        "lobo": 1.0818371665831719
+      },
+      "MAE": 1123.7353698333045,
+      "AUC": 0.8580668795088585,
+      "budget_agg_err_pct": 0.012390895347558271,
+      "budget_coverage": 0.9354185832566697,
+      "triage_recall": 0.6667795054898705,
+      "lobo_mape_pct": 51.68601672063363,
+      "lobo_auc": 0.6290789676602119,
+      "censor_include": true,
+      "cell": "boosting/embeddings",
+      "spec": {
+        "name": "gen7_exploit_embed_meta_quant040",
+        "rationale": "Exploit parent by lowering quantile to 0.40 to tighten P90 coverage toward target 0.90, increasing embedding SVD to 96 for stronger semantic transfer, and swapping two weak extras for prompt-step interaction and user/system ratio to improve triage on tool-heavy and config-driven benchmarks.",
+        "features": {
+          "groups": [
+            "structural",
+            "config",
+            "meta",
+            "embeddings",
+            "tfidf"
+          ],
+          "embeddings": {
+            "kind": "mean",
+            "svd": 96
+          },
+          "tfidf": {
+            "source": "instruction",
+            "max_features": 30000,
+            "ngram_max": 3,
+            "svd": 150
+          },
+          "scale_num": false,
+          "extra": [
+            "meta_num_apis * log1p(meta_num_apps)",
+            "meta_answer_len / (meta_num_apis + 1)",
+            "log1p(meta_num_apis) * meta_level",
+            "t_in_code_fences * log1p(x_numbers)",
+            "log1p(tool_schema_chars) * log1p(n_tool_defs)",
+            "log1p(max_steps) * log1p(first_prompt_tokens)",
+            "user_chars / (system_chars + 1)"
+          ]
+        },
+        "reg": {
+          "model": "hgb_quantile",
+          "target": "log1p",
+          "params": {
+            "quantile": 0.4,
+            "max_iter": 600,
+            "learning_rate": 0.05,
+            "max_leaf_nodes": 31,
+            "min_samples_leaf": 10,
+            "l2_regularization": 2.0
+          }
+        },
+        "clf": {
+          "model": "hgb",
+          "calibrate": "none",
+          "params": {
+            "max_iter": 450,
+            "learning_rate": 0.06,
+            "max_leaf_nodes": 31,
+            "min_samples_leaf": 10,
+            "l2_regularization": 1.0
+          }
+        },
+        "censor": {
+          "include": true,
+          "weight": 0.25
+        }
+      }
+    },
+    {
+      "id": "c06_refine_5be783",
+      "name": "gen6_hgb_quant_struct_embed_tfidf_fix",
+      "gen": 6,
+      "mode": "refine",
+      "fitness_v2": 1.0077100983105423,
+      "fitness_v1_style": 0.9924546540238888,
+      "sub_scores": {
+        "reg": 0.9863466238414581,
+        "clf": 0.9985626842063196,
+        "budget": 0.9974177227622937,
+        "triage": 0.7426344546406487,
+        "lobo": 1.0553507187556903
+      },
+      "MAE": 1109.6600864099703,
+      "AUC": 0.8581977731277438,
+      "budget_agg_err_pct": 0.001500050234289634,
+      "budget_coverage": 0.9310027598896045,
+      "triage_recall": 0.7333515239576406,
+      "lobo_mape_pct": 54.02964969910124,
+      "lobo_auc": 0.625446923574829,
+      "censor_include": true,
+      "cell": null,
+      "spec": {
+        "name": "gen6_hgb_quant_struct_embed_tfidf_fix",
+        "rationale": "Repair the parent design by explicitly including the extra feature group while keeping the structural/config/meta/embeddings/TF-IDF stack, quantile regression, HGB classifier, and modest censored-run weighting.",
+        "features": {
+          "groups": [
+            "structural",
+            "config",
+            "meta",
+            "embeddings",
+            "tfidf",
+            "extra"
+          ],
+          "embeddings": {
+            "kind": "mean",
+            "svd": 96
+          },
+          "tfidf": {
+            "source": "instruction",
+            "max_features": 30000,
+            "ngram_max": 3,
+            "svd": 150
+          },
+          "scale_num": false,
+          "extra": [
+            "log1p(max_steps)",
+            "log1p(first_prompt_tokens)",
+            "meta_num_apis * log1p(meta_num_apps)",
+            "log1p(tool_schema_chars) * log1p(n_tool_defs)",
+            "user_chars / (system_chars + 1)",
+            "t_in_code_lines * log1p(meta_num_apis)",
+            "meta_answer_len / (meta_level + 1)"
+          ]
+        },
+        "reg": {
+          "model": "hgb_quantile",
+          "target": "log1p",
+          "params": {
+            "quantile": 0.45,
+            "max_iter": 550,
+            "learning_rate": 0.05,
+            "max_leaf_nodes": 31,
+            "min_samples_leaf": 10,
+            "l2_regularization": 2.0
+          }
+        },
+        "clf": {
+          "model": "hgb",
+          "calibrate": "none",
+          "params": {
+            "max_iter": 450,
+            "learning_rate": 0.06,
+            "max_leaf_nodes": 31,
+            "min_samples_leaf": 10,
+            "l2_regularization": 1.0
+          }
+        },
+        "censor": {
+          "include": true,
+          "weight": 0.25
+        }
+      }
+    },
+    {
+      "id": "c08_refine_63a057",
+      "name": "gen9_textstats_clf_balanced",
+      "gen": 8,
+      "mode": "refine",
+      "fitness_v2": 1.0072210002693422,
+      "fitness_v1_style": 0.9922654521200271,
+      "sub_scores": {
+        "reg": 0.9865711326371859,
+        "clf": 0.9979597716028683,
+        "budget": 0.9978992609078638,
+        "triage": 0.7385146376571532,
+        "lobo": 1.0532020392260497
+      },
+      "MAE": 1109.4075669094238,
+      "AUC": 0.8576796101101825,
+      "budget_agg_err_pct": 0.003919858640873252,
+      "budget_coverage": 0.9298988040478381,
+      "triage_recall": 0.7292832046864388,
+      "lobo_mape_pct": 53.501930746423746,
+      "lobo_auc": 0.6170824861831661,
+      "censor_include": true,
+      "cell": null,
+      "spec": {
+        "name": "gen9_textstats_clf_balanced",
+        "rationale": "Add transferable instruction text statistics and rebalance the failure classifier to improve low-AUC benchmark triage while keeping quantile regression and censoring stable for budget calibration.",
+        "features": {
+          "groups": [
+            "structural",
+            "config",
+            "text_stats",
+            "meta",
+            "embeddings",
+            "tfidf",
+            "extra"
+          ],
+          "embeddings": {
+            "kind": "mean",
+            "svd": 96
+          },
+          "tfidf": {
+            "source": "instruction",
+            "max_features": 30000,
+            "ngram_max": 3,
+            "svd": 150
+          },
+          "scale_num": false,
+          "extra": [
+            "meta_num_apis * log1p(meta_num_apps)",
+            "meta_answer_len / (meta_num_apis + 1)",
+            "log1p(meta_num_apis) * meta_level",
+            "t_in_code_fences * log1p(x_numbers)",
+            "log1p(tool_schema_chars) * log1p(n_tool_defs)",
+            "log1p(max_steps) * log1p(first_prompt_tokens)",
+            "user_chars / (system_chars + 1)",
+            "log1p(n_tool_defs) * log1p(tool_schema_chars) * log1p(max_steps)",
+            "meta_num_apis * meta_num_apps * log1p(max_steps)"
+          ]
+        },
+        "reg": {
+          "model": "hgb_quantile",
+          "target": "log1p",
+          "params": {
+            "quantile": 0.45,
+            "max_iter": 650,
+            "learning_rate": 0.045,
+            "max_leaf_nodes": 31,
+            "min_samples_leaf": 10,
+            "l2_regularization": 2.0
+          }
+        },
+        "clf": {
+          "model": "hgb",
+          "calibrate": "none",
+          "params": {
+            "max_iter": 600,
+            "learning_rate": 0.05,
+            "max_leaf_nodes": 31,
+            "min_samples_leaf": 10,
+            "l2_regularization": 1.5,
+            "class_weight": "balanced"
+          }
+        },
+        "censor": {
+          "include": true,
+          "weight": 0.25
+        }
+      }
+    },
+    {
+      "id": "c08_i3_6765a0",
+      "name": "gen8_comb_embed_tfidf_quant045",
+      "gen": 8,
+      "mode": "combine",
+      "fitness_v2": 1.0062196528775134,
+      "fitness_v1_style": 0.9920605523327417,
+      "sub_scores": {
+        "reg": 0.9853529308950928,
+        "clf": 0.9987681737703906,
+        "budget": 0.9971548088215961,
+        "triage": 0.6834333304833371,
+        "lobo": 1.0505899229548068
+      },
+      "MAE": 1110.779138646134,
+      "AUC": 0.8583743776505004,
+      "budget_agg_err_pct": 0.003939492049093995,
+      "budget_coverage": 0.9315547378104876,
+      "triage_recall": 0.6748904138522954,
+      "lobo_mape_pct": 53.353751957015874,
+      "lobo_auc": 0.6123881538234863,
+      "censor_include": true,
+      "cell": "boosting/embeddings",
+      "spec": {
+        "name": "gen8_comb_embed_tfidf_quant045",
+        "rationale": "Combine the parent's embeddings+TF-IDF feature recipe with the inspiration's richer interaction extras and slightly higher quantile to improve budget coverage and transfer.",
+        "features": {
+          "groups": [
+            "structural",
+            "config",
+            "text_stats",
+            "meta",
+            "embeddings",
+            "tfidf",
+            "extra"
+          ],
+          "embeddings": {
+            "kind": "mean",
+            "svd": 96
+          },
+          "tfidf": {
+            "source": "instruction",
+            "max_features": 30000,
+            "ngram_max": 3,
+            "svd": 150
+          },
+          "scale_num": false,
+          "extra": [
+            "meta_num_apis * log1p(meta_num_apps)",
+            "meta_answer_len / (meta_num_apis + 1)",
+            "log1p(meta_num_apis) * meta_level",
+            "t_in_code_fences * log1p(x_numbers)",
+            "log1p(tool_schema_chars) * log1p(n_tool_defs)",
+            "log1p(max_steps) * log1p(first_prompt_tokens)",
+            "user_chars / (system_chars + 1)",
+            "log1p(max_tokens) * log1p(max_steps)",
+            "log1p(first_prompt_tokens) * log1p(n_tool_defs)",
+            "log1p(tool_schema_chars) / (log1p(system_chars) + 1)",
+            "log1p(t_in_words) / (log1p(t_in_lines) + 1)",
+            "t_zh_ratio * log1p(t_in_chars)"
+          ]
+        },
+        "reg": {
+          "model": "hgb_quantile",
+          "target": "log1p",
+          "params": {
+            "quantile": 0.45,
+            "max_iter": 600,
+            "learning_rate": 0.05,
+            "max_leaf_nodes": 31,
+            "min_samples_leaf": 10,
+            "l2_regularization": 2.0
+          }
+        },
+        "clf": {
+          "model": "hgb",
+          "calibrate": "none",
+          "params": {
+            "max_iter": 450,
+            "learning_rate": 0.06,
+            "max_leaf_nodes": 31,
+            "min_samples_leaf": 10,
+            "l2_regularization": 1.0
+          }
+        },
+        "censor": {
+          "include": true,
+          "weight": 0.25
+        }
+      }
+    },
+    {
+      "id": "c04_i3_ab8271",
+      "name": "gen4_hgb_quant_meta_tfidf_toolinter",
+      "gen": 4,
+      "mode": "combine",
+      "fitness_v2": 1.003268999465342,
+      "fitness_v1_style": 0.9951644939927724,
+      "sub_scores": {
+        "reg": 0.9932395469119736,
+        "clf": 0.9970894410735711,
+        "budget": 0.9980056832457274,
+        "triage": 1.0249624060150377,
+        "lobo": 1.0121701689396054
+      },
+      "MAE": 1101.9592234773313,
+      "AUC": 0.8569316192890337,
+      "budget_agg_err_pct": 1.1157988938405106e-05,
+      "budget_coverage": 0.9297148114075438,
+      "triage_recall": 0.9737142857142858,
+      "lobo_mape_pct": 56.73179298305035,
+      "lobo_auc": 0.6038573601478261,
+      "censor_include": true,
+      "cell": "boosting/tfidf",
+      "spec": {
+        "name": "gen4_hgb_quant_meta_tfidf_toolinter",
+        "rationale": "Keep the parent's strong structural/config/text/meta/3-gram TF-IDF recipe and quantile 0.45 regressor, but borrow the tool-schema interaction extras from the embedding inspiration to improve LOBO transfer and triage on tool-heavy benchmarks, while slightly raising censor weight to 0.25 to reduce selection bias without over-biasing low.",
+        "features": {
+          "groups": [
+            "structural",
+            "config",
+            "text_stats",
+            "meta",
+            "tfidf"
+          ],
+          "tfidf": {
+            "source": "instruction",
+            "max_features": 30000,
+            "ngram_max": 3,
+            "svd": 150
+          },
+          "scale_num": false,
+          "extra": [
+            "log1p(max_steps)",
+            "log1p(first_prompt_tokens)",
+            "log1p(env_spec_chars)",
+            "meta_num_apis * log1p(meta_num_apps)",
+            "meta_answer_len / (meta_num_apis + 1)",
+            "log1p(meta_num_apis) * meta_level",
+            "t_in_code_fences * log1p(x_numbers)",
+            "meta_n_eval * meta_difficulty",
+            "log1p(tool_schema_chars) * log1p(n_tool_defs)",
+            "t_in_code_lines * meta_difficulty"
+          ]
+        },
+        "reg": {
+          "model": "hgb_quantile",
+          "target": "log1p",
+          "params": {
+            "quantile": 0.45,
+            "max_iter": 550,
+            "learning_rate": 0.05,
+            "max_leaf_nodes": 31,
+            "min_samples_leaf": 10,
+            "l2_regularization": 2.0
+          }
+        },
+        "clf": {
+          "model": "hgb",
+          "calibrate": "none",
+          "params": {
+            "max_iter": 450,
+            "learning_rate": 0.06,
+            "max_leaf_nodes": 31,
+            "min_samples_leaf": 10,
+            "l2_regularization": 1.0
+          }
+        },
+        "censor": {
+          "include": true,
+          "weight": 0.25
+        }
+      }
+    },
+    {
+      "id": "c05_i3_13be27",
+      "name": "gen5_hgb_quant_tfidf_toolmeta_censor",
+      "gen": 5,
+      "mode": "combine",
+      "fitness_v2": 1.003268999465342,
+      "fitness_v1_style": 0.9951644939927724,
+      "sub_scores": {
+        "reg": 0.9932395469119736,
+        "clf": 0.9970894410735711,
+        "budget": 0.9980056832457274,
+        "triage": 1.0249624060150377,
+        "lobo": 1.0121701689396054
+      },
+      "MAE": 1101.9592234773313,
+      "AUC": 0.8569316192890337,
+      "budget_agg_err_pct": 1.1157988938405106e-05,
+      "budget_coverage": 0.9297148114075438,
+      "triage_recall": 0.9737142857142858,
+      "lobo_mape_pct": 56.73179298305035,
+      "lobo_auc": 0.6038573601478261,
+      "censor_include": true,
+      "cell": "boosting/tfidf",
+      "spec": {
+        "name": "gen5_hgb_quant_tfidf_toolmeta_censor",
+        "rationale": "Combine the parent's strong 3-gram TF-IDF/meta feature recipe with the inspiration's tool-schema interaction extras and slightly increased censor weight to improve LOBO transfer and triage on tool-heavy benchmarks, while keeping the quantile at 0.45 for robust budget coverage.",
+        "features": {
+          "groups": [
+            "structural",
+            "config",
+            "text_stats",
+            "meta",
+            "tfidf"
+          ],
+          "tfidf": {
+            "source": "instruction",
+            "max_features": 30000,
+            "ngram_max": 3,
+            "svd": 150
+          },
+          "scale_num": false,
+          "extra": [
+            "log1p(max_steps)",
+            "log1p(first_prompt_tokens)",
+            "log1p(env_spec_chars)",
+            "meta_num_apis * log1p(meta_num_apps)",
+            "meta_answer_len / (meta_num_apis + 1)",
+            "log1p(meta_num_apis) * meta_level",
+            "t_in_code_fences * log1p(x_numbers)",
+            "meta_n_eval * meta_difficulty",
+            "log1p(tool_schema_chars) * log1p(n_tool_defs)",
+            "t_in_code_lines * meta_difficulty"
+          ]
+        },
+        "reg": {
+          "model": "hgb_quantile",
+          "target": "log1p",
+          "params": {
+            "quantile": 0.45,
+            "max_iter": 550,
+            "learning_rate": 0.05,
+            "max_leaf_nodes": 31,
+            "min_samples_leaf": 10,
+            "l2_regularization": 2.0
+          }
+        },
+        "clf": {
+          "model": "hgb",
+          "calibrate": "none",
+          "params": {
+            "max_iter": 450,
+            "learning_rate": 0.06,
+            "max_leaf_nodes": 31,
+            "min_samples_leaf": 10,
+            "l2_regularization": 1.0
+          }
+        },
+        "censor": {
+          "include": true,
+          "weight": 0.25
+        }
+      }
+    },
+    {
+      "id": "c05_refine_0dbf98",
+      "name": "gen6_hgb_quant_tfidf_toolmeta_censor",
+      "gen": 5,
+      "mode": "refine",
+      "fitness_v2": 1.003268999465342,
+      "fitness_v1_style": 0.9951644939927724,
+      "sub_scores": {
+        "reg": 0.9932395469119736,
+        "clf": 0.9970894410735711,
+        "budget": 0.9980056832457274,
+        "triage": 1.0249624060150377,
+        "lobo": 1.0121701689396054
+      },
+      "MAE": 1101.9592234773313,
+      "AUC": 0.8569316192890337,
+      "budget_agg_err_pct": 1.1157988938405106e-05,
+      "budget_coverage": 0.9297148114075438,
+      "triage_recall": 0.9737142857142858,
+      "lobo_mape_pct": 56.73179298305035,
+      "lobo_auc": 0.6038573601478261,
+      "censor_include": true,
+      "cell": null,
+      "spec": {
+        "name": "gen6_hgb_quant_tfidf_toolmeta_censor",
+        "rationale": "Retain the parent's 3-gram TF-IDF/meta/tool-schema recipe with moderate censoring and a 0.45 quantile to balance in-distribution MAE, transfer, budget coverage, and triage.",
+        "features": {
+          "groups": [
+            "structural",
+            "config",
+            "text_stats",
+            "meta",
+            "tfidf"
+          ],
+          "tfidf": {
+            "source": "instruction",
+            "max_features": 30000,
+            "ngram_max": 3,
+            "svd": 150
+          },
+          "scale_num": false,
+          "extra": [
+            "log1p(max_steps)",
+            "log1p(first_prompt_tokens)",
+            "log1p(env_spec_chars)",
+            "meta_num_apis * log1p(meta_num_apps)",
+            "meta_answer_len / (meta_num_apis + 1)",
+            "log1p(meta_num_apis) * meta_level",
+            "t_in_code_fences * log1p(x_numbers)",
+            "meta_n_eval * meta_difficulty",
+            "log1p(tool_schema_chars) * log1p(n_tool_defs)",
+            "t_in_code_lines * meta_difficulty"
+          ]
+        },
+        "reg": {
+          "model": "hgb_quantile",
+          "target": "log1p",
+          "params": {
+            "quantile": 0.45,
+            "max_iter": 550,
+            "learning_rate": 0.05,
+            "max_leaf_nodes": 31,
+            "min_samples_leaf": 10,
+            "l2_regularization": 2.0
+          }
+        },
+        "clf": {
+          "model": "hgb",
+          "calibrate": "none",
+          "params": {
+            "max_iter": 450,
+            "learning_rate": 0.06,
+            "max_leaf_nodes": 31,
+            "min_samples_leaf": 10,
+            "l2_regularization": 1.0
+          }
+        },
+        "censor": {
+          "include": true,
+          "weight": 0.25
+        }
+      }
+    },
+    {
+      "id": "c01_i1_ec21dc",
+      "name": "iter3_hgb_meta_tfidf_extra",
+      "gen": 1,
+      "mode": "feature",
+      "fitness_v2": 1.0024141602649157,
+      "fitness_v1_style": 0.9940508288756014,
+      "sub_scores": {
+        "reg": 0.9916496491573832,
+        "clf": 0.9964520085938195,
+        "budget": 0.9989131667957422,
+        "triage": 1.0246950710108604,
+        "lobo": 1.0104381406397318
+      },
+      "MAE": 1103.7259790008627,
+      "AUC": 0.8563837887489041,
+      "budget_agg_err_pct": 0.014012136669964268,
+      "budget_coverage": 0.927506899724011,
+      "triage_recall": 0.9734603174603175,
+      "lobo_mape_pct": 59.796787516278044,
+      "lobo_auc": 0.6309424475816865,
+      "censor_include": false,
+      "cell": "boosting/tfidf",
+      "spec": {
+        "name": "iter3_hgb_meta_tfidf_extra",
+        "rationale": "Feature exploration: add meta group, richer TF-IDF (3-grams, higher SVD), and interaction extras to fill boosting/meta cell and improve LOBO transfer and triage.",
+        "features": {
+          "groups": [
+            "structural",
+            "config",
+            "meta",
+            "tfidf"
+          ],
+          "tfidf": {
+            "source": "instruction",
+            "max_features": 30000,
+            "ngram_max": 3,
+            "svd": 150
+          },
+          "scale_num": false,
+          "extra": [
+            "meta_num_apis * log1p(meta_num_apps)",
+            "meta_answer_len / (meta_num_apis + 1)",
+            "log1p(meta_num_apis) * meta_level",
+            "t_in_code_fences * log1p(x_numbers)",
+            "meta_n_eval * meta_difficulty"
+          ]
+        },
+        "reg": {
+          "model": "hgb_quantile",
+          "target": "log1p",
+          "params": {
+            "max_iter": 500,
+            "learning_rate": 0.05,
+            "max_leaf_nodes": 31,
+            "l2_regularization": 1.0
+          }
+        },
+        "clf": {
+          "model": "hgb",
+          "calibrate": "none",
+          "params": {
+            "max_iter": 400,
+            "learning_rate": 0.06,
+            "max_leaf_nodes": 31
+          }
+        }
+      }
+    },
+    {
+      "id": "c03_i3_376568",
+      "name": "gen3_hgb_quant_meta_tfidf_3g",
+      "gen": 3,
+      "mode": "combine",
+      "fitness_v2": 1.001897861466144,
+      "fitness_v1_style": 0.9960770855677952,
+      "sub_scores": {
+        "reg": 0.9950504332033798,
+        "clf": 0.9971037379322105,
+        "budget": 0.9966797359674212,
+        "triage": 1.0157393483709274,
+        "lobo": 1.0104956063396784
+      },
+      "MAE": 1099.9537745222874,
+      "AUC": 0.8569439064818571,
+      "budget_agg_err_pct": 0.0004542410531770961,
+      "budget_coverage": 0.932658693652254,
+      "triage_recall": 0.964952380952381,
+      "lobo_mape_pct": 56.57086311955923,
+      "lobo_auc": 0.6003049248528174,
+      "censor_include": true,
+      "cell": "boosting/tfidf",
+      "spec": {
+        "name": "gen3_hgb_quant_meta_tfidf_3g",
+        "rationale": "Borrow the 3-gram TF-IDF (svd 150) and meta interaction extras from the best archive candidate, while keeping the parent's lower quantile (0.45) for better budget coverage and censoring, to improve LOBO transfer and triage.",
+        "features": {
+          "groups": [
+            "structural",
+            "config",
+            "text_stats",
+            "meta",
+            "tfidf"
+          ],
+          "tfidf": {
+            "source": "instruction",
+            "max_features": 30000,
+            "ngram_max": 3,
+            "svd": 150
+          },
+          "scale_num": false,
+          "extra": [
+            "log1p(max_steps)",
+            "log1p(first_prompt_tokens)",
+            "log1p(env_spec_chars)",
+            "meta_num_apis * log1p(meta_num_apps)",
+            "meta_answer_len / (meta_num_apis + 1)",
+            "log1p(meta_num_apis) * meta_level",
+            "t_in_code_fences * log1p(x_numbers)",
+            "meta_n_eval * meta_difficulty"
+          ]
+        },
+        "reg": {
+          "model": "hgb_quantile",
+          "target": "log1p",
+          "params": {
+            "quantile": 0.45,
+            "max_iter": 500,
+            "learning_rate": 0.05,
+            "max_leaf_nodes": 31,
+            "min_samples_leaf": 10,
+            "l2_regularization": 2.0
+          }
+        },
+        "clf": {
+          "model": "hgb",
+          "calibrate": "none",
+          "params": {
+            "max_iter": 400,
+            "learning_rate": 0.06,
+            "max_leaf_nodes": 31,
+            "min_samples_leaf": 10,
+            "l2_regularization": 1.0
+          }
+        },
+        "censor": {
+          "include": true,
+          "weight": 0.2
+        }
+      }
+    },
+    {
+      "id": "c03_refine_b86525",
+      "name": "gen3_repair_hgb_quant_tfidf3_meta",
+      "gen": 3,
+      "mode": "refine",
+      "fitness_v2": 1.001897861466144,
+      "fitness_v1_style": 0.9960770855677952,
+      "sub_scores": {
+        "reg": 0.9950504332033798,
+        "clf": 0.9971037379322105,
+        "budget": 0.9966797359674212,
+        "triage": 1.0157393483709274,
+        "lobo": 1.0104956063396784
+      },
+      "MAE": 1099.9537745222874,
+      "AUC": 0.8569439064818571,
+      "budget_agg_err_pct": 0.0004542410531770961,
+      "budget_coverage": 0.932658693652254,
+      "triage_recall": 0.964952380952381,
+      "lobo_mape_pct": 56.57086311955923,
+      "lobo_auc": 0.6003049248528174,
+      "censor_include": true,
+      "cell": null,
+      "spec": {
+        "name": "gen3_repair_hgb_quant_tfidf3_meta",
+        "rationale": "Re-emit the intended quantile regression plus 3-gram TF-IDF and meta interactions, with low censoring weight for transfer and budget coverage.",
+        "features": {
+          "groups": [
+            "structural",
+            "config",
+            "text_stats",
+            "meta",
+            "tfidf"
+          ],
+          "tfidf": {
+            "source": "instruction",
+            "max_features": 30000,
+            "ngram_max": 3,
+            "svd": 150
+          },
+          "scale_num": false,
+          "extra": [
+            "log1p(max_steps)",
+            "log1p(first_prompt_tokens)",
+            "log1p(env_spec_chars)",
+            "meta_num_apis * log1p(meta_num_apps)",
+            "meta_answer_len / (meta_num_apis + 1)",
+            "log1p(meta_num_apis) * meta_level",
+            "t_in_code_fences * log1p(x_numbers)",
+            "meta_n_eval * meta_difficulty"
+          ]
+        },
+        "reg": {
+          "model": "hgb_quantile",
+          "target": "log1p",
+          "params": {
+            "quantile": 0.45,
+            "max_iter": 500,
+            "learning_rate": 0.05,
+            "max_leaf_nodes": 31,
+            "min_samples_leaf": 10,
+            "l2_regularization": 2.0
+          }
+        },
+        "clf": {
+          "model": "hgb",
+          "calibrate": "none",
+          "params": {
+            "max_iter": 400,
+            "learning_rate": 0.06,
+            "max_leaf_nodes": 31,
+            "min_samples_leaf": 10,
+            "l2_regularization": 1.0
+          }
+        },
+        "censor": {
+          "include": true,
+          "weight": 0.2
+        }
+      }
+    },
+    {
+      "id": "c04_refine_4de0c4",
+      "name": "gen4_hgb_quant_meta_tfidf_toolinter_v2",
+      "gen": 4,
+      "mode": "refine",
+      "fitness_v2": 1.0014491812715494,
+      "fitness_v1_style": 0.9919309123717102,
+      "sub_scores": {
+        "reg": 0.9867723836698491,
+        "clf": 0.9970894410735711,
+        "budget": 0.9988078884380255,
+        "triage": 1.0249624060150377,
+        "lobo": 1.0121701689396054
+      },
+      "MAE": 1109.1813045796507,
+      "AUC": 0.8569316192890337,
+      "budget_agg_err_pct": 0.004103231550828472,
+      "budget_coverage": 0.9278748850045998,
+      "triage_recall": 0.9737142857142858,
+      "lobo_mape_pct": 56.73179298305035,
+      "lobo_auc": 0.6038573601478261,
+      "censor_include": true,
+      "cell": null,
+      "spec": {
+        "name": "gen4_hgb_quant_meta_tfidf_toolinter_v2",
+        "rationale": "Restore the parent's structural/config/text/meta/3-gram TF-IDF and quantile design, with a small censor-weight increase to 0.30 to reduce capped-run selection bias while preserving LOBO transfer and triage.",
+        "features": {
+          "groups": [
+            "structural",
+            "config",
+            "text_stats",
+            "meta",
+            "tfidf"
+          ],
+          "tfidf": {
+            "source": "instruction",
+            "max_features": 30000,
+            "ngram_max": 3,
+            "svd": 150
+          },
+          "scale_num": false,
+          "extra": [
+            "log1p(max_steps)",
+            "log1p(first_prompt_tokens)",
+            "log1p(env_spec_chars)",
+            "meta_num_apis * log1p(meta_num_apps)",
+            "meta_answer_len / (meta_num_apis + 1)",
+            "log1p(meta_num_apis) * meta_level",
+            "t_in_code_fences * log1p(x_numbers)",
+            "meta_n_eval * meta_difficulty",
+            "log1p(tool_schema_chars) * log1p(n_tool_defs)",
+            "t_in_code_lines * meta_difficulty"
+          ]
+        },
+        "reg": {
+          "model": "hgb_quantile",
+          "target": "log1p",
+          "params": {
+            "quantile": 0.45,
+            "max_iter": 550,
+            "learning_rate": 0.05,
+            "max_leaf_nodes": 31,
+            "min_samples_leaf": 10,
+            "l2_regularization": 2.0
+          }
+        },
+        "clf": {
+          "model": "hgb",
+          "calibrate": "none",
+          "params": {
+            "max_iter": 450,
+            "learning_rate": 0.06,
+            "max_leaf_nodes": 31,
+            "min_samples_leaf": 10,
+            "l2_regularization": 1.0
+          }
+        },
+        "censor": {
+          "include": true,
+          "weight": 0.3
+        }
+      }
+    },
+    {
+      "id": "c06_i3_d10107",
+      "name": "gen6_hgb_quant_tfidf_embed_censor",
+      "gen": 6,
+      "mode": "combine",
+      "fitness_v2": 1.000487590569347,
+      "fitness_v1_style": 0.9941199741506641,
+      "sub_scores": {
+        "reg": 0.9898754941142783,
+        "clf": 0.9983644541870499,
+        "budget": 0.9973355274087243,
+        "triage": 0.6738872712188411,
+        "lobo": 1.020362284303158
+      },
+      "MAE": 1105.7041884054731,
+      "AUC": 0.8580274076977162,
+      "budget_agg_err_pct": 0.0014162841433871518,
+      "budget_coverage": 0.9311867525298988,
+      "triage_recall": 0.6654636803286056,
+      "lobo_mape_pct": 55.21442348228591,
+      "lobo_auc": 0.5977416897391912,
+      "censor_include": true,
+      "cell": "boosting/embeddings",
+      "spec": {
+        "name": "gen6_hgb_quant_tfidf_embed_censor",
+        "rationale": "Borrow the embeddings feature group from the top-scoring gen5_embed inspiration to improve LOBO transfer, while keeping the parent's strong TF-IDF/tool-interaction recipe and quantile 0.45 for robust budget coverage.",
+        "features": {
+          "groups": [
+            "structural",
+            "config",
+            "text_stats",
+            "meta",
+            "tfidf",
+            "embeddings"
+          ],
+          "tfidf": {
+            "source": "instruction",
+            "max_features": 30000,
+            "ngram_max": 3,
+            "svd": 150
+          },
+          "embeddings": {
+            "kind": "mean",
+            "svd": 64
+          },
+          "scale_num": false,
+          "extra": [
+            "log1p(max_steps)",
+            "log1p(first_prompt_tokens)",
+            "log1p(env_spec_chars)",
+            "meta_num_apis * log1p(meta_num_apps)",
+            "meta_answer_len / (meta_num_apis + 1)",
+            "log1p(meta_num_apis) * meta_level",
+            "t_in_code_fences * log1p(x_numbers)",
+            "meta_n_eval * meta_difficulty",
+            "log1p(tool_schema_chars) * log1p(n_tool_defs)",
+            "t_in_code_lines * meta_difficulty"
+          ]
+        },
+        "reg": {
+          "model": "hgb_quantile",
+          "target": "log1p",
+          "params": {
+            "quantile": 0.45,
+            "max_iter": 550,
+            "learning_rate": 0.05,
+            "max_leaf_nodes": 31,
+            "min_samples_leaf": 10,
+            "l2_regularization": 2.0
+          }
+        },
+        "clf": {
+          "model": "hgb",
+          "calibrate": "none",
+          "params": {
+            "max_iter": 450,
+            "learning_rate": 0.06,
+            "max_leaf_nodes": 31,
+            "min_samples_leaf": 10,
+            "l2_regularization": 1.0
+          }
+        },
+        "censor": {
+          "include": true,
+          "weight": 0.25
+        }
+      }
+    }
+  ],
+  "archive": {
+    "forest/text": {
+      "fitness": 0.9280919916757935,
+      "name": "iter1_rf_structural_text",
+      "MAE": 1148.3293862283822,
+      "AUC": 0.7627818000826616,
+      "lobo_mape_pct": 60.24984892450128,
+      "lobo_auc": 0.480177177796969
+    },
+    "boosting/tfidf": {
+      "fitness": 0.9998097038340431,
+      "name": "gen6_hgb_quant_forest_features",
+      "MAE": 1108.0497169313667,
+      "AUC": 0.8567706761623111,
+      "lobo_mape_pct": 57.46858339079868,
+      "lobo_auc": 0.6212875983437791
+    },
+    "forest/tfidf": {
+      "fitness": 0.9714724119464173,
+      "name": "iter4_rf_nopca",
+      "MAE": 1094.5094798420948,
+      "AUC": 0.8594330498238666,
+      "lobo_mape_pct": 72.20961709162873,
+      "lobo_auc": 0.5741973411431903
+    },
+    "linear/text": {
+      "fitness": 0.8573355379880897,
+      "name": "course_ridge_logistic",
+      "MAE": 1226.8958715655767,
+      "AUC": 0.7304725310573124,
+      "lobo_mape_pct": 112.091906399381,
+      "lobo_auc": 0.5306563060467011
+    },
+    "boosting/embeddings": {
+      "fitness": 1.012300996180873,
+      "name": "gen7_repair_embed_meta_quant040",
+      "MAE": 1117.3485581858308,
+      "AUC": 0.857897851027273,
+      "lobo_mape_pct": 51.875647963697304,
+      "lobo_auc": 0.6362610467350465
+    },
+    "kernel/tfidf": {
+      "fitness": 0.8895343956791467,
+      "name": "knn_logistic_tfidf",
+      "MAE": 1169.3681842797766,
+      "AUC": 0.7457457027293866,
+      "lobo_mape_pct": 78.41964756247089,
+      "lobo_auc": 0.46886639296518096
+    },
+    "boosting/meta": {
+      "fitness": 0.9330244411913741,
+      "name": "gen4_hgb_extra_interactions",
+      "MAE": 1209.996181824069,
+      "AUC": 0.8373588214277439,
+      "lobo_mape_pct": 66.10039093101543,
+      "lobo_auc": 0.5337419388978567
+    }
+  },
+  "axis_gains_vs_seed": {
+    "MAE": {
+      "seed": 1119.8700179073282,
+      "evolved": 1117.3485581858308,
+      "pct_change_improvement": 0.2251564629089015
+    },
+    "AUC": {
+      "seed": 0.8449185008962647,
+      "evolved": 0.857897851027273,
+      "pct_change_improvement": 1.5361659281031421
+    },
+    "budget_agg_err_pct": {
+      "seed": 0.007112193594509772,
+      "evolved": 0.014946783827230444,
+      "pct_change_improvement": -110.15715655952548
+    },
+    "budget_coverage": {
+      "seed": 0.9252989880404784,
+      "evolved": 0.9348666053357866,
+      "pct_change_improvement": 1.0340027838536496
+    },
+    "triage_recall": {
+      "seed": 0.9393333333333334,
+      "evolved": 0.7008812261713326,
+      "pct_change_improvement": -25.3852491655785
+    },
+    "lobo_mape_pct": {
+      "seed": 55.64120395772119,
+      "evolved": 51.875647963697304,
+      "pct_change_improvement": 6.7675674251857165
+    },
+    "lobo_auc": {
+      "seed": 0.5786491282284024,
+      "evolved": 0.6362610467350465,
+      "pct_change_improvement": 9.956278458939224
+    }
+  },
+  "v1_best_v2": {
+    "id": "v1_best",
+    "name": null,
+    "gen": "v1",
+    "mode": "manual_v1",
+    "fitness_v2": null,
+    "fitness_v1_style": null,
+    "sub_scores": null,
+    "MAE": null,
+    "AUC": null,
+    "budget_agg_err_pct": null,
+    "budget_coverage": null,
+    "triage_recall": null,
+    "lobo_mape_pct": null,
+    "lobo_auc": null,
+    "censor_include": null,
+    "cell": null,
+    "spec": null
+  },
+  "axis_vs_v1_best": {
+    "mae": {
+      "v1": 1088.5762526291899,
+      "evolved": 1117.3485581858308
+    },
+    "auc": {
+      "v1": 0.860360128072021,
+      "evolved": 0.857897851027273
+    },
+    "agg_err_calibrated_pct": {
+      "v1": 0.017663187818104973,
+      "evolved": 0.014946783827230444
+    },
+    "triage_recall": {
+      "v1": 0.9446190476190476,
+      "evolved": 0.7008812261713326
+    },
+    "lobo_mape_pct": {
+      "v1": 77.56979109763502,
+      "evolved": 51.875647963697304
+    },
+    "lobo_auc": {
+      "v1": 0.5998378893610756,
+      "evolved": 0.6362610467350465
+    }
+  },
+  "lineage_stats": {
+    "n_edges": 40,
+    "frac_improved": 0.358974358974359,
+    "improvements_by_mode": {
+      "feature": 2,
+      "model": 2,
+      "combine": 7,
+      "exploit": 2,
+      "refine": 1
+    }
+  }
+}

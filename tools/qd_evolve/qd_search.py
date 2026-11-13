@@ -46,11 +46,13 @@ from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from pathlib import Path
 
 from . import evaluator as E
+from . import evaluator_v2 as V
 from . import features as F
 from . import initial_program as IP
 from . import llm_client as L
 from . import models as M
 from . import prompts as P
+from . import prompts_v2 as P2
 
 ROOT = Path(__file__).resolve().parents[2]
 FAMILIES = ["boosting", "forest", "linear", "tree", "kernel", "nn", "other"]
@@ -59,11 +61,21 @@ REGIMES = ["structural", "config", "text", "meta", "tfidf", "embeddings",
 MODES = ["exploit", "feature", "model", "combine"]
 ALL_CELLS = [f"{fam}/{reg}" for fam in FAMILIES for reg in REGIMES]
 
+# worker-process global set by the pool initializer: "v1" or "v2"
+_MODE = "v1"
+
+
+def _init_worker(mode):
+    global _MODE
+    _MODE = mode
+
 
 # --------------------------------------------------------------------------- #
 # process-pool helpers (top-level so they pickle under spawn)
 def _evaluate_task(spec):
     try:
+        if _MODE == "v2":
+            return {"ok": True, "metrics": V.evaluate_spec_v2(spec, with_lobo=True)}
         return {"ok": True, "metrics": E.evaluate_spec(spec)}
     except (F.SpecError, M.ModelError) as exc:
         return {"ok": False, "error": str(exc), "kind": "validation"}
@@ -72,17 +84,36 @@ def _evaluate_task(spec):
                 "kind": "runtime"}
 
 
+def _pick_model(config):
+    """Weighted choice from an optional LLM ensemble in the gateway config."""
+    models = (config.get("gateway") or {}).get("models")
+    if not models:
+        return None
+    weights = [float(m.get("weight", 1.0)) for m in models]
+    return random.choices([m["model"] for m in models], weights=weights, k=1)[0]
+
+
 def _propose_task(args):
     """Thread worker: ask the LLM for a mutated SPEC, repair invalid output."""
     (config, parent_spec, parent_metrics, parent_fitness, inspirations,
      archive_map, failures, generation, island, mode, seed, candidate_id) = args
     client = L.LLMClient(config)
-    system = {"role": "system", "content": P.SYSTEM_PROMPT}
-    parent = {"spec": parent_spec, "fitness": parent_fitness,
-              "metrics": parent_metrics}
-    user_text = P.mutation_prompt(parent, parent_metrics, inspirations,
-                                  archive_map, failures, generation, island,
-                                  mode, seed)
+    fitness_mode = (config.get("search") or {}).get("fitness_mode", "v1")
+    model = _pick_model(config)
+    if fitness_mode == "v2":
+        system = {"role": "system", "content": P2.SYSTEM_PROMPT_V2}
+        parent = {"spec": parent_spec, "fitness": parent_fitness,
+                  "metrics": parent_metrics}
+        user_text = P2.mutation_prompt_v2(parent, parent_metrics, inspirations,
+                                          archive_map, failures, generation,
+                                          island, mode, seed)
+    else:
+        system = {"role": "system", "content": P.SYSTEM_PROMPT}
+        parent = {"spec": parent_spec, "fitness": parent_fitness,
+                  "metrics": parent_metrics}
+        user_text = P.mutation_prompt(parent, parent_metrics, inspirations,
+                                      archive_map, failures, generation, island,
+                                      mode, seed)
     messages = [system, {"role": "user", "content": user_text}]
     usage_total = {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0}
     attempts = []
@@ -90,7 +121,7 @@ def _propose_task(args):
     error = ""
     for attempt in range(int(config["search"].get("repair_attempts", 2)) + 1):
         try:
-            resp = client.chat(messages)
+            resp = client.chat(messages, model=model)
         except L.LLMError as exc:
             error = f"LLM error: {exc}"
             attempts.append({"attempt": attempt, "error": error})
@@ -115,10 +146,13 @@ def _propose_task(args):
                 "attempts": attempts, "usage": usage_total,
                 "latency_s": sum(float(a.get("latency_s") or 0) for a in attempts),
                 "finish_reason": resp.get("finish_reason"),
+                "model": model or client.gw["model"],
             }
-        messages = [system, {"role": "user",
-                             "content": P.repair_prompt(last_text, error,
-                                                        parent_spec)}]
+        if fitness_mode == "v2":
+            repair_text = P.repair_prompt(last_text, error, parent_spec)
+        else:
+            repair_text = P.repair_prompt(last_text, error, parent_spec)
+        messages = [system, {"role": "user", "content": repair_text}]
     return {
         "id": candidate_id, "status": "invalid", "spec": None,
         "rationale": "", "error": error, "raw_output": last_text,
@@ -131,16 +165,24 @@ def _propose_task(args):
 def _refine_task(args):
     (config, spec, metrics, candidate_id) = args
     client = L.LLMClient(config)
-    system = {"role": "system", "content": P.SYSTEM_PROMPT}
-    messages = [system, {"role": "user",
-                         "content": P.refinement_prompt(spec, metrics)}]
+    fitness_mode = (config.get("search") or {}).get("fitness_mode", "v1")
+    if bool((config.get("search") or {}).get("enable_thinking_refine", False)):
+        client.enable_thinking = True
+    model = _pick_model(config)
+    if fitness_mode == "v2":
+        system = {"role": "system", "content": P2.SYSTEM_PROMPT_V2}
+        user_text = P2.refinement_prompt_v2(spec, metrics)
+    else:
+        system = {"role": "system", "content": P.SYSTEM_PROMPT}
+        user_text = P.refinement_prompt(spec, metrics)
+    messages = [system, {"role": "user", "content": user_text}]
     usage_total = {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0}
     attempts = []
     last_text = ""
     error = ""
     for attempt in range(int(config["search"].get("repair_attempts", 2)) + 1):
         try:
-            resp = client.chat(messages)
+            resp = client.chat(messages, model=model)
         except L.LLMError as exc:
             error = f"LLM error: {exc}"
             attempts.append({"attempt": attempt, "error": error})
@@ -183,6 +225,7 @@ class SearchState:
         self.best_id = None
         self.best_fitness = -1e9
         self.last_refined = None
+        self.anchors = None
         self.history = []
         self.tokens_total = 0
         self.start = time.time()
@@ -204,6 +247,7 @@ class SearchState:
             "best_id": self.best_id,
             "best_fitness": self.best_fitness,
             "last_refined": self.last_refined,
+            "anchors": self.anchors,
             "history": self.history,
             "tokens_total": self.tokens_total,
             "elapsed_s": round(time.time() - self.start, 1),
@@ -221,6 +265,7 @@ class SearchState:
         self.best_id = payload["best_id"]
         self.best_fitness = payload["best_fitness"]
         self.last_refined = payload.get("last_refined")
+        self.anchors = payload.get("anchors")
         self.history = payload["history"]
         self.tokens_total = payload["tokens_total"]
         print(f"[resume] gen={self.gen} archive={len(self.archive)} "
@@ -342,10 +387,20 @@ class SearchState:
 # --------------------------------------------------------------------------- #
 def seed_phase(state, pool):
     """Evaluate the manual-iteration seeds so evolution starts from the human
-    baseline; these are gen-0 candidates and populate the archive."""
+    baseline; these are gen-0 candidates and populate the archive.
+
+    In v2 mode the seed results also provide the anchors that normalise the
+    balanced fitness (best manual value per axis), so anchors are computed here
+    and persisted in the checkpoint."""
     seeds = IP.SEEDS
-    print(f"[seed] evaluating {len(seeds)} seed SPECs (parallel {state.cfg['parallel_eval']})", flush=True)
+    mode = state.cfg.get("fitness_mode", "v1")
+    print(f"[seed] evaluating {len(seeds)} seed SPECs (parallel {state.cfg['parallel_eval']}, mode {mode})", flush=True)
     results = list(pool.map(_evaluate_task, [s for s in seeds]))
+    if mode == "v2":
+        raw_ok = [r["metrics"] for r in results if r["ok"]]
+        state.anchors = V.compute_anchors(raw_ok)
+        print("[anchor] best-seed values: " + json.dumps(state.anchors, default=str),
+              flush=True)
     for i, (spec, res) in enumerate(zip(seeds, results)):
         cid = f"c00_i{i}_{uuid.uuid4().hex[:6]}"
         rec = {
@@ -359,7 +414,16 @@ def seed_phase(state, pool):
         }
         if res["ok"]:
             rec["metrics"] = res["metrics"]
-            rec["fitness"] = res["metrics"]["fitness"]
+            if mode == "v2":
+                scored = V.score_v2(res["metrics"], state.anchors)
+                rec["fitness"] = scored["fitness_v2"]
+                rec["fitness_v1_style"] = scored["fitness_v1_style"]
+                rec["sub_scores"] = scored["sub_scores"]
+                rec["metrics"]["fitness_v2"] = scored["fitness_v2"]
+                rec["metrics"]["fitness_v1_style"] = scored["fitness_v1_style"]
+                rec["metrics"]["sub_scores"] = scored["sub_scores"]
+            else:
+                rec["fitness"] = res["metrics"]["fitness"]
             improved = state.insert(rec)
             print("  seed %-30s fitness %.4f MAE %.0f AUC %.3f cell %s%s"
                   % (spec["name"], rec["fitness"],
@@ -367,6 +431,9 @@ def seed_phase(state, pool):
                      rec["metrics"]["classification"]["roc_auc"],
                      rec["archive_cell"], " [ARCHIVE]" if improved else ""),
                   flush=True)
+            if mode == "v2":
+                print("    sub-scores: " + json.dumps(rec.get("sub_scores"), default=str),
+                      flush=True)
         else:
             rec["metrics"] = None
             rec["fitness"] = -1e9
@@ -381,15 +448,23 @@ def seed_phase(state, pool):
 
 def propose_generation(state):
     """Step 1: generate one mutation per island, in parallel."""
+    fitness_mode = state.cfg.get("fitness_mode", "v1")
     tasks = []
     parents = {}
     for island in range(len(state.islands)):
         parent = state.select_parent(island)
         parent_metrics = parent.get("metrics") or {}
         if not parent_metrics:
-            parent_metrics = E.evaluate_spec(parent["spec"])
+            if fitness_mode == "v2":
+                parent_metrics = V.evaluate_spec_v2(parent["spec"])
+                scored = V.score_v2(parent_metrics, state.anchors)
+                parent["fitness"] = scored["fitness_v2"]
+                parent_metrics["fitness_v2"] = scored["fitness_v2"]
+                parent_metrics["sub_scores"] = scored["sub_scores"]
+            else:
+                parent_metrics = E.evaluate_spec(parent["spec"])
+                parent["fitness"] = parent_metrics["fitness"]
             parent["metrics"] = parent_metrics
-            parent["fitness"] = parent_metrics["fitness"]
         insp = state.sample_inspirations(parent, island)
         mode = MODES[island % len(MODES)]
         cid = f"c{state.gen:02d}_i{island}_{uuid.uuid4().hex[:6]}"
@@ -408,6 +483,7 @@ def evaluate_proposals(state, pool, proposals, parents):
     ok = [p for p in proposals if p["status"] == "proposed"]
     if not ok:
         return []
+    fitness_mode = state.cfg.get("fitness_mode", "v1")
     evals = list(pool.map(_evaluate_task, [p["spec"] for p in ok]))
     inserted = []
     for prop, res in zip(ok, evals):
@@ -421,12 +497,22 @@ def evaluate_proposals(state, pool, proposals, parents):
             "attempts": prop["attempts"], "usage": prop["usage"],
             "latency_s": prop["latency_s"], "created_at": time.time(),
             "raw_output": prop.get("raw_output", ""),
+            "model": prop.get("model"),
         }
         state.tokens_total += int((prop.get("usage") or {}).get("total_tokens") or 0)
         if res["ok"]:
             rec["status"] = "ok"
             rec["metrics"] = res["metrics"]
-            rec["fitness"] = res["metrics"]["fitness"]
+            if fitness_mode == "v2":
+                scored = V.score_v2(res["metrics"], state.anchors)
+                rec["fitness"] = scored["fitness_v2"]
+                rec["fitness_v1_style"] = scored["fitness_v1_style"]
+                rec["sub_scores"] = scored["sub_scores"]
+                rec["metrics"]["fitness_v2"] = scored["fitness_v2"]
+                rec["metrics"]["fitness_v1_style"] = scored["fitness_v1_style"]
+                rec["metrics"]["sub_scores"] = scored["sub_scores"]
+            else:
+                rec["fitness"] = res["metrics"]["fitness"]
             rec["error"] = ""
             improved = state.insert(rec)
             inserted.append(rec)
@@ -446,6 +532,9 @@ def evaluate_proposals(state, pool, proposals, parents):
                      rec["metrics"]["classification"]["roc_auc"],
                      rec["archive_cell"], " [ARCHIVE]" if improved else ""),
                   flush=True)
+            if fitness_mode == "v2":
+                print("    sub-scores: " + json.dumps(rec.get("sub_scores"), default=str),
+                      flush=True)
         else:
             rec["status"] = "eval_error"
             rec["metrics"] = None
@@ -504,6 +593,7 @@ def refine_best(state, pool, inserted, force=False):
         "spec": prop["spec"], "rationale": prop["rationale"],
         "attempts": prop["attempts"], "usage": prop["usage"],
         "latency_s": prop["latency_s"], "created_at": time.time(),
+        "model": prop.get("model"),
     }
     if not res["ok"]:
         state.failures.append({"gen": state.gen, "island": target["island"],
@@ -511,9 +601,19 @@ def refine_best(state, pool, inserted, force=False):
                                "error": res["error"]})
         print("  refine eval error: %s" % res["error"], flush=True)
         return None
+    fitness_mode = state.cfg.get("fitness_mode", "v1")
     rec["status"] = "ok"
     rec["metrics"] = res["metrics"]
-    rec["fitness"] = rec["metrics"]["fitness"]
+    if fitness_mode == "v2":
+        scored = V.score_v2(res["metrics"], state.anchors)
+        rec["fitness"] = scored["fitness_v2"]
+        rec["fitness_v1_style"] = scored["fitness_v1_style"]
+        rec["sub_scores"] = scored["sub_scores"]
+        rec["metrics"]["fitness_v2"] = scored["fitness_v2"]
+        rec["metrics"]["fitness_v1_style"] = scored["fitness_v1_style"]
+        rec["metrics"]["sub_scores"] = scored["sub_scores"]
+    else:
+        rec["fitness"] = rec["metrics"]["fitness"]
     if rec["fitness"] <= target["fitness"]:
         state.candidates[rec["id"]] = rec
         state.append_jsonl(state.log_path, rec)
@@ -555,15 +655,18 @@ def run(config, resume=False):
     state = SearchState(config, outdir)
     if resume and state.checkpoint.exists():
         state.load()
+    fitness_mode = state.cfg.get("fitness_mode", "v1")
     print(f"[start] output={outdir} islands={len(state.islands)} "
           f"parallel_llm={state.cfg['parallel_llm']} "
           f"parallel_eval={state.cfg['parallel_eval']} "
+          f"fitness_mode={fitness_mode} "
           f"generations={state.cfg['generations']} "
           f"time_budget={state.cfg['time_budget_s']}s", flush=True)
 
     ctx = __import__("multiprocessing").get_context("spawn")
     with ProcessPoolExecutor(max_workers=int(state.cfg["parallel_eval"]),
-                             mp_context=ctx) as pool:
+                             mp_context=ctx, initializer=_init_worker,
+                             initargs=(fitness_mode,)) as pool:
         if state.gen == 0 and not state.candidates:
             seed_phase(state, pool)
             # IDEAgent-style: refine the best accepted manual seed once before

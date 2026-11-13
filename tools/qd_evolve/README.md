@@ -95,3 +95,37 @@ Use --generations, --time-budget and --output-dir to override the config.
     archive is a diversity device, not a claim that all cells are equally good.
   * Evaluation uses global unsupervised SVD bases, which is slightly optimistic
     versus a per-fold fit; all manual and evolved candidates share the protocol.
+
+## v2: balanced multi-objective search (2026-11-13)
+
+The v2 follow-up implements the improvement directions identified after the v1
+run and is documented in reports/qd_evolution/report_v2.md. Additional files:
+
+  evaluator_v2.py   LOBO transfer metrics, leave-one-fold-out budget
+                    calibration with P90 coverage, per-benchmark triage
+                    calibration, censoring-aware training option, and the
+                    balanced fitness_v2
+  prompts_v2.py     system/mutation/refinement prompts for the balanced axes
+  analyze_v2.py     per-axis gains, transfer/budget scatter plots, final table
+  validation_v2.py  per-fold TF-IDF/SVD protocol check, censoring experiment,
+                    per-benchmark triage calibration report
+  config_v2.json    v2 gateway (Qwen 3 : DeepSeek 1 ensemble), 4 parallel LLM
+                    requests, thinking-enabled refinement, 12-generation cap
+
+fitness_v2 = 0.35*reg_ratio + 0.23*clf_ratio + 0.18*budget_ratio +
+0.24*lobo_ratio, where each ratio is relative to the best manual seed on that
+axis (1.0 = best manual value). Triage calibration is reported as a diagnostic
+but excluded from the objective (its calibration rule was corrected after the
+first search phase).
+
+Run:
+
+    ../.venv/bin/python -m tools.qd_evolve.qd_search --config tools/qd_evolve/config_v2.json
+    ../.venv/bin/python -m tools.qd_evolve.analyze_v2 --run-dir reports/qd_evolution/v2_run1
+    ../.venv/bin/python tools/qd_evolve/validation_v2.py --folds 5
+
+Result: the balanced search found a design with full 4-fold LOBO MAPE 51.9% /
+AUC 0.630 (best manual seed 55.6% / 0.579; v1 best 77.6% / 0.600), i.e. a
+substantial transfer gain, at a small in-distribution MAE cost (1,117 vs 1,089
+tokens for the v1 best). Budget calibration was already near its ceiling, and
+censoring-aware weighting did not improve MAE.

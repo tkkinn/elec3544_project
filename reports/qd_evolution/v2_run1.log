@@ -1,0 +1,238 @@
+[start] output=/Users/remote/workspace/chat_analysis/elec3544_project/reports/qd_evolution/v2_run1 islands=4 parallel_llm=4 parallel_eval=4 fitness_mode=v2 generations=12 time_budget=3600s
+[seed] evaluating 6 seed SPECs (parallel 4, mode v2)
+[anchor] best-seed values: {"mae": 1094.5094798420948, "auc": 0.8594330498238666, "agg_err_calibrated_pct": 0.007112193594509772, "triage_recall": 0.95, "lobo_mape_pct": 55.64120395772119, "lobo_auc": 0.5786491282284024}
+  seed iter1_rf_structural_text       fitness 0.9388 MAE 1148 AUC 0.763 cell forest/text [ARCHIVE]
+    sub-scores: {"reg": 0.9531319958961814, "clf": 0.8875406877114944, "budget": 0.9998710070333099, "triage": 1.0, "lobo": 0.8766660982792367}
+  seed iter2_hgb_text_meta_tfidf      fitness 0.9305 MAE 1103 AUC 0.859 cell boosting/tfidf [ARCHIVE]
+    sub-scores: {"reg": 0.9925884936108289, "clf": 1.0, "budget": 0.9999307134591584, "triage": 0.7856975772765248, "lobo": 0.8243875301319927}
+  seed iter4_rf_nopca                 fitness 0.9441 MAE 1095 AUC 0.859 cell forest/tfidf [ARCHIVE]
+    sub-scores: {"reg": 1.0, "clf": 1.0, "budget": 0.9998498090703299, "triage": 0.7856975772765248, "lobo": 0.8814288714208361}
+  seed course_ridge_logistic          fitness 0.7834 MAE 1227 AUC 0.730 cell linear/text [ARCHIVE]
+    sub-scores: {"reg": 0.8920964730653542, "clf": 0.8499469868037032, "budget": 0.9999502542460037, "triage": 0.36280612980902605, "lobo": 0.7067248560431834}
+  seed embedding_hgb                  fitness 0.9881 MAE 1120 AUC 0.845 cell boosting/embeddings [ARCHIVE]
+    sub-scores: {"reg": 0.9773540342542396, "clf": 0.9831114838665136, "budget": 1.0, "triage": 0.9887719298245615, "lobo": 1.0}
+  seed knn_logistic_tfidf             fitness 0.8188 MAE 1169 AUC 0.746 cell kernel/tfidf [ARCHIVE]
+    sub-scores: {"reg": 0.9359836316362687, "clf": 0.867718204323444, "budget": 0.9999754219289142, "triage": 0.4165381725068886, "lobo": 0.7599044811355722}
+  refine REJECTED (non-regression): 0.9702 <= 0.9881
+[gen 1] proposing 4 mutations (parents selected, archive cells 6)
+[resume] gen=1 archive=6 best=0.9881
+[start] output=/Users/remote/workspace/chat_analysis/elec3544_project/reports/qd_evolution/v2_run1 islands=4 parallel_llm=4 parallel_eval=4 fitness_mode=v2 generations=12 time_budget=3600s
+[gen 1] proposing 4 mutations (parents selected, archive cells 6)
+[resume] gen=1 archive=6 best=0.9881
+[start] output=/Users/remote/workspace/chat_analysis/elec3544_project/reports/qd_evolution/v2_run1 islands=4 parallel_llm=4 parallel_eval=4 fitness_mode=v2 generations=12 time_budget=3600s
+[gen 1] proposing 4 mutations (parents selected, archive cells 6)
+  gen 01 island 0 exploit  fitness 0.9831 (parent 0.9881, delta -0.0051) MAE 1121 AUC 0.844 cell boosting/embeddings
+    sub-scores: {"reg": 0.9760796813744351, "clf": 0.9815023835381969, "budget": 1.001111120943042, "triage": 0.9610025062656642, "lobo": 0.9982018169723601}
+  gen 01 island 1 feature  fitness 1.0024 (parent 0.9303, delta +0.0721) MAE 1104 AUC 0.856 cell boosting/tfidf [ARCHIVE]
+    sub-scores: {"reg": 0.9916496491573832, "clf": 0.9964520085938195, "budget": 0.9989131667957422, "triage": 1.0246950710108604, "lobo": 1.0104381406397318}
+  gen 01 island 2 model    fitness 0.9441 (parent 0.9441, delta +0.0001) MAE 1100 AUC 0.860 cell boosting/tfidf
+    sub-scores: {"reg": 0.9952752344761224, "clf": 1.0007073611562056, "budget": 0.9961331359161327, "triage": 0.7429690354919557, "lobo": 0.9227555652090036}
+  gen 01 island 3 combine  fitness 0.8298 (parent 0.7834, delta +0.0464) MAE 2393 AUC 0.845 cell boosting/embeddings
+    sub-scores: {"reg": 0.45743793615833933, "clf": 0.9831114838665136, "budget": 0.9842149512453985, "triage": 0.9887719298245615, "lobo": 1.0}
+  refine REJECTED (non-regression): 0.8285 <= 1.0024
+[gen 01] done in 1135s archive=6 best=1.0024 tokens=43626
+[gen 2] proposing 4 mutations (parents selected, archive cells 6)
+  gen 02 island 0 exploit  fitness 0.8423 (parent 0.9881, delta -0.1458) MAE 2098 AUC 0.846 cell boosting/embeddings
+    sub-scores: {"reg": 0.5216045581358453, "clf": 0.9843153830717342, "budget": 0.9909257690494166, "triage": 0.9748872180451128, "lobo": 0.9704075707402078}
+  gen 02 island 1 feature  fitness 0.9589 (parent 1.0024, delta -0.0435) MAE 1106 AUC 0.859 cell boosting/tfidf
+    sub-scores: {"reg": 0.9896726586550006, "clf": 0.9991012239073996, "budget": 0.9982350111844204, "triage": 0.918214892068882, "lobo": 0.8733739945243415}
+  gen 02 island 2 model    fitness 0.9099 (parent 0.9441, delta -0.0343) MAE 1498 AUC 0.858 cell forest/tfidf
+    sub-scores: {"reg": 0.7305116424927283, "clf": 0.9986867631608325, "budget": 1.010813309715682, "triage": 1.0010025062656642, "lobo": 0.945967924057296}
+  gen 02 island 3 combine  fitness 0.9976 (parent 0.8298, delta +0.1678) MAE 1119 AUC 0.859 cell boosting/embeddings [ARCHIVE]
+    sub-scores: {"reg": 0.9778787003281433, "clf": 0.9998969589100134, "budget": 0.9996506022199358, "triage": 1.0056641604010026, "lobo": 1.0174734331618005}
+  refine REJECTED (non-regression): 0.9976 <= 0.9976
+  migration: elites ['c00_i4_a41046', 'c01_i1_ec21dc', 'c01_i2_9271a9', 'c02_i3_6a9e9d']
+[gen 02] done in 1042s archive=6 best=1.0024 tokens=81619
+[gen 3] proposing 4 mutations (parents selected, archive cells 6)
+  gen 03 island 0 exploit  fitness 0.9979 (parent 0.9976, delta +0.0002) MAE 1094 AUC 0.860 cell boosting/embeddings [ARCHIVE]
+    sub-scores: {"reg": 1.000494951148574, "clf": 1.000196526248551, "budget": 0.9990537106614588, "triage": 0.9989473684210526, "lobo": 0.9898125290153488}
+  gen 03 island 1 feature  fitness 0.7530 (parent 0.9881, delta -0.2352) MAE 2427 AUC 0.838 cell boosting/meta [ARCHIVE]
+    sub-scores: {"reg": 0.4509309821287592, "clf": 0.9752229513620129, "budget": 0.9041185312432272, "triage": 0.9939100328139938, "lobo": 0.6896257325820905}
+  gen 03 island 2 model    fitness 0.8665 (parent 1.0024, delta -0.1359) MAE 1998 AUC 0.856 cell forest/tfidf
+    sub-scores: {"reg": 0.5478895295987368, "clf": 0.9964520085938195, "budget": 0.9968096935173156, "triage": 1.0246950710108604, "lobo": 0.9981751283755023}
+  gen 03 island 3 combine  fitness 1.0019 (parent 0.9441, delta +0.0578) MAE 1100 AUC 0.857 cell boosting/tfidf
+    sub-scores: {"reg": 0.9950504332033798, "clf": 0.9971037379322105, "budget": 0.9966797359674212, "triage": 1.0157393483709274, "lobo": 1.0104956063396784}
+  refine REJECTED (non-regression): 1.0019 <= 1.0019
+[gen 03] done in 657s archive=7 best=1.0024 tokens=120765
+[gen 4] proposing 4 mutations (parents selected, archive cells 7)
+  gen 04 island 0 exploit  fitness 0.8335 (parent 1.0024, delta -0.1689) MAE 1669 AUC 0.858 cell boosting/tfidf
+    sub-scores: {"reg": 0.6557094606128941, "clf": 0.9983825289720656, "budget": 0.976550633475226, "triage": 1.0203508771929826, "lobo": 0.6880516560472903}
+  gen 04 island 1 feature  fitness 0.9406 (parent 1.0024, delta -0.0618) MAE 1210 AUC 0.837 cell boosting/meta [ARCHIVE]
+    sub-scores: {"reg": 0.9045561434682562, "clf": 0.974315360107868, "budget": 1.0035439604700096, "triage": 0.9829239766081872, "lobo": 0.8820806052836376}
+  gen 04 island 2 model    fitness 0.9320 (parent 1.0024, delta -0.0704) MAE 1419 AUC 0.857 cell forest/tfidf
+    sub-scores: {"reg": 0.7715009920903171, "clf": 0.9969021744484912, "budget": 1.0098268093827139, "triage": 0.9250556498773816, "lobo": 1.0548945754700485}
+  gen 04 island 3 combine  fitness 1.0033 (parent 1.0019, delta +0.0014) MAE 1102 AUC 0.857 cell boosting/tfidf [ARCHIVE]
+    sub-scores: {"reg": 0.9932395469119736, "clf": 0.9970894410735711, "budget": 0.9980056832457274, "triage": 1.0249624060150377, "lobo": 1.0121701689396054}
+  refine REJECTED (non-regression): 1.0014 <= 1.0033
+[gen 04] done in 744s archive=7 best=1.0033 tokens=164487
+[gen 5] proposing 4 mutations (parents selected, archive cells 7)
+  gen 05 island 0 exploit  fitness 0.9895 (parent 0.9976, delta -0.0081) MAE 1106 AUC 0.858 cell boosting/embeddings
+    sub-scores: {"reg": 0.9899303489883485, "clf": 0.9982915624310854, "budget": 0.9972870229784145, "triage": 0.8971159080496942, "lobo": 1.0435143638195852}
+  gen 05 island 1 feature  EVAL ERROR: ValueError: empty vocabulary; perhaps the documents only contain stop words
+  gen 05 island 2 model    fitness 0.8443 (parent 1.0024, delta -0.1581) MAE 1583 AUC 0.855 cell forest/tfidf
+    sub-scores: {"reg": 0.6913756217938223, "clf": 0.9948394266470777, "budget": 1.0086736856197673, "triage": 0.6107168252582236, "lobo": 0.9751915007103644}
+  gen 05 island 3 combine  fitness 1.0033 (parent 1.0019, delta +0.0014) MAE 1102 AUC 0.857 cell boosting/tfidf
+    sub-scores: {"reg": 0.9932395469119736, "clf": 0.9970894410735711, "budget": 0.9980056832457274, "triage": 1.0249624060150377, "lobo": 1.0121701689396054}
+  refine REJECTED (non-regression): 1.0033 <= 1.0033
+  migration: elites ['c03_i0_1685b1', 'c01_i1_ec21dc', 'c01_i1_ec21dc', 'c04_i3_ab8271']
+[gen 05] done in 530s archive=7 best=1.0033 tokens=207035
+[stop] time budget reached
+[final] best fitness 1.0033, archive cells 7, candidates 32, tokens 207035, elapsed 4108s
+[final] best spec: {
+  "name": "gen4_hgb_quant_meta_tfidf_toolinter",
+  "rationale": "Keep the parent's strong structural/config/text/meta/3-gram TF-IDF recipe and quantile 0.45 regressor, but borrow the tool-schema interaction extras from the embedding inspiration to improve LOBO transfer and triage on tool-heavy benchmarks, while slightly raising censor weight to 0.25 to reduce selection bias without over-biasing low.",
+  "features": {
+    "groups": [
+      "structural",
+      "config",
+      "text_stats",
+      "meta",
+      "tfidf"
+    ],
+    "tfidf": {
+      "source": "instruction",
+      "max_features": 30000,
+      "ngram_max": 3,
+      "svd": 150
+    },
+    "scale_num": false,
+    "extra": [
+      "log1p(max_steps)",
+      "log1p(first_prompt_tokens)",
+      "log1p(env_spec_chars)",
+      "meta_num_apis * log1p(meta_num_apps)",
+      "meta_answer_len / (meta_num_apis + 1)",
+      "log1p(meta_num_apis) * meta_level",
+      "t_in_code_fences * log1p(x_numbers)",
+      "meta_n_eval * meta_difficulty",
+      "log1p(tool_schema_chars) * log1p(n_tool_defs)",
+      "t_in_code_lines * meta_difficulty"
+    ]
+  },
+  "reg": {
+    "model": "hgb_quantile",
+    "target": "log1p",
+    "params": {
+      "quantile": 0.45,
+      "max_iter": 550,
+      "learning_rate": 0.05,
+      "max_leaf_nodes": 31,
+      "min_samples_leaf": 10,
+      "l2_regularization": 2.0
+    }
+  },
+  "clf": {
+    "model": "hgb",
+    "calibrate": "none",
+    "params": {
+      "max_iter": 450,
+      "learning_rate": 0.06,
+      "max_leaf_nodes": 31,
+      "min_samples_leaf": 10,
+      "l2_regularization": 1.0
+    }
+  },
+  "censor": {
+    "include": true,
+    "weight": 0.25
+  }
+}
+[resume] gen=6 archive=7 best=1.0060
+[start] output=/Users/remote/workspace/chat_analysis/elec3544_project/reports/qd_evolution/v2_run1 islands=4 parallel_llm=4 parallel_eval=4 fitness_mode=v2 generations=12 time_budget=2400.0s
+[gen 6] proposing 4 mutations (parents selected, archive cells 7)
+  gen 06 island 0 exploit  fitness 0.9997 (parent 1.0060, delta -0.0064) MAE 1114 AUC 0.858 cell boosting/embeddings [ARCHIVE]
+    sub-scores: {"reg": 0.9822542884098695, "clf": 0.9982915624310854, "budget": 1.0007685046512214, "triage": 0.6944074034450697, "lobo": 1.025515476708955}
+  gen 06 island 1 feature  fitness 1.0096 (parent 0.9995, delta +0.0101) MAE 1109 AUC 0.858 cell boosting/embeddings [ARCHIVE]
+    sub-scores: {"reg": 0.9871165952189923, "clf": 0.9984103819194665, "budget": 0.9975535547626462, "triage": 0.6752197523948056, "lobo": 1.062051187780182}
+  gen 06 island 2 model    fitness 0.9998 (parent 0.9343, delta +0.0656) MAE 1108 AUC 0.857 cell boosting/tfidf [ARCHIVE]
+    sub-scores: {"reg": 0.987780117730845, "clf": 0.9969021744484912, "budget": 0.9987364539382033, "triage": 0.7099212183321116, "lobo": 1.020944169984241}
+  gen 06 island 3 combine  fitness 1.0005 (parent 0.9995, delta +0.0010) MAE 1106 AUC 0.858 cell boosting/embeddings
+    sub-scores: {"reg": 0.9898754941142783, "clf": 0.9983644541870499, "budget": 0.9973355274087243, "triage": 0.6738872712188411, "lobo": 1.020362284303158}
+  refine REJECTED (non-regression): 1.0077 <= 1.0096
+[gen 06] done in 941s archive=7 best=1.0096 tokens=250525
+[gen 7] proposing 4 mutations (parents selected, archive cells 7)
+  gen 07 island 0 exploit  fitness 1.0093 (parent 1.0060, delta +0.0033) MAE 1124 AUC 0.858 cell boosting/embeddings
+    sub-scores: {"reg": 0.9739921953372839, "clf": 0.9984103819194665, "budget": 0.9953667473557649, "triage": 0.6752197523948056, "lobo": 1.0818371665831719}
+  gen 07 island 1 feature  fitness 0.9812 (parent 1.0096, delta -0.0284) MAE 1112 AUC 0.859 cell boosting/tfidf
+    sub-scores: {"reg": 0.9845464298202008, "clf": 0.9999261452431943, "budget": 0.9986552744507311, "triage": 0.6735974571226369, "lobo": 0.9452702500736164}
+  gen 07 island 2 model    fitness 0.7996 (parent 0.9986, delta -0.1990) MAE 2361 AUC 0.857 cell boosting/tfidf
+    sub-scores: {"reg": 0.4636311481017446, "clf": 0.9973949345711302, "budget": 0.9829750925716573, "triage": 0.6891904361223908, "lobo": 0.9622845268837033}
+  gen 07 island 3 combine  fitness 1.0005 (parent 0.9995, delta +0.0010) MAE 1106 AUC 0.858 cell boosting/embeddings
+    sub-scores: {"reg": 0.9898754941142783, "clf": 0.9983644541870499, "budget": 0.9973355274087243, "triage": 0.6738872712188411, "lobo": 1.020362284303158}
+  gen 07 refine from c07_i0_ae304b: fitness 1.0123 (parent 1.0093, delta +0.0030) cell boosting/embeddings [ARCHIVE]
+[gen 07] done in 890s archive=7 best=1.0123 tokens=292691
+[gen 8] proposing 4 mutations (parents selected, archive cells 7)
+  gen 08 island 0 exploit  fitness 1.0118 (parent 1.0123, delta -0.0005) MAE 1106 AUC 0.858 cell boosting/embeddings
+    sub-scores: {"reg": 0.9898842115555849, "clf": 0.998508682082236, "budget": 0.9978239166297156, "triage": 0.7142682279243436, "lobo": 1.0668907837782062}
+  gen 08 island 1 feature  fitness 0.9898 (parent 0.9986, delta -0.0087) MAE 1106 AUC 0.857 cell boosting/tfidf
+    sub-scores: {"reg": 0.9899756474976431, "clf": 0.9967683173315929, "budget": 0.9977985534517447, "triage": 0.7044622623953403, "lobo": 0.9770533660624579}
+  gen 08 island 2 model    fitness 0.9936 (parent 0.9986, delta -0.0050) MAE 1117 AUC 0.842 cell boosting/tfidf
+    sub-scores: {"reg": 0.9800646346354333, "clf": 0.9792685178950372, "budget": 0.9980813380044872, "triage": 0.5752513812227837, "lobo": 1.0237724008244986}
+  gen 08 island 3 combine  fitness 1.0062 (parent 1.0123, delta -0.0061) MAE 1111 AUC 0.858 cell boosting/embeddings
+    sub-scores: {"reg": 0.9853529308950928, "clf": 0.9987681737703906, "budget": 0.9971548088215961, "triage": 0.6834333304833371, "lobo": 1.0505899229548068}
+  refine REJECTED (non-regression): 1.0072 <= 1.0118
+  migration: elites ['c07_refine_83acaa', 'c06_i1_b05407', 'c06_i2_237f50', 'c08_i3_6765a0']
+[gen 08] done in 814s archive=7 best=1.0123 tokens=326992
+[stop] time budget reached
+[final] best fitness 1.0123, archive cells 7, candidates 47, tokens 326992, elapsed 2646s
+[final] best spec: {
+  "name": "gen7_repair_embed_meta_quant040",
+  "rationale": "Repaired output by emitting a valid SPEC while keeping the parent design: embeddings plus TF-IDF, meta extras, quantile regression at 0.40, and censored lower-bound observations.",
+  "features": {
+    "groups": [
+      "structural",
+      "config",
+      "meta",
+      "embeddings",
+      "tfidf",
+      "extra"
+    ],
+    "embeddings": {
+      "kind": "mean",
+      "svd": 96
+    },
+    "tfidf": {
+      "source": "instruction",
+      "max_features": 30000,
+      "ngram_max": 3,
+      "svd": 150
+    },
+    "scale_num": false,
+    "extra": [
+      "meta_num_apis * log1p(meta_num_apps)",
+      "meta_answer_len / (meta_num_apis + 1)",
+      "log1p(meta_num_apis) * meta_level",
+      "t_in_code_fences * log1p(x_numbers)",
+      "log1p(tool_schema_chars) * log1p(n_tool_defs)",
+      "log1p(max_steps) * log1p(first_prompt_tokens)",
+      "user_chars / (system_chars + 1)"
+    ]
+  },
+  "reg": {
+    "model": "hgb_quantile",
+    "target": "log1p",
+    "params": {
+      "quantile": 0.4,
+      "max_iter": 600,
+      "learning_rate": 0.05,
+      "max_leaf_nodes": 31,
+      "min_samples_leaf": 10,
+      "l2_regularization": 2.0
+    }
+  },
+  "clf": {
+    "model": "hgb",
+    "calibrate": "none",
+    "params": {
+      "max_iter": 450,
+      "learning_rate": 0.06,
+      "max_leaf_nodes": 31,
+      "min_samples_leaf": 10,
+      "l2_regularization": 1.0
+    }
+  },
+  "censor": {
+    "include": true,
+    "weight": 0.25
+  }
+}

@@ -49,10 +49,11 @@ class LLMClient:
         self.enable_thinking = bool(config["search"].get("enable_thinking", False))
         self.session = requests.Session()
 
-    def chat(self, messages, temperature=None, max_tokens=None, timeout=None):
+    def chat(self, messages, temperature=None, max_tokens=None, timeout=None,
+             model=None):
         """Return {content, reasoning, usage, latency_s, finish_reason}."""
         payload = {
-            "model": self.gw["model"],
+            "model": model or self.gw["model"],
             "messages": messages,
             "temperature": self.temperature if temperature is None else temperature,
             "max_tokens": self.max_tokens if max_tokens is None else max_tokens,

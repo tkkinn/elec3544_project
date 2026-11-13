@@ -38,12 +38,24 @@ def read_jsonl(path):
     return out
 
 
+def _first(*vals):
+    for v in vals:
+        if v is not None:
+            return v
+    return None
+
+
 def summarise_candidate(rec):
     m = rec.get("metrics") or {}
     reg = m.get("regression") or {}
     clf = m.get("classification") or {}
     beh = m.get("behavior") or {}
+    budget = m.get("budget") or {}
+    triage = m.get("triage") or {}
+    lobo = m.get("lobo") or {}
+    raw = m.get("raw") or {}
     spec = rec.get("spec") or {}
+    sub = rec.get("sub_scores") or m.get("sub_scores") or {}
     return {
         "id": rec.get("id"), "gen": rec.get("gen"), "island": rec.get("island"),
         "mode": rec.get("mode"), "status": rec.get("status"),
@@ -62,6 +74,21 @@ def summarise_candidate(rec):
         "n_features": beh.get("n_features"),
         "rationale": rec.get("rationale"),
         "spec": spec,
+        # v2 axes (present only for v2 runs / v2-evaluated records)
+        "fitness_v2": _first(rec.get("fitness"), m.get("fitness_v2")),
+        "fitness_v1_style": _first(rec.get("fitness_v1_style"),
+                                   m.get("fitness_v1_style")),
+        "sub_scores": sub,
+        "lobo_mape_pct": _first(lobo.get("median_lobo_mape_pct"),
+                                raw.get("lobo_mape_pct")),
+        "lobo_auc": _first(lobo.get("median_lobo_auc"), raw.get("lobo_auc")),
+        "budget_agg_err_pct": _first(budget.get("agg_err_calibrated_pct"),
+                                     raw.get("agg_err_calibrated_pct")),
+        "budget_coverage": budget.get("upper_bound_coverage"),
+        "triage_recall": _first(triage.get("mean_recall_at_prec80"),
+                                raw.get("triage_recall")),
+        "censor_include": beh.get("censor_include"),
+        "model": rec.get("model"),
     }
 
 
