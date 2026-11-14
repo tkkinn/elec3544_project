@@ -70,6 +70,14 @@ def ols(X: pd.DataFrame, y: np.ndarray):
 def load():
     design = pd.DataFrame([json.loads(l) for l in open("data/prompts.jsonl", encoding="utf-8")])
     rows = [json.loads(l) for l in open("results/merged.jsonl", encoding="utf-8")]
+    rows = [
+        row for row in rows
+        if row.get("ok", True)
+        and row.get("prompt_tokens") is not None
+        and (row.get("total_tokens") is not None
+             or row.get("tokens_ex_input") is not None
+             or row.get("completion_tokens") is not None)
+    ]
     r = pd.DataFrame(rows)
     df = design.merge(r, left_on="id", right_on="run_id", how="inner")
     print(f"merged {len(df)} / {len(design)} design rows")
@@ -106,6 +114,7 @@ NUMS = ["prompt_tokens", "max_tokens", "temperature", "top_p", "presence_penalty
         "unique_word_ratio", "has_code_fence", "has_table", "tool_schema_chars"]
 
 TARGET = "out_len_full"
+MODEL_NAME = os.environ.get("STUDY_MODEL_NAME", "Qwen3-1.7B")
 
 
 def main():
@@ -117,7 +126,7 @@ def main():
 
     # ------------------------------------------------------------ 1. overview
     q = y.quantile([0.05, 0.25, 0.5, 0.75, 0.9, 0.95, 0.99])
-    L += ["# Goose × Qwen3-1.7B 输出长度研究", "",
+    L += [f"# Goose × {MODEL_NAME} 输出长度研究", "",
           f"- 样本数 **{len(df)}**，每条 agent 任务最多 "
           f"{int(df['max_turns'].max()) if 'max_turns' in df else 1} 轮"
           f"（`goose run --max-turns ... --no-session`）",

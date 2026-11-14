@@ -1,0 +1,59 @@
+[
+  {
+    "id": 1,
+    "actor": "marketing team",
+    "action": "measured",
+    "finding": "unexpected drop in sensor accuracy",
+    "context": [
+      "despite the budget reduction",
+      "the sample size was small"
+    ]
+  },
+  {
+    "id": 2,
+    "actor": "regional hospital",
+    "action": "predicted",
+    "finding": "change in the sampling procedure",
+    "context": [
+      "before the new policy took effect",
+      "citing a 48 percent difference from the baseline"
+    ]
+  },
+  {
+    "id": 3,
+    "actor": "software vendor",
+    "action": "reported",
+    "finding": "shift in customer preference",
+    "context": [
+      "during the third quarter"
+    ]
+  },
+  {
+    "id": 4,
+    "actor": "regional hospital",
+    "action": "noted",
+    "finding": "anomaly in the weekly figures",
+    "context": [
+      "after the upgrade last spring"
+    ]
+  },
+  {
+    "id": 5,
+    "actor": "analytics unit",
+    "action": "announced",
+    "finding": "reduction in maintenance downtime",
+    "context": [
+      "throughout the holiday season",
+      "the sample size was small"
+    ]
+  },
+  {
+    "id": 6,
+    "actor": "maintenance crew",
+    "action": "predicted",
+    "finding": "higher than expected energy use in the northern district",
+    "context": [
+      "citing a 118 percent difference from the baseline"
+    ]
+  }
+]

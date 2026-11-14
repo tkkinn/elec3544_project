@@ -78,7 +78,7 @@ def build_dataset(main_results_path="results/merged.jsonl",
                   ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Return (cleaned df, cleaning funnel table)."""
     main = dataio.load(results_path=main_results_path)
-    unc = dataio.load("data/prompts_uncapped.jsonl", uncapped_results_path)
+    unc, has_uncapped_data = load_uncapped(uncapped_results_path)
 
     # the re-run file can contain failed/duplicated attempts -> keep one good row
     unc = (unc.sort_values("out_len", ascending=False)
@@ -96,12 +96,14 @@ def build_dataset(main_results_path="results/merged.jsonl",
     ]
 
     n0 = len(df)
-    df = df.drop_duplicates("run_id")
+    df = df.drop_duplicates("run_id", keep="last")
     funnel.append({"step": "dedupe run_id", "n": len(df), "dropped": n0 - len(df)})
 
     n0 = len(df)
     df = df[df["censored_final"] == 0]
-    funnel.append({"step": "drop still censored @8192",
+    censor_step = ("drop still censored @8192" if has_uncapped_data else
+                   "drop censored (no uncapped reruns)")
+    funnel.append({"step": censor_step,
                    "n": len(df), "dropped": n0 - len(df)})
 
     n0 = len(df)
@@ -120,6 +122,18 @@ def build_dataset(main_results_path="results/merged.jsonl",
     df["system_ratio"] = df["system_chars"] / df["prompt_chars"].clip(lower=1)
     df["log_y"] = np.log1p(df["y"])
     return df, pd.DataFrame(funnel)
+
+
+def load_uncapped(results_path="results/uncapped.jsonl"):
+    prompts_path = "data/prompts_uncapped.jsonl"
+    if not (os.path.isfile(prompts_path) and os.path.isfile(results_path)):
+        warnings.warn(
+            "Uncapped rerun data is unavailable; censored main-run rows will "
+            "be excluded from training.",
+            RuntimeWarning,
+        )
+        return pd.DataFrame(columns=["run_id", "out_len", "truncated"]), False
+    return dataio.load(prompts_path, results_path), True
 
 
 CAT_COLS = [
@@ -268,9 +282,13 @@ def fig_cleaning(raw, df, funnel):
     ax = axes[1, 1]
     raw_plot = raw.copy()
     raw_plot["cap"] = raw_plot["request_params"].apply(
-        lambda d: d.get("max_tokens") if isinstance(d, dict) else np.nan)
-    data = [s["out_len"].values for _, s in raw_plot.groupby("cap")]
-    labels = [f"{int(k)}" for k, _ in raw_plot.groupby("cap")]
+        lambda d: ((d.get("max_tokens")
+                    if d.get("max_tokens") is not None
+                    else d.get("max_completion_tokens"))
+                   if isinstance(d, dict) else np.nan))
+    cap_groups = list(raw_plot.groupby("cap"))
+    data = [s["out_len"].values for _, s in cap_groups]
+    labels = [f"{int(k)}" for k, _ in cap_groups]
     bp = ax.boxplot(data, tick_labels=labels, patch_artist=True, showfliers=False)
     for p in bp["boxes"]:
         p.set_facecolor("#bee3f8")
@@ -598,9 +616,10 @@ def main():
     pca_meta = diag.named_steps["pca"]
     cov_tbl = cv.round(3).to_markdown()
     hold_tbl = hold.round(3).to_markdown(index=False)
-    unc = dataio.load("data/prompts_uncapped.jsonl", "results/uncapped.jsonl")
-    still_censored = int(funnel.loc[
-        funnel["step"] == "drop still censored @8192", "dropped"].iloc[0])
+    unc, has_uncapped_data = load_uncapped()
+    censor_drops = funnel.loc[
+        funnel["step"].str.contains("censored", regex=False), "dropped"]
+    still_censored = int(censor_drops.iloc[0])
     thinking_values = set(df["thinking"].dropna().unique())
     thinking_note = (
         "本轮数据统一使用 thinking=on，无法从该数据估计 on/off 配置差异。"
@@ -613,9 +632,13 @@ def main():
         "## 1. 目标与数据清洗", "",
         "- 预测目标：每条 Agent 任务所有请求的 **累计 `total_tokens - prompt_tokens`**"
         "（包含 thinking token）；建模时取 `log1p`，指标换算回原始 token 尺度。",
-        f"- 截断处理：主实验中 {int(raw['truncated'].sum())} 条任务有请求命中"
-        f"`max_tokens`，使用 {len(unc)} 条 8192 上限重跑结果修正；"
-        f"重跑后仍被截断的 {still_censored} 条直接剔除。",
+        (f"- 截断处理：主实验中 {int(raw['truncated'].sum())} 条任务有请求命中"
+         f"`max_tokens`，使用 {len(unc)} 条逐级提高输出上限的重跑结果修正；"
+         f"最高上限后仍被截断的 {still_censored} 条直接剔除。"
+         if has_uncapped_data else
+         f"- 截断处理：主实验中 {int(raw['truncated'].sum())} 条任务有请求命中"
+         f"`max_tokens`；没有匹配的 uncapped 重跑数据，故排除这 "
+         f"{still_censored} 条截断样本，只用未截断观测训练。"),
         "- `max_tokens` **不作为特征**（它是机械上限，不是内容驱动因素），"
         "避免模型学到“输出=上限”的捷径。", "",
         funnel.to_markdown(index=False), "",

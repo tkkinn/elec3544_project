@@ -61,6 +61,13 @@ def load(design_path="data/prompts.jsonl", results_path="results/merged.jsonl",
     res = pd.DataFrame(rows)
     if require_ok and "ok" in res:
         res = res[res["ok"] == True]  # noqa: E712
+    usage_cols = [
+        col for col in ("total_tokens", "tokens_ex_input", "completion_tokens")
+        if col in res
+    ]
+    if require_ok and "prompt_tokens" in res and usage_cols:
+        has_output_usage = res[usage_cols].notna().any(axis=1)
+        res = res[res["prompt_tokens"].notna() & has_output_usage]
     df = design.merge(res, left_on="id", right_on="run_id", how="inner")
     feats = df["prompt"].apply(text_feats).apply(pd.Series)
     df = pd.concat([df.reset_index(drop=True), feats], axis=1)

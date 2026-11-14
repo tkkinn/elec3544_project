@@ -1,0 +1,14 @@
+task,v2 (HistGBM),MLP-q50
+qa,473.23,510.76
+code_explain,526.45,556.98
+summarize,585.48,615.12
+creative,644.18,686.87
+plan,784.04,847.87
+rewrite,835.98,900.33
+translate,912.16,970.38
+classify,984.12,1027.24
+code_generate,1031.9,1058.29
+code_fix,995.0,1085.91
+extract_json,1058.9,1143.77
+math,1231.02,1338.5
+data_analysis,1426.59,1508.85

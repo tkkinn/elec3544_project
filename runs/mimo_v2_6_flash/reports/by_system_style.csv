@@ -1,0 +1,4 @@
+system_style,n,mean,median,std,p90,ci_low,ci_high,trunc_frac
+custom_long,1288,714.0,557.0,530.7,1364.3,688.4,739.0,0.6
+goose_default,2784,695.5,553.0,528.2,1380.5,675.5,715.9,0.6
+custom_short,1326,650.4,524.0,495.0,1159.5,625.6,674.3,0.5

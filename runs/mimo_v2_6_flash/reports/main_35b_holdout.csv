@@ -1,0 +1,2 @@
+source_ref,source_sha,dataset,raw_runs,clean_runs,holdout_n,target_mean,target_median,feature_set,MAE,MedAE,logMAE,within_2x,R2_log,Spearman
+origin/main,c3af3783a4b994948cc779c313d1a1d5daaa3a95,Qwen3.6-35B-A3B bench-eval v2 agent traces,5692,5442,1089,2368.3019110621094,1221.0,v2 shared features (without tokenizer token counts),1138.185429673719,398.15522321091953,0.49122260878736357,0.7640036730945822,0.5619695007701527,0.7291020577456718

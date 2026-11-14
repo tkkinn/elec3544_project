@@ -1,0 +1,4 @@
+instruction_style,n,mean,median,std,p90,ci_low,ci_high,trunc_frac
+question,1348,715.0,561.5,538.0,1435.8,687.4,744.2,0.6
+imperative,3246,681.8,550.0,514.4,1225.5,663.5,700.4,0.5
+implicit,804,673.4,523.5,519.1,1215.0,639.3,713.2,0.6

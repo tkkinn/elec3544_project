@@ -21,8 +21,15 @@ def main():
     a = ap.parse_args()
 
     design = {json.loads(l)["id"]: json.loads(l) for l in open(a.design, encoding="utf-8")}
-    rows = [json.loads(l) for l in open(a.results, encoding="utf-8")]
-    cens = [r["run_id"] for r in rows if r.get("finish_reason") == "length"]
+    latest = {}
+    with open(a.results, encoding="utf-8") as f:
+        for line in f:
+            row = json.loads(line)
+            run_id = row.get("run_id")
+            if run_id is not None:
+                latest[run_id] = row
+    cens = [run_id for run_id, row in latest.items()
+            if row.get("finish_reason") == "length"]
 
     os.makedirs(os.path.dirname(a.out), exist_ok=True)
     n = 0

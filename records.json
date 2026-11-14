@@ -1,0 +1,50 @@
+[
+  {
+    "actor": "software vendor",
+    "action": "predicted",
+    "trend": "gap in the reporting pipeline",
+    "context": "throughout the holiday season",
+    "value": 240,
+    "unit": "units"
+  },
+  {
+    "actor": "supplier",
+    "action": "flagged",
+    "trend": "gap in the reporting pipeline",
+    "context": "as part of the routine audit",
+    "value": 240,
+    "unit": "percent difference from the baseline"
+  },
+  {
+    "actor": "logistics partner",
+    "action": "flagged",
+    "trend": "steady increase in throughput",
+    "context": "despite the budget reduction",
+    "value": 19.5,
+    "unit": "units"
+  },
+  {
+    "actor": "logistics partner",
+    "action": "measured",
+    "trend": "reduction in maintenance downtime",
+    "context": "in the northern district",
+    "value": null,
+    "unit": null
+  },
+  {
+    "actor": "maintenance crew",
+    "action": "observed",
+    "trend": "minor delay in the delivery schedule",
+    "context": "despite the budget reduction",
+    "value": null,
+    "unit": null
+  },
+  {
+    "actor": "city council",
+    "action": "predicted",
+    "trend": "minor delay in the delivery schedule",
+    "context": "before the new policy took effect",
+    "value": null,
+    "unit": null
+  }
+]

@@ -106,7 +106,7 @@ def run_one(item, worker, port, logpath, args, offsets):
         "GOOSE_CLI_SHOW_COST": "0",
         "RUST_LOG": "error",
     })
-    # Qwen3 thinking soft switch
+    # Preserve the dataset's thinking mode for the model gateway.
     env.setdefault("GOOSE_THINKING", item["thinking"])
 
     post_meta(port, item, args.inline_self_assessment)
@@ -125,19 +125,24 @@ def run_one(item, worker, port, logpath, args, offsets):
 
     # collect proxy records for this run id
     recs = []
-    try:
-        with open(logpath, "r", encoding="utf-8") as f:
-            f.seek(offsets.get(logpath, 0))
-            for line in f:
-                try:
-                    o = json.loads(line)
-                except Exception:
-                    continue
-                if o.get("run_id") == item["id"]:
-                    recs.append(o)
-            offsets[logpath] = f.tell()
-    except FileNotFoundError:
-        pass
+    log_deadline = time.monotonic() + 3
+    while True:
+        try:
+            with open(logpath, "r", encoding="utf-8") as f:
+                f.seek(offsets.get(logpath, 0))
+                for line in f:
+                    try:
+                        o = json.loads(line)
+                    except json.JSONDecodeError:
+                        continue
+                    if o.get("run_id") == item["id"]:
+                        recs.append(o)
+                offsets[logpath] = f.tell()
+        except FileNotFoundError:
+            pass
+        if recs or time.monotonic() >= log_deadline:
+            break
+        time.sleep(0.1)
 
     if not recs:
         return {"run_id": item["id"], "ok": False, "error": err or "no proxy record",
@@ -204,8 +209,9 @@ def run_one(item, worker, port, logpath, args, offsets):
             (rec["d_inline_parse"] for rec in recs
              if rec.get("inline_self_assessment")), None),
         "request_params": {k: used["request"].get(k) for k in
-                           ("temperature", "top_p", "max_tokens", "presence_penalty",
-                            "stream", "chat_template_kwargs", "extra_body")},
+                           ("temperature", "top_p", "max_tokens",
+                            "max_completion_tokens", "presence_penalty",
+                            "stream", "chat_template_kwargs", "thinking")},
         "rendered_messages": msgs,
         "t_request": used.get("t0"),
     }
@@ -223,6 +229,11 @@ def worker(wid, work_q, args, results_lock, out_f, done_ids, offsets):
             row = run_one(item, wid, port, logpath, args, offsets)
         except Exception as e:  # noqa: BLE001
             row = {"run_id": item["id"], "ok": False, "error": f"exception: {e}"}
+        if args.require_ok and row.get("ok") and (
+                row.get("prompt_tokens") is None
+                or row.get("tokens_ex_input") is None):
+            row["ok"] = False
+            row["error"] = "missing token usage"
         with results_lock:
             out_f.write(json.dumps(row, ensure_ascii=False) + "\n")
             out_f.flush()
@@ -269,7 +280,11 @@ def main():
                 o = json.loads(l)
             except Exception:
                 continue
-            if o.get("ok") or not args.require_ok:
+            has_usage = (
+                o.get("prompt_tokens") is not None
+                and o.get("tokens_ex_input") is not None
+            )
+            if not args.require_ok or (o.get("ok") and has_usage):
                 done_ids.add(o["run_id"])
                 ok_rows[o["run_id"]] = o
     todo = [i for i in items if i["id"] not in done_ids]

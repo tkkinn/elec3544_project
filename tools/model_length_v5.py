@@ -423,6 +423,9 @@ def main():
     print(f"\nbest overall: {best} ({res.loc[best, 'MAE']:.1f}) | "
           f"best neural: {best_nn} ({res.loc[best_nn, 'MAE']:.1f})")
 
+    interval_kind = ("point predictions repeated across quantiles"
+                     if best_nn in ("MLP-MSE", "MLP-q50")
+                     else "model-produced quantile estimates")
     emp, cov, iv = fig_calibration(ylog, oof_log[best_nn])
     iv.round(4).to_csv(os.path.join(DST, "interval_coverage.csv"), index=False)
 
@@ -477,22 +480,21 @@ def main():
         f"- 总体最好的是 **{best}**（MAE {b.MAE:.1f}）；神经网络里最好的是 "
         f"**{best_nn}**（MAE {bn.MAE:.1f}），比树基线差 "
         f"{100 * (bn.MAE / v2r.MAE - 1):+.1f}%。",
-        f"- 四个网络变体的差异比架构本身更大："
-        f"MLP-MSE {arch.loc['MLP-MSE', 'MAE']:.1f} → MLP-q50 "
-        f"{arch.loc['MLP-q50', 'MAE']:.1f} → MDN {bn.MAE:.1f}。"
-        "同样的网络，只换损失/输出头就差了 "
-        f"{arch.loc['MLP-MSE', 'MAE'] - bn.MAE:.0f} token。",
+        f"- 同一 MLP 架构下，q50 相比 MSE 的 MAE 变化为 "
+        f"{arch.loc['MLP-q50', 'MAE'] - arch.loc['MLP-MSE', 'MAE']:+.1f} "
+        f"token；独立的 MDN-k3 MAE 为 {arch.loc['MDN-k3', 'MAE']:.1f}。",
         "- KNN 在 73 维稀疏（one-hot）空间中几乎失效（MAE "
         f"{res.loc['KNN-50', 'MAE']:.0f}），说明这个问题的信号不在局部邻域里。",
         "",
         "## 3. 神经网络的分位数能力", "",
-        f"`{best_nn}` 直接输出分布（3 个高斯的混合），可读任意分位数：", "",
+        f"`{best_nn}` 的区间计算使用 {interval_kind}：", "",
         iv.round(4).to_markdown(index=False), "",
         f"- 名义 80% 区间实测覆盖 "
         f"{iv.coverage_raw.iloc[0]:.1%}、名义 50% 为 {iv.coverage_raw.iloc[1]:.1%}，"
-        "几乎不需要 CQR 后处理（v2 的 HistGBM 分位数原始覆盖只有 64%，必须靠 CQR 拉回）。",
+        f"CQR 后覆盖分别为 {iv.coverage_cqr.iloc[0]:.1%} 和 "
+        f"{iv.coverage_cqr.iloc[1]:.1%}。",
         f"- 名义 80% 区间平均宽度为 {iv.width_raw.iloc[0]:.0f} token；"
-        "属于「校准但不锐利」——它真的把长尾的不确定性算了进去。", "",
+        f"CQR 后为 {iv.width_cqr.iloc[0]:.0f} token。", "",
         "## 4. 分任务", "",
         gtask.round(2).to_markdown(), "",
         "## 5. 分组", "",
@@ -502,13 +504,12 @@ def main():
         f"{bn.MAE:.0f}，仍不如 v2 的 HistGBM {v2r.MAE:.0f}**。"
         "这与表格数据的普遍经验一致——中等规模、特征异质的结构化数据上，"
         "梯度提升树仍然比 MLP 强。",
-        "- 但网络内部的对比很有信息量：**损失函数比结构重要**。"
-        f"同一个 MLP，MSE {arch.loc['MLP-MSE', 'MAE']:.0f} → pinball "
-        f"{arch.loc['MLP-q50', 'MAE']:.0f} → 混合密度 {bn.MAE:.0f}。",
-        "- MDN 真正的价值不是点预测，而是**输出完整分布**，且原生校准良好"
-        "（80% 区间实测 79.1%，不需要 CQR）：适合直接从分布里读预算分位数。",
-        "- 但与 v2 的 CQR 区间（667 token）相比，MDN 的 80% 区间宽达 "
-        f"{iv.width_raw.iloc[0]:.0f} token——校准不等于锐利，预算场景下 v2 仍然更实用。",
+        f"- 同一 MLP 架构下，MSE MAE {arch.loc['MLP-MSE', 'MAE']:.0f}，"
+        f"q50 MAE {arch.loc['MLP-q50', 'MAE']:.0f}；独立的 MDN-k3 MAE "
+        f"{arch.loc['MDN-k3', 'MAE']:.0f}。这些替代方案均未超过 v2。",
+        f"- 对最佳神经网络的 80% 区间，CQR 后覆盖为 "
+        f"{iv.coverage_cqr.iloc[0]:.1%}、平均宽度为 "
+        f"{iv.width_cqr.iloc[0]:.0f} token；宽度/覆盖权衡见上表。",
         "- 与 v4 的结论一致：特征信息量已到顶，换拟合方法只能在 "
         f"{bn.MAE:.0f}–{arch['MAE'].max():.0f} 之间波动。",
         "",

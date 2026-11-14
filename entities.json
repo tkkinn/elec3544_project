@@ -1,0 +1,858 @@
+[
+  {
+    "id": 1,
+    "actor": "The maintenance crew",
+    "action": "reported",
+    "finding": "an anomaly in the weekly figures",
+    "context": "before the new policy took effect",
+    "measurement": {"type": "percent_difference", "value": 7, "unit": "percent", "reference": "baseline"}
+  },
+  {
+    "id": 2,
+    "actor": "The maintenance crew",
+    "action": "observed",
+    "finding": "higher than expected energy use",
+    "context": "after the upgrade last spring",
+    "measurement": {"type": "caveat", "value": "small sample size", "unit": null, "reference": null}
+  },
+  {
+    "id": 3,
+    "actor": "The software vendor",
+    "action": "noted",
+    "finding": "improved response times",
+    "context": "as part of the routine audit",
+    "measurement": null
+  },
+  {
+    "id": 4,
+    "actor": "The marketing team",
+    "action": "measured",
+    "finding": "higher than expected energy use",
+    "context": "as part of the routine audit",
+    "measurement": {"type": "caveat", "value": "small sample size", "unit": null, "reference": null}
+  },
+  {
+    "id": 5,
+    "actor": "The analytics unit",
+    "action": "observed",
+    "finding": "a reduction in maintenance downtime",
+    "context": "in the northern district",
+    "measurement": {"type": "percent_difference", "value": 2.4, "unit": "percent", "reference": "baseline"}
+  },
+  {
+    "id": 6,
+    "actor": "A regional hospital",
+    "action": "documented",
+    "finding": "an unexpected drop in sensor accuracy",
+    "context": "while the pilot programme was running",
+    "measurement": {"type": "caveat", "value": "small sample size", "unit": null, "reference": null}
+  },
+  {
+    "id": 7,
+    "actor": "The finance office",
+    "action": "confirmed",
+    "finding": "an anomaly in the weekly figures",
+    "context": "compared with the same period a year earlier",
+    "measurement": {"type": "percent_difference", "value": 2.4, "unit": "percent", "reference": "baseline"}
+  },
+  {
+    "id": 8,
+    "actor": "The software vendor",
+    "action": "estimated",
+    "finding": "a steady increase in throughput",
+    "context": "as part of the routine audit",
+    "measurement": {"type": "percent_difference", "value": 2.4, "unit": "percent", "reference": "baseline"}
+  },
+  {
+    "id": 9,
+    "actor": "The maintenance crew",
+    "action": "noted",
+    "finding": "improved response times",
+    "context": "after the upgrade last spring",
+    "measurement": {"type": "percent_difference", "value": 19.5, "unit": "percent", "reference": "baseline"}
+  },
+  {
+    "id": 10,
+    "actor": "Our supplier",
+    "action": "estimated",
+    "finding": "a gap in the reporting pipeline",
+    "context": "compared with the same period a year earlier",
+    "measurement": {"type": "percent_difference", "value": 3.7, "unit": "percent", "reference": "baseline"}
+  },
+  {
+    "id": 11,
+    "actor": "A regional hospital",
+    "action": "confirmed",
+    "finding": "an unexpected drop in sensor accuracy",
+    "context": "across all three sites",
+    "measurement": {"type": "percent_difference", "value": 63, "unit": "percent", "reference": "baseline"}
+  },
+  {
+    "id": 12,
+    "actor": "The engineering department",
+    "action": "reported",
+    "finding": "a gap in the reporting pipeline",
+    "context": "before the new policy took effect",
+    "measurement": {"type": "percent_difference", "value": 7, "unit": "percent", "reference": "baseline"}
+  },
+  {
+    "id": 13,
+    "actor": "The city council",
+    "action": "observed",
+    "finding": "a shift in customer preference",
+    "context": "in the northern district",
+    "measurement": {"type": "percent_difference", "value": 12, "unit": "percent", "reference": "baseline"}
+  },
+  {
+    "id": 14,
+    "actor": "The maintenance crew",
+    "action": "reported",
+    "finding": "a steady increase in throughput",
+    "context": "after the upgrade last spring",
+    "measurement": {"type": "percent_difference", "value": 7, "unit": "percent", "reference": "baseline"}
+  },
+  {
+    "id": 15,
+    "actor": "The software vendor",
+    "action": "observed",
+    "finding": "a change in the sampling procedure",
+    "context": "after the upgrade last spring",
+    "measurement": {"type": "recorded_value", "value": 3.7, "unit": "units", "reference": null}
+  },
+  {
+    "id": 16,
+    "actor": "The logistics partner",
+    "action": "reported",
+    "finding": "a change in the sampling procedure",
+    "context": "after the upgrade last spring",
+    "measurement": {"type": "percent_difference", "value": 48, "unit": "percent", "reference": "baseline"}
+  },
+  {
+    "id": 17,
+    "actor": "The software vendor",
+    "action": "noted",
+    "finding": "a change in the sampling procedure",
+    "context": "throughout the holiday season",
+    "measurement": {"type": "caveat", "value": "small sample size", "unit": null, "reference": null}
+  },
+  {
+    "id": 18,
+    "actor": "The operations team",
+    "action": "documented",
+    "finding": "a reduction in maintenance downtime",
+    "context": "throughout the holiday season",
+    "measurement": null
+  },
+  {
+    "id": 19,
+    "actor": "The finance office",
+    "action": "estimated",
+    "finding": "higher than expected energy use",
+    "context": "across all three sites",
+    "measurement": {"type": "caveat", "value": "small sample size", "unit": null, "reference": null}
+  },
+  {
+    "id": 20,
+    "actor": "The finance office",
+    "action": "estimated",
+    "finding": "higher than expected energy use",
+    "context": "as part of the routine audit",
+    "measurement": {"type": "percent_difference", "value": 19.5, "unit": "percent", "reference": "baseline"}
+  },
+  {
+    "id": 21,
+    "actor": "The analytics unit",
+    "action": "documented",
+    "finding": "a shift in customer preference",
+    "context": "before the new policy took effect",
+    "measurement": {"type": "percent_difference", "value": 240, "unit": "percent", "reference": "baseline"}
+  },
+  {
+    "id": 22,
+    "actor": "The engineering department",
+    "action": "estimated",
+    "finding": "a change in the sampling procedure",
+    "context": "during the third quarter",
+    "measurement": {"type": "percent_difference", "value": 0.9, "unit": "percent", "reference": "baseline"}
+  },
+  {
+    "id": 23,
+    "actor": "A regional hospital",
+    "action": "confirmed",
+    "finding": "an anomaly in the weekly figures",
+    "context": "during the third quarter",
+    "measurement": null
+  },
+  {
+    "id": 24,
+    "actor": "The field survey crew",
+    "action": "noted",
+    "finding": "a gap in the reporting pipeline",
+    "context": "in the northern district",
+    "measurement": null
+  },
+  {
+    "id": 25,
+    "actor": "The operations team",
+    "action": "noted",
+    "finding": "a gap in the reporting pipeline",
+    "context": "after the upgrade last spring",
+    "measurement": {"type": "recorded_value", "value": 118, "unit": "units", "reference": null}
+  },
+  {
+    "id": 26,
+    "actor": "The finance office",
+    "action": "measured",
+    "finding": "improved response times",
+    "context": "after the upgrade last spring",
+    "measurement": {"type": "percent_difference", "value": 240, "unit": "percent", "reference": "baseline"}
+  },
+  {
+    "id": 27,
+    "actor": "The marketing team",
+    "action": "reported",
+    "finding": "a change in the sampling procedure",
+    "context": "while the pilot programme was running",
+    "measurement": null
+  },
+  {
+    "id": 28,
+    "actor": "The software vendor",
+    "action": "flagged",
+    "finding": "a gap in the reporting pipeline",
+    "context": "compared with the same period a year earlier",
+    "measurement": {"type": "caveat", "value": "small sample size", "unit": null, "reference": null}
+  },
+  {
+    "id": 29,
+    "actor": "The logistics partner",
+    "action": "noted",
+    "finding": "a shift in customer preference",
+    "context": "after the upgrade last spring",
+    "measurement": {"type": "recorded_value", "value": 118, "unit": "units", "reference": null}
+  },
+  {
+    "id": 30,
+    "actor": "The operations team",
+    "action": "predicted",
+    "finding": "a steady increase in throughput",
+    "context": "throughout the holiday season",
+    "measurement": {"type": "percent_difference", "value": 12, "unit": "percent", "reference": "baseline"}
+  },
+  {
+    "id": 31,
+    "actor": "The engineering department",
+    "action": "announced",
+    "finding": "higher than expected energy use",
+    "context": "compared with the same period a year earlier",
+    "measurement": {"type": "percent_difference", "value": 12, "unit": "percent", "reference": "baseline"}
+  },
+  {
+    "id": 32,
+    "actor": "The software vendor",
+    "action": "estimated",
+    "finding": "an unexpected drop in sensor accuracy",
+    "context": "throughout the holiday season",
+    "measurement": {"type": "recorded_value", "value": 19.5, "unit": "units", "reference": null}
+  },
+  {
+    "id": 33,
+    "actor": "A regional hospital",
+    "action": "reported",
+    "finding": "a shift in customer preference",
+    "context": "across all three sites",
+    "measurement": null
+  },
+  {
+    "id": 34,
+    "actor": "The climate observatory",
+    "action": "announced",
+    "finding": "an anomaly in the weekly figures",
+    "context": "compared with the same period a year earlier",
+    "measurement": {"type": "percent_difference", "value": 63, "unit": "percent", "reference": "baseline"}
+  },
+  {
+    "id": 35,
+    "actor": "The city council",
+    "action": "observed",
+    "finding": "a gap in the reporting pipeline",
+    "context": "across all three sites",
+    "measurement": {"type": "percent_difference", "value": 19.5, "unit": "percent", "reference": "baseline"}
+  },
+  {
+    "id": 36,
+    "actor": "The software vendor",
+    "action": "confirmed",
+    "finding": "a change in the sampling procedure",
+    "context": "during the third quarter",
+    "measurement": {"type": "recorded_value", "value": 7, "unit": "units", "reference": null}
+  },
+  {
+    "id": 37,
+    "actor": "The research group",
+    "action": "predicted",
+    "finding": "a shift in customer preference",
+    "context": "before the new policy took effect",
+    "measurement": {"type": "percent_difference", "value": 0.9, "unit": "percent", "reference": "baseline"}
+  },
+  {
+    "id": 38,
+    "actor": "The software vendor",
+    "action": "announced",
+    "finding": "a steady increase in throughput",
+    "context": "across all three sites",
+    "measurement": {"type": "caveat", "value": "small sample size", "unit": null, "reference": null}
+  },
+  {
+    "id": 39,
+    "actor": "The marketing team",
+    "action": "announced",
+    "finding": "an unexpected drop in sensor accuracy",
+    "context": "before the new policy took effect",
+    "measurement": {"type": "percent_difference", "value": 12, "unit": "percent", "reference": "baseline"}
+  },
+  {
+    "id": 40,
+    "actor": "The analytics unit",
+    "action": "observed",
+    "finding": "a reduction in maintenance downtime",
+    "context": "while the pilot programme was running",
+    "measurement": {"type": "recorded_value", "value": 0.9, "unit": "units", "reference": null}
+  },
+  {
+    "id": 41,
+    "actor": "Our supplier",
+    "action": "measured",
+    "finding": "a steady increase in throughput",
+    "context": "in the northern district",
+    "measurement": {"type": "recorded_value", "value": 3.7, "unit": "units", "reference": null}
+  },
+  {
+    "id": 42,
+    "actor": "The maintenance crew",
+    "action": "announced",
+    "finding": "an unexpected drop in sensor accuracy",
+    "context": "as part of the routine audit",
+    "measurement": {"type": "recorded_value", "value": 19.5, "unit": "units", "reference": null}
+  },
+  {
+    "id": 43,
+    "actor": "Our supplier",
+    "action": "observed",
+    "finding": "a minor delay in the delivery schedule",
+    "context": "in the northern district",
+    "measurement": {"type": "caveat", "value": "small sample size", "unit": null, "reference": null}
+  },
+  {
+    "id": 44,
+    "actor": "The research group",
+    "action": "measured",
+    "finding": "a minor delay in the delivery schedule",
+    "context": "while the pilot programme was running",
+    "measurement": null
+  },
+  {
+    "id": 45,
+    "actor": "The engineering department",
+    "action": "reported",
+    "finding": "an anomaly in the weekly figures",
+    "context": "across all three sites",
+    "measurement": {"type": "caveat", "value": "small sample size", "unit": null, "reference": null}
+  },
+  {
+    "id": 46,
+    "actor": "A mid-sized retailer",
+    "action": "noted",
+    "finding": "an anomaly in the weekly figures",
+    "context": "during the third quarter",
+    "measurement": {"type": "percent_difference", "value": 63, "unit": "percent", "reference": "baseline"}
+  },
+  {
+    "id": 47,
+    "actor": "Our supplier",
+    "action": "predicted",
+    "finding": "a shift in customer preference",
+    "context": "while the pilot programme was running",
+    "measurement": null
+  },
+  {
+    "id": 48,
+    "actor": "The logistics partner",
+    "action": "noted",
+    "finding": "an unexpected drop in sensor accuracy",
+    "context": "as part of the routine audit",
+    "measurement": null
+  },
+  {
+    "id": 49,
+    "actor": "The city council",
+    "action": "noted",
+    "finding": "an unexpected drop in sensor accuracy",
+    "context": "throughout the holiday season",
+    "measurement": null
+  },
+  {
+    "id": 50,
+    "actor": "The field survey crew",
+    "action": "confirmed",
+    "finding": "a steady increase in throughput",
+    "context": "despite the budget reduction",
+    "measurement": {"type": "percent_difference", "value": 118, "unit": "percent", "reference": "baseline"}
+  },
+  {
+    "id": 51,
+    "actor": "The software vendor",
+    "action": "estimated",
+    "finding": "a reduction in maintenance downtime",
+    "context": "in the northern district",
+    "measurement": {"type": "caveat", "value": "small sample size", "unit": null, "reference": null}
+  },
+  {
+    "id": 52,
+    "actor": "The field survey crew",
+    "action": "confirmed",
+    "finding": "a shift in customer preference",
+    "context": "across all three sites",
+    "measurement": {"type": "recorded_value", "value": 63, "unit": "units", "reference": null}
+  },
+  {
+    "id": 53,
+    "actor": "The operations team",
+    "action": "flagged",
+    "finding": "a steady increase in throughput",
+    "context": "while the pilot programme was running",
+    "measurement": null
+  },
+  {
+    "id": 54,
+    "actor": "The city council",
+    "action": "estimated",
+    "finding": "a shift in customer preference",
+    "context": "in the northern district",
+    "measurement": null
+  },
+  {
+    "id": 55,
+    "actor": "A regional hospital",
+    "action": "confirmed",
+    "finding": "a change in the sampling procedure",
+    "context": "despite the budget reduction",
+    "measurement": null
+  },
+  {
+    "id": 56,
+    "actor": "The city council",
+    "action": "documented",
+    "finding": "improved response times",
+    "context": "as part of the routine audit",
+    "measurement": {"type": "percent_difference", "value": 12, "unit": "percent", "reference": "baseline"}
+  },
+  {
+    "id": 57,
+    "actor": "A mid-sized retailer",
+    "action": "estimated",
+    "finding": "an anomaly in the weekly figures",
+    "context": "while the pilot programme was running",
+    "measurement": null
+  },
+  {
+    "id": 58,
+    "actor": "The logistics partner",
+    "action": "measured",
+    "finding": "an unexpected drop in sensor accuracy",
+    "context": "in the northern district",
+    "measurement": {"type": "percent_difference", "value": 63, "unit": "percent", "reference": "baseline"}
+  },
+  {
+    "id": 59,
+    "actor": "The engineering department",
+    "action": "flagged",
+    "finding": "a minor delay in the delivery schedule",
+    "context": "in the northern district",
+    "measurement": null
+  },
+  {
+    "id": 60,
+    "actor": "A mid-sized retailer",
+    "action": "documented",
+    "finding": "improved response times",
+    "context": "while the pilot programme was running",
+    "measurement": null
+  },
+  {
+    "id": 61,
+    "actor": "The analytics unit",
+    "action": "documented",
+    "finding": "a gap in the reporting pipeline",
+    "context": "across all three sites",
+    "measurement": {"type": "recorded_value", "value": 2.4, "unit": "units", "reference": null}
+  },
+  {
+    "id": 62,
+    "actor": "The finance office",
+    "action": "observed",
+    "finding": "a reduction in maintenance downtime",
+    "context": "before the new policy took effect",
+    "measurement": null
+  },
+  {
+    "id": 63,
+    "actor": "A regional hospital",
+    "action": "noted",
+    "finding": "a reduction in maintenance downtime",
+    "context": "throughout the holiday season",
+    "measurement": null
+  },
+  {
+    "id": 64,
+    "actor": "A mid-sized retailer",
+    "action": "predicted",
+    "finding": "a minor delay in the delivery schedule",
+    "context": "during the third quarter",
+    "measurement": {"type": "recorded_value", "value": 19.5, "unit": "units", "reference": null}
+  },
+  {
+    "id": 65,
+    "actor": "The operations team",
+    "action": "predicted",
+    "finding": "a shift in customer preference",
+    "context": "as part of the routine audit",
+    "measurement": {"type": "percent_difference", "value": 63, "unit": "percent", "reference": "baseline"}
+  },
+  {
+    "id": 66,
+    "actor": "The climate observatory",
+    "action": "predicted",
+    "finding": "a steady increase in throughput",
+    "context": "in the northern district",
+    "measurement": {"type": "recorded_value", "value": 240, "unit": "units", "reference": null}
+  },
+  {
+    "id": 67,
+    "actor": "The climate observatory",
+    "action": "noted",
+    "finding": "a change in the sampling procedure",
+    "context": "while the pilot programme was running",
+    "measurement": {"type": "percent_difference", "value": 3.7, "unit": "percent", "reference": "baseline"}
+  },
+  {
+    "id": 68,
+    "actor": "The logistics partner",
+    "action": "measured",
+    "finding": "improved response times",
+    "context": "before the new policy took effect",
+    "measurement": {"type": "percent_difference", "value": 63, "unit": "percent", "reference": "baseline"}
+  },
+  {
+    "id": 69,
+    "actor": "The engineering department",
+    "action": "measured",
+    "finding": "a minor delay in the delivery schedule",
+    "context": "throughout the holiday season",
+    "measurement": {"type": "recorded_value", "value": 48, "unit": "units", "reference": null}
+  },
+  {
+    "id": 70,
+    "actor": "The operations team",
+    "action": "estimated",
+    "finding": "a steady increase in throughput",
+    "context": "despite the budget reduction",
+    "measurement": {"type": "recorded_value", "value": 48, "unit": "units", "reference": null}
+  },
+  {
+    "id": 71,
+    "actor": "The field survey crew",
+    "action": "reported",
+    "finding": "a shift in customer preference",
+    "context": "before the new policy took effect",
+    "measurement": null
+  },
+  {
+    "id": 72,
+    "actor": "The finance office",
+    "action": "measured",
+    "finding": "an unexpected drop in sensor accuracy",
+    "context": "after the upgrade last spring",
+    "measurement": {"type": "recorded_value", "value": 63, "unit": "units", "reference": null}
+  },
+  {
+    "id": 73,
+    "actor": "The city council",
+    "action": "predicted",
+    "finding": "an unexpected drop in sensor accuracy",
+    "context": "after the upgrade last spring",
+    "measurement": null
+  },
+  {
+    "id": 74,
+    "actor": "The city council",
+    "action": "observed",
+    "finding": "a gap in the reporting pipeline",
+    "context": "in the northern district",
+    "measurement": {"type": "percent_difference", "value": 118, "unit": "percent", "reference": "baseline"}
+  },
+  {
+    "id": 75,
+    "actor": "The analytics unit",
+    "action": "measured",
+    "finding": "a minor delay in the delivery schedule",
+    "context": "after the upgrade last spring",
+    "measurement": {"type": "recorded_value", "value": 3.7, "unit": "units", "reference": null}
+  },
+  {
+    "id": 76,
+    "actor": "The marketing team",
+    "action": "reported",
+    "finding": "an anomaly in the weekly figures",
+    "context": "after the upgrade last spring",
+    "measurement": {"type": "percent_difference", "value": 19.5, "unit": "percent", "reference": "baseline"}
+  },
+  {
+    "id": 77,
+    "actor": "The maintenance crew",
+    "action": "announced",
+    "finding": "an unexpected drop in sensor accuracy",
+    "context": "despite the budget reduction",
+    "measurement": {"type": "percent_difference", "value": 118, "unit": "percent", "reference": "baseline"}
+  },
+  {
+    "id": 78,
+    "actor": "The operations team",
+    "action": "predicted",
+    "finding": "a reduction in maintenance downtime",
+    "context": "compared with the same period a year earlier",
+    "measurement": {"type": "caveat", "value": "small sample size", "unit": null, "reference": null}
+  },
+  {
+    "id": 79,
+    "actor": "The engineering department",
+    "action": "estimated",
+    "finding": "a minor delay in the delivery schedule",
+    "context": "throughout the holiday season",
+    "measurement": null
+  },
+  {
+    "id": 80,
+    "actor": "The field survey crew",
+    "action": "reported",
+    "finding": "higher than expected energy use",
+    "context": "in the northern district",
+    "measurement": {"type": "caveat", "value": "small sample size", "unit": null, "reference": null}
+  },
+  {
+    "id": 81,
+    "actor": "The climate observatory",
+    "action": "confirmed",
+    "finding": "a steady increase in throughput",
+    "context": "while the pilot programme was running",
+    "measurement": {"type": "percent_difference", "value": 118, "unit": "percent", "reference": "baseline"}
+  },
+  {
+    "id": 82,
+    "actor": "The operations team",
+    "action": "announced",
+    "finding": "an anomaly in the weekly figures",
+    "context": "despite the budget reduction",
+    "measurement": {"type": "percent_difference", "value": 12, "unit": "percent", "reference": "baseline"}
+  },
+  {
+    "id": 83,
+    "actor": "The city council",
+    "action": "estimated",
+    "finding": "a steady increase in throughput",
+    "context": "as part of the routine audit",
+    "measurement": {"type": "recorded_value", "value": 0.9, "unit": "units", "reference": null}
+  },
+  {
+    "id": 84,
+    "actor": "The climate observatory",
+    "action": "reported",
+    "finding": "a gap in the reporting pipeline",
+    "context": "before the new policy took effect",
+    "measurement": {"type": "caveat", "value": "small sample size", "unit": null, "reference": null}
+  },
+  {
+    "id": 85,
+    "actor": "The software vendor",
+    "action": "flagged",
+    "finding": "an unexpected drop in sensor accuracy",
+    "context": "in the northern district",
+    "measurement": {"type": "recorded_value", "value": 48, "unit": "units", "reference": null}
+  },
+  {
+    "id": 86,
+    "actor": "A regional hospital",
+    "action": "announced",
+    "finding": "a minor delay in the delivery schedule",
+    "context": "in the northern district",
+    "measurement": {"type": "percent_difference", "value": 3.7, "unit": "percent", "reference": "baseline"}
+  },
+  {
+    "id": 87,
+    "actor": "The software vendor",
+    "action": "predicted",
+    "finding": "a shift in customer preference",
+    "context": "before the new policy took effect",
+    "measurement": {"type": "caveat", "value": "small sample size", "unit": null, "reference": null}
+  },
+  {
+    "id": 88,
+    "actor": "A regional hospital",
+    "action": "confirmed",
+    "finding": "higher than expected energy use",
+    "context": "in the northern district",
+    "measurement": null
+  },
+  {
+    "id": 89,
+    "actor": "Our supplier",
+    "action": "noted",
+    "finding": "a reduction in maintenance downtime",
+    "context": "after the upgrade last spring",
+    "measurement": {"type": "caveat", "value": "small sample size", "unit": null, "reference": null}
+  },
+  {
+    "id": 90,
+    "actor": "The analytics unit",
+    "action": "announced",
+    "finding": "a gap in the reporting pipeline",
+    "context": "across all three sites",
+    "measurement": {"type": "recorded_value", "value": 7, "unit": "units", "reference": null}
+  },
+  {
+    "id": 91,
+    "actor": "The logistics partner",
+    "action": "announced",
+    "finding": "a minor delay in the delivery schedule",
+    "context": "in the northern district",
+    "measurement": {"type": "percent_difference", "value": 7, "unit": "percent", "reference": "baseline"}
+  },
+  {
+    "id": 92,
+    "actor": "Our supplier",
+    "action": "announced",
+    "finding": "an unexpected drop in sensor accuracy",
+    "context": "during the third quarter",
+    "measurement": {"type": "percent_difference", "value": 48, "unit": "percent", "reference": "baseline"}
+  },
+  {
+    "id": 93,
+    "actor": "A regional hospital",
+    "action": "confirmed",
+    "finding": "improved response times",
+    "context": "as part of the routine audit",
+    "measurement": {"type": "caveat", "value": "small sample size", "unit": null, "reference": null}
+  },
+  {
+    "id": 94,
+    "actor": "The logistics partner",
+    "action": "documented",
+    "finding": "a gap in the reporting pipeline",
+    "context": "compared with the same period a year earlier",
+    "measurement": null
+  },
+  {
+    "id": 95,
+    "actor": "The marketing team",
+    "action": "predicted",
+    "finding": "a gap in the reporting pipeline",
+    "context": "compared with the same period a year earlier",
+    "measurement": {"type": "caveat", "value": "small sample size", "unit": null, "reference": null}
+  },
+  {
+    "id": 96,
+    "actor": "The analytics unit",
+    "action": "measured",
+    "finding": "an unexpected drop in sensor accuracy",
+    "context": "after the upgrade last spring",
+    "measurement": {"type": "caveat", "value": "small sample size", "unit": null, "reference": null}
+  },
+  {
+    "id": 97,
+    "actor": "A regional hospital",
+    "action": "confirmed",
+    "finding": "improved response times",
+    "context": "in the northern district",
+    "measurement": {"type": "percent_difference", "value": 7, "unit": "percent", "reference": "baseline"}
+  },
+  {
+    "id": 98,
+    "actor": "The analytics unit",
+    "action": "flagged",
+    "finding": "improved response times",
+    "context": "despite the budget reduction",
+    "measurement": null
+  },
+  {
+    "id": 99,
+    "actor": "The software vendor",
+    "action": "observed",
+    "finding": "a change in the sampling procedure",
+    "context": "as part of the routine audit",
+    "measurement": {"type": "percent_difference", "value": 63, "unit": "percent", "reference": "baseline"}
+  },
+  {
+    "id": 100,
+    "actor": "The analytics unit",
+    "action": "estimated",
+    "finding": "a gap in the reporting pipeline",
+    "context": "throughout the holiday season",
+    "measurement": {"type": "caveat", "value": "small sample size", "unit": null, "reference": null}
+  },
+  {
+    "id": 101,
+    "actor": "The maintenance crew",
+    "action": "observed",
+    "finding": "an unexpected drop in sensor accuracy",
+    "context": "compared with the same period a year earlier",
+    "measurement": null
+  },
+  {
+    "id": 102,
+    "actor": "The finance office",
+    "action": "observed",
+    "finding": "a steady increase in throughput",
+    "context": "across all three sites",
+    "measurement": {"type": "percent_difference", "value": 0.9, "unit": "percent", "reference": "baseline"}
+  },
+  {
+    "id": 103,
+    "actor": "A mid-sized retailer",
+    "action": "observed",
+    "finding": "an unexpected drop in sensor accuracy",
+    "context": "while the pilot programme was running",
+    "measurement": null
+  },
+  {
+    "id": 104,
+    "actor": "The engineering department",
+    "action": "announced",
+    "finding": "a gap in the reporting pipeline",
+    "context": "throughout the holiday season",
+    "measurement": {"type": "percent_difference", "value": 2.4, "unit": "percent", "reference": "baseline"}
+  },
+  {
+    "id": 105,
+    "actor": "The analytics unit",
+    "action": "estimated",
+    "finding": "improved response times",
+    "context": "as part of the routine audit",
+    "measurement": null
+  },
+  {
+    "id": 106,
+    "actor": "The logistics partner",
+    "action": "announced",
+    "finding": "a shift in customer preference",
+    "context": "across all three sites",
+    "measurement": {"type": "percent_difference", "value": 118, "unit": "percent", "reference": "baseline"}
+  },
+  {
+    "id": 107,
+    "actor": "The field survey crew",
+    "action": "noted",
+    "finding": "improved response times",
+    "context": "while the pilot programme was running",
+    "measurement": {"type": "percent_difference", "value": 3.7, "unit": "percent", "reference": "baseline"}
+  }
+]

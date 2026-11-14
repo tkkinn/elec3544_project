@@ -144,9 +144,69 @@ self-assessment-enabled Goose runs.
   descriptive analyses, model comparisons, truncation analysis, and prefix
   estimates.
 
+## Running the Prompt Corpus with the MiMo API
+
+The original Qwen results above are retained as a historical baseline. To run
+the same 5,400-prompt corpus against Xiaomi MiMo, the orchestration script now
+uses the OpenAI-compatible MiMo API instead of downloading and serving a local
+Qwen model. New data and reports are written to
+[`runs/mimo_v2_6_flash/`](runs/mimo_v2_6_flash/) so the original experiment is
+not overwritten.
+
+1. Copy `.env.example` to `.env` and set `MIMO_API_KEY` to your MiMo API key.
+   The `.env` file is git-ignored. The default endpoint is
+   `https://api.xiaomimimo.com/v1` and the default model is
+   `mimo-v2.6-flash`; both can be changed in `.env` if your account uses
+   another endpoint or model.
+2. Run a small test first, then the full corpus:
+
+   ```bash
+   cp .env.example .env
+   # Edit .env and paste your API key.
+   LIMIT=3 bash run_all.sh all
+   bash run_all.sh all
+   ```
+
+   The full run makes paid API requests and may take a long time. `WORKERS`
+   controls concurrency, `MAX_TURNS` controls Goose turns per task (default 1,
+   matching the orchestration default), and `RUN_DIR` selects another output
+   directory. The prompt corpus defaults to the existing 5,400-row dataset;
+   override it with `PROMPTS=/path/to/prompts.jsonl`.
+3. To regenerate reports after a completed run, use `bash run_all.sh analyze`.
+
+The gateway translates the experiment's token limit to MiMo's
+`max_completion_tokens` parameter and sends the dataset's thinking setting as
+MiMo's `thinking.type`. MiMo documents that temperature and top-p are forced
+to its recommended defaults when deep thinking is enabled, so those dataset
+values do not affect those requests. See Xiaomi's
+[OpenAI-compatible API](https://mimo.mi.com/static/docs/api/chat/openai-api-post.md),
+[model list](https://mimo.mi.com/static/docs/quick-start/summary/model.md), and
+[deep-thinking guide](https://mimo.mi.com/static/docs/quick-start/usage-guide/text-generation/deep-thinking.md).
+
+### Retraining the length estimators on MiMo results
+
+The existing estimator scripts can be run from the MiMo experiment directory so
+their reports stay separate from the historical Qwen results:
+
+```bash
+cd runs/mimo_v2_6_flash
+../../.venv/bin/python ../../tools/model_length.py
+../../.venv/bin/python ../../tools/model_length_v2.py
+../../.venv/bin/python ../../tools/model_length_v5.py
+../../.venv/bin/python ../../tools/model_length_v6.py
+```
+
+The MiMo run has no uncapped reruns, so these pipelines exclude outputs stopped
+by their configured token cap instead of treating them as complete lengths.
+Models that need additional model-specific features are not comparable until
+those features are collected for MiMo. See
+[`retraining_summary.md`](runs/mimo_v2_6_flash/reports/retraining_summary.md)
+for the retrained model comparison and exclusions.
+
 ## Reproducing the All-Thinking Run
 
-Commands below assume the repository root as the working directory and that
+The following commands reproduce the historical Qwen run. They assume the
+repository root as the working directory and that
 the local Python environment, Goose CLI, vLLM server, and model are available.
 
 ### 1. Start Qwen3-1.7B with vLLM
