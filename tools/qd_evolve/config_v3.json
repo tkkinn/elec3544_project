@@ -1,0 +1,31 @@
+{
+  "gateway": {
+    "base_url": "http://127.0.0.1:4000",
+    "model": "Qwen/Qwen3.8-27B",
+    "api_key_env": "LITELLM_API_KEY",
+    "api_key_fallback": "sk-2qXYBteyV8oD7RXU4eym-g",
+    "models": [
+      {"model": "Qwen/Qwen3.8-27B", "weight": 3},
+      {"model": "deepseek-ai/DeepSeek-V4.1-Flash-1017", "weight": 1}
+    ]
+  },
+  "search": {
+    "parallel_llm": 4,
+    "parallel_eval": 5,
+    "islands": 4,
+    "population_size": 6,
+    "generations": 14,
+    "migration_interval": 3,
+    "early_stop_patience": 10,
+    "time_budget_s": 2400,
+    "seed": 42,
+    "temperature": 0.75,
+    "max_tokens": 8192,
+    "request_timeout_s": 420,
+    "repair_attempts": 2,
+    "enable_thinking": false,
+    "enable_thinking_refine": true,
+    "fitness_mode": "v3"
+  },
+  "output_dir": "reports/qd_evolution/v3_run1"
+}

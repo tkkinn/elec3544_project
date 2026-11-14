@@ -47,17 +47,20 @@ from pathlib import Path
 
 from . import evaluator as E
 from . import evaluator_v2 as V
+from . import evaluator_v3 as V3
 from . import features as F
 from . import initial_program as IP
+from . import initial_program_v3 as IP3
 from . import llm_client as L
 from . import models as M
 from . import prompts as P
 from . import prompts_v2 as P2
+from . import prompts_v3 as P3
 
 ROOT = Path(__file__).resolve().parents[2]
 FAMILIES = ["boosting", "forest", "linear", "tree", "kernel", "nn", "other"]
 REGIMES = ["structural", "config", "text", "meta", "tfidf", "embeddings",
-           "extra", "other"]
+           "difficulty", "probes", "extra", "other"]
 MODES = ["exploit", "feature", "model", "combine"]
 ALL_CELLS = [f"{fam}/{reg}" for fam in FAMILIES for reg in REGIMES]
 
@@ -74,6 +77,8 @@ def _init_worker(mode):
 # process-pool helpers (top-level so they pickle under spawn)
 def _evaluate_task(spec):
     try:
+        if _MODE == "v3":
+            return {"ok": True, "metrics": V3.evaluate_spec_v3(spec, with_lobo=True)}
         if _MODE == "v2":
             return {"ok": True, "metrics": V.evaluate_spec_v2(spec, with_lobo=True)}
         return {"ok": True, "metrics": E.evaluate_spec(spec)}
@@ -100,7 +105,14 @@ def _propose_task(args):
     client = L.LLMClient(config)
     fitness_mode = (config.get("search") or {}).get("fitness_mode", "v1")
     model = _pick_model(config)
-    if fitness_mode == "v2":
+    if fitness_mode == "v3":
+        system = {"role": "system", "content": P3.SYSTEM_PROMPT_V3}
+        parent = {"spec": parent_spec, "fitness": parent_fitness,
+                  "metrics": parent_metrics}
+        user_text = P3.mutation_prompt_v3(parent, parent_metrics, inspirations,
+                                          archive_map, failures, generation,
+                                          island, mode, seed)
+    elif fitness_mode == "v2":
         system = {"role": "system", "content": P2.SYSTEM_PROMPT_V2}
         parent = {"spec": parent_spec, "fitness": parent_fitness,
                   "metrics": parent_metrics}
@@ -169,7 +181,10 @@ def _refine_task(args):
     if bool((config.get("search") or {}).get("enable_thinking_refine", False)):
         client.enable_thinking = True
     model = _pick_model(config)
-    if fitness_mode == "v2":
+    if fitness_mode == "v3":
+        system = {"role": "system", "content": P3.SYSTEM_PROMPT_V3}
+        user_text = P3.refinement_prompt_v3(spec, metrics)
+    elif fitness_mode == "v2":
         system = {"role": "system", "content": P2.SYSTEM_PROMPT_V2}
         user_text = P2.refinement_prompt_v2(spec, metrics)
     else:
@@ -392,14 +407,17 @@ def seed_phase(state, pool):
     In v2 mode the seed results also provide the anchors that normalise the
     balanced fitness (best manual value per axis), so anchors are computed here
     and persisted in the checkpoint."""
-    seeds = IP.SEEDS
     mode = state.cfg.get("fitness_mode", "v1")
+    seeds = IP3.SEEDS_V3 if mode == "v3" else IP.SEEDS
     print(f"[seed] evaluating {len(seeds)} seed SPECs (parallel {state.cfg['parallel_eval']}, mode {mode})", flush=True)
     results = list(pool.map(_evaluate_task, [s for s in seeds]))
     if mode == "v2":
         raw_ok = [r["metrics"] for r in results if r["ok"]]
         state.anchors = V.compute_anchors(raw_ok)
         print("[anchor] best-seed values: " + json.dumps(state.anchors, default=str),
+              flush=True)
+    elif mode == "v3":
+        print("[anchor] fixed prior-best frontier: " + json.dumps(V3.ANCHORS),
               flush=True)
     for i, (spec, res) in enumerate(zip(seeds, results)):
         cid = f"c00_i{i}_{uuid.uuid4().hex[:6]}"
@@ -414,7 +432,14 @@ def seed_phase(state, pool):
         }
         if res["ok"]:
             rec["metrics"] = res["metrics"]
-            if mode == "v2":
+            if mode == "v3":
+                rec["fitness"] = res["metrics"]["fitness_v3"]
+                rec["fitness_v1_style"] = None
+                rec["sub_scores"] = res["metrics"].get("sub_scores")
+                rec["dominance"] = res["metrics"].get("dominance")
+                rec["frontier_criteria"] = res["metrics"].get("frontier_criteria")
+                rec["dominates_prior_frontier"] = res["metrics"].get("dominates_prior_frontier")
+            elif mode == "v2":
                 scored = V.score_v2(res["metrics"], state.anchors)
                 rec["fitness"] = scored["fitness_v2"]
                 rec["fitness_v1_style"] = scored["fitness_v1_style"]
@@ -431,7 +456,13 @@ def seed_phase(state, pool):
                      rec["metrics"]["classification"]["roc_auc"],
                      rec["archive_cell"], " [ARCHIVE]" if improved else ""),
                   flush=True)
-            if mode == "v2":
+            if mode == "v3":
+                print("    dominance %.2f criteria %s sub-scores: %s"
+                      % (rec.get("dominance", float("nan")),
+                         json.dumps(rec.get("frontier_criteria"), default=str),
+                         json.dumps(rec.get("sub_scores"), default=str)),
+                      flush=True)
+            elif mode == "v2":
                 print("    sub-scores: " + json.dumps(rec.get("sub_scores"), default=str),
                       flush=True)
         else:
@@ -455,7 +486,10 @@ def propose_generation(state):
         parent = state.select_parent(island)
         parent_metrics = parent.get("metrics") or {}
         if not parent_metrics:
-            if fitness_mode == "v2":
+            if fitness_mode == "v3":
+                parent_metrics = V3.evaluate_spec_v3(parent["spec"])
+                parent["fitness"] = parent_metrics["fitness_v3"]
+            elif fitness_mode == "v2":
                 parent_metrics = V.evaluate_spec_v2(parent["spec"])
                 scored = V.score_v2(parent_metrics, state.anchors)
                 parent["fitness"] = scored["fitness_v2"]
@@ -503,7 +537,14 @@ def evaluate_proposals(state, pool, proposals, parents):
         if res["ok"]:
             rec["status"] = "ok"
             rec["metrics"] = res["metrics"]
-            if fitness_mode == "v2":
+            if fitness_mode == "v3":
+                rec["fitness"] = res["metrics"]["fitness_v3"]
+                rec["fitness_v1_style"] = None
+                rec["sub_scores"] = res["metrics"].get("sub_scores")
+                rec["dominance"] = res["metrics"].get("dominance")
+                rec["frontier_criteria"] = res["metrics"].get("frontier_criteria")
+                rec["dominates_prior_frontier"] = res["metrics"].get("dominates_prior_frontier")
+            elif fitness_mode == "v2":
                 scored = V.score_v2(res["metrics"], state.anchors)
                 rec["fitness"] = scored["fitness_v2"]
                 rec["fitness_v1_style"] = scored["fitness_v1_style"]
@@ -532,7 +573,13 @@ def evaluate_proposals(state, pool, proposals, parents):
                      rec["metrics"]["classification"]["roc_auc"],
                      rec["archive_cell"], " [ARCHIVE]" if improved else ""),
                   flush=True)
-            if fitness_mode == "v2":
+            if fitness_mode == "v3":
+                print("    dominance %.2f criteria %s sub-scores: %s"
+                      % (rec.get("dominance", float("nan")),
+                         json.dumps(rec.get("frontier_criteria"), default=str),
+                         json.dumps(rec.get("sub_scores"), default=str)),
+                      flush=True)
+            elif fitness_mode == "v2":
                 print("    sub-scores: " + json.dumps(rec.get("sub_scores"), default=str),
                       flush=True)
         else:
@@ -604,7 +651,14 @@ def refine_best(state, pool, inserted, force=False):
     fitness_mode = state.cfg.get("fitness_mode", "v1")
     rec["status"] = "ok"
     rec["metrics"] = res["metrics"]
-    if fitness_mode == "v2":
+    if fitness_mode == "v3":
+        rec["fitness"] = res["metrics"]["fitness_v3"]
+        rec["fitness_v1_style"] = None
+        rec["sub_scores"] = res["metrics"].get("sub_scores")
+        rec["dominance"] = res["metrics"].get("dominance")
+        rec["frontier_criteria"] = res["metrics"].get("frontier_criteria")
+        rec["dominates_prior_frontier"] = res["metrics"].get("dominates_prior_frontier")
+    elif fitness_mode == "v2":
         scored = V.score_v2(res["metrics"], state.anchors)
         rec["fitness"] = scored["fitness_v2"]
         rec["fitness_v1_style"] = scored["fitness_v1_style"]
@@ -730,6 +784,9 @@ def run(config, resume=False):
         "archive": {k: {"id": v["id"], "fitness": v["fitness"],
                         "MAE": v["metrics"]["regression"]["MAE"],
                         "AUC": v["metrics"]["classification"]["roc_auc"],
+                        "dominance": v["metrics"].get("dominance"),
+                        "lobo_mape_pct": (v["metrics"].get("lobo") or {}).get("median_lobo_mape_pct"),
+                        "lobo_auc": (v["metrics"].get("lobo") or {}).get("median_lobo_auc"),
                         "spec_name": v["spec"].get("name")}
                     for k, v in state.archive.items()},
         "candidates": len(state.candidates),

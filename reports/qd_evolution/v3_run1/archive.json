@@ -1,0 +1,2372 @@
+{
+  "boosting/tfidf": {
+    "id": "c00_i0_788304",
+    "gen": 0,
+    "island": 0,
+    "mode": "seed",
+    "parent_id": null,
+    "inspiration_ids": [],
+    "spec": {
+      "name": "seed_v1_best",
+      "rationale": "v1 best manual design (HGB quantile + TF-IDF + 63-leaf classifier): the in-distribution frontier anchor.",
+      "features": {
+        "groups": [
+          "structural",
+          "config",
+          "text_stats",
+          "meta",
+          "tfidf"
+        ],
+        "tfidf": {
+          "source": "instruction",
+          "max_features": 20000,
+          "ngram_max": 2,
+          "svd": 100
+        },
+        "scale_num": false,
+        "extra": [
+          "user_chars / (system_chars + 1)",
+          "t_in_code_fences / (t_in_lines + 1)",
+          "meta_num_apis + meta_num_apps",
+          "t_in_questions / (t_in_words + 1)",
+          "env_spec_chars / (t_in_chars + 1)"
+        ]
+      },
+      "reg": {
+        "model": "hgb_quantile",
+        "target": "log1p",
+        "params": {
+          "quantile": 0.5,
+          "max_iter": 800,
+          "learning_rate": 0.03,
+          "max_leaf_nodes": 63,
+          "min_samples_leaf": 5,
+          "l2_regularization": 1.0
+        }
+      },
+      "clf": {
+        "model": "hgb",
+        "calibrate": "none",
+        "params": {
+          "max_iter": 500,
+          "learning_rate": 0.05,
+          "max_leaf_nodes": 63,
+          "min_samples_leaf": 8,
+          "l2_regularization": 1.5
+        }
+      }
+    },
+    "rationale": "v1 best manual design (HGB quantile + TF-IDF + 63-leaf classifier): the in-distribution frontier anchor.",
+    "status": "ok",
+    "error": "",
+    "attempts": [],
+    "usage": {
+      "total_tokens": 0
+    },
+    "latency_s": 0.0,
+    "created_at": 1794637634.246906,
+    "metrics": {
+      "spec_name": "seed_v1_best",
+      "regression": {
+        "MAE": 1088.5762526291899,
+        "RMSE": 3033.1434659661054,
+        "R2": 0.3231259048495818,
+        "MAPE_pct": 46.90033137052991,
+        "MedAPE_pct": 35.27928236257927,
+        "agg_ratio": 0.7678832001468678,
+        "agg_err_pct": 23.21167998531322
+      },
+      "classification": {
+        "accuracy": 0.786103781882146,
+        "precision": 0.8212102689486552,
+        "recall": 0.8098251959011453,
+        "f1": 0.8154779969650986,
+        "roc_auc": 0.860360128072021,
+        "pr_auc": 0.8944912804136385,
+        "brier": 0.16243344490385797,
+        "thr": 0.5,
+        "f1_tuned": 0.8189161404024086,
+        "thr_tuned": 0.38999999999999996
+      },
+      "budget": {
+        "agg_err_calibrated_pct": 0.017663187818104973,
+        "upper_bound_coverage": 0.9265869365225391,
+        "upper_bound_under_rate": 0.0734130634774609,
+        "budget_score": 0.9880776046408517,
+        "calib_factor_mean": 1.3023273932602852
+      },
+      "triage": {
+        "global": {
+          "threshold": 0.41000000000000003,
+          "precision": 0.8021978021978022,
+          "recall": 0.836045810729355,
+          "f1": 0.8187721369539551,
+          "reached_target": true
+        },
+        "per_benchmark": [
+          {
+            "bench": "agentharm",
+            "n": 352,
+            "fail_rate": 0.7102272727272727,
+            "auc": 0.8741176470588236,
+            "threshold_prec80": 0.24,
+            "precision_at_thr": 0.8027210884353742,
+            "recall_at_prec80": 0.944,
+            "reached_target": true
+          },
+          {
+            "bench": "alfworld",
+            "n": 134,
+            "fail_rate": 0.6492537313432836,
+            "auc": 0.7303741746148202,
+            "threshold_prec80": 0.66,
+            "precision_at_thr": 0.8028169014084507,
+            "recall_at_prec80": 0.6551724137931034,
+            "reached_target": true
+          },
+          {
+            "bench": "appworld",
+            "n": 200,
+            "fail_rate": 0.965,
+            "auc": 0.6002960769800147,
+            "threshold_prec80": 0.02,
+            "precision_at_thr": 0.965,
+            "recall_at_prec80": 1.0,
+            "reached_target": true
+          },
+          {
+            "bench": "bfcl",
+            "n": 200,
+            "fail_rate": 0.305,
+            "auc": 0.5199905649251091,
+            "threshold_prec80": 0.5,
+            "precision_at_thr": 0.4230769230769231,
+            "recall_at_prec80": 0.18032786885245902,
+            "reached_target": false
+          },
+          {
+            "bench": "dabench",
+            "n": 200,
+            "fail_rate": 0.985,
+            "auc": 0.661590524534687,
+            "threshold_prec80": 0.02,
+            "precision_at_thr": 0.985,
+            "recall_at_prec80": 1.0,
+            "reached_target": true
+          },
+          {
+            "bench": "dsbench",
+            "n": 300,
+            "fail_rate": 0.2733333333333333,
+            "auc": 0.8617140299843365,
+            "threshold_prec80": 0.88,
+            "precision_at_thr": 0.8043478260869565,
+            "recall_at_prec80": 0.45121951219512196,
+            "reached_target": true
+          },
+          {
+            "bench": "frames",
+            "n": 824,
+            "fail_rate": 0.4211165048543689,
+            "auc": 0.7655314495616817,
+            "threshold_prec80": 0.5900000000000001,
+            "precision_at_thr": 0.8024691358024691,
+            "recall_at_prec80": 0.5619596541786743,
+            "reached_target": true
+          },
+          {
+            "bench": "gaia",
+            "n": 127,
+            "fail_rate": 0.7637795275590551,
+            "auc": 0.5762886597938145,
+            "threshold_prec80": 0.8300000000000001,
+            "precision_at_thr": 0.81,
+            "recall_at_prec80": 0.8350515463917526,
+            "reached_target": true
+          },
+          {
+            "bench": "locomo",
+            "n": 1542,
+            "fail_rate": 0.5920881971465629,
+            "auc": 0.8196340790245822,
+            "threshold_prec80": 0.5800000000000001,
+            "precision_at_thr": 0.801377726750861,
+            "recall_at_prec80": 0.764512595837897,
+            "reached_target": true
+          },
+          {
+            "bench": "longmemeval",
+            "n": 200,
+            "fail_rate": 0.51,
+            "auc": 0.6854741896758704,
+            "threshold_prec80": 0.9400000000000001,
+            "precision_at_thr": 0.8,
+            "recall_at_prec80": 0.27450980392156865,
+            "reached_target": true
+          },
+          {
+            "bench": "mind2web",
+            "n": 64,
+            "fail_rate": 0.65625,
+            "auc": 0.6309523809523809,
+            "threshold_prec80": 0.5,
+            "precision_at_thr": 0.6862745098039216,
+            "recall_at_prec80": 0.8333333333333334,
+            "reached_target": false
+          },
+          {
+            "bench": "officebench",
+            "n": 300,
+            "fail_rate": 0.41333333333333333,
+            "auc": 0.8234054252199413,
+            "threshold_prec80": 0.63,
+            "precision_at_thr": 0.8,
+            "recall_at_prec80": 0.5806451612903226,
+            "reached_target": true
+          },
+          {
+            "bench": "scienceagentbench",
+            "n": 100,
+            "fail_rate": 0.69,
+            "auc": 0.7377279102384292,
+            "threshold_prec80": 0.75,
+            "precision_at_thr": 0.8,
+            "recall_at_prec80": 0.7536231884057971,
+            "reached_target": true
+          },
+          {
+            "bench": "spreadsheetbench",
+            "n": 597,
+            "fail_rate": 0.7035175879396985,
+            "auc": 0.8770917406510627,
+            "threshold_prec80": 0.04,
+            "precision_at_thr": 0.8322851153039832,
+            "recall_at_prec80": 0.9452380952380952,
+            "reached_target": true
+          },
+          {
+            "bench": "tau2",
+            "n": 100,
+            "fail_rate": 0.03,
+            "auc": 0.7697594501718213,
+            "threshold_prec80": 0.5,
+            "precision_at_thr": 0.0,
+            "recall_at_prec80": 0.0,
+            "reached_target": false
+          },
+          {
+            "bench": "theagentcompany",
+            "n": 174,
+            "fail_rate": 0.9310344827586207,
+            "auc": 0.5823045267489712,
+            "threshold_prec80": 0.02,
+            "precision_at_thr": 0.9310344827586207,
+            "recall_at_prec80": 1.0,
+            "reached_target": true
+          },
+          {
+            "bench": "webvoyager",
+            "n": 197,
+            "fail_rate": 0.5076142131979695,
+            "auc": 0.7937113402061855,
+            "threshold_prec80": 0.52,
+            "precision_at_thr": 0.8055555555555556,
+            "recall_at_prec80": 0.58,
+            "reached_target": true
+          }
+        ],
+        "mean_recall_at_prec80": 0.738995140803738,
+        "n_benches_reaching_target": 14,
+        "triage_score": 0.738995140803738
+      },
+      "lobo": {
+        "folds": [
+          {
+            "bench": "locomo",
+            "n_test": 1542,
+            "reg_MAE": 637.0943864726961,
+            "reg_MAPE_pct": 99.32316383564634,
+            "reg_family": "boosting",
+            "clf_AUC": 0.697801757688363,
+            "clf_family": "boosting"
+          },
+          {
+            "bench": "spreadsheetbench",
+            "n_test": 597,
+            "reg_MAE": 4336.185519779467,
+            "reg_MAPE_pct": 59.43706639027554,
+            "reg_family": "boosting",
+            "clf_AUC": 0.42508743610438526,
+            "clf_family": "boosting"
+          }
+        ],
+        "median_lobo_mape_pct": 79.38011511296094,
+        "median_lobo_auc": 0.5614445968963742,
+        "mean_lobo_mape_pct": 79.38011511296094,
+        "mean_lobo_auc": 0.5614445968963742
+      },
+      "regression_diagnostics": [
+        {
+          "bench": "spreadsheetbench2",
+          "n": 18,
+          "MAE": 5512.447125980163,
+          "MAPE_pct": 39.901019713892424
+        },
+        {
+          "bench": "scienceagentbench",
+          "n": 100,
+          "MAE": 3949.578423612729,
+          "MAPE_pct": 56.51388801523747
+        },
+        {
+          "bench": "spreadsheetbench",
+          "n": 388,
+          "MAE": 3360.9991587994227,
+          "MAPE_pct": 45.43777581769996
+        },
+        {
+          "bench": "corebench",
+          "n": 45,
+          "MAE": 2767.263456596924,
+          "MAPE_pct": 23.416741709932086
+        },
+        {
+          "bench": "dsbench",
+          "n": 288,
+          "MAE": 2011.4599842053638,
+          "MAPE_pct": 58.7846228084936
+        }
+      ],
+      "classification_diagnostics": [
+        {
+          "bench": "bfcl",
+          "n": 200,
+          "auc": 0.5199905649251091,
+          "fail_rate": 0.305
+        },
+        {
+          "bench": "gaia",
+          "n": 127,
+          "auc": 0.5762886597938145,
+          "fail_rate": 0.7637795275590551
+        },
+        {
+          "bench": "theagentcompany",
+          "n": 174,
+          "auc": 0.5823045267489712,
+          "fail_rate": 0.9310344827586207
+        },
+        {
+          "bench": "appworld",
+          "n": 200,
+          "auc": 0.6002960769800147,
+          "fail_rate": 0.965
+        },
+        {
+          "bench": "mind2web",
+          "n": 64,
+          "auc": 0.6309523809523809,
+          "fail_rate": 0.65625
+        }
+      ],
+      "behavior": {
+        "reg_family": "boosting",
+        "clf_family": "boosting",
+        "feature_regime": "tfidf",
+        "n_features": 155,
+        "feature_groups": [
+          "structural",
+          "config",
+          "text_stats",
+          "meta",
+          "tfidf"
+        ],
+        "notes": [
+          "structural",
+          "config",
+          "text_stats",
+          "meta",
+          "tfidf:instruction"
+        ],
+        "censor_include": false,
+        "censor_weight": 0.3
+      },
+      "warnings": {
+        "reg_dropped_params": [],
+        "clf_dropped_params": []
+      },
+      "raw": {
+        "mae": 1088.5762526291899,
+        "auc": 0.860360128072021,
+        "agg_err_calibrated_pct": 0.017663187818104973,
+        "budget_score": 0.9880776046408517,
+        "budget_coverage": 0.9265869365225391,
+        "triage_recall": 0.738995140803738,
+        "lobo_mape_pct": 79.38011511296094,
+        "lobo_auc": 0.5614445968963742
+      },
+      "runtime_s": 313.37,
+      "n_folds": 5,
+      "fitness_v3": 0.8653591084132509,
+      "sub_scores": {
+        "reg": 1.0,
+        "clf": 1.0,
+        "budget": 0.9993045298848718,
+        "triage": 0.9999934246329336,
+        "lobo": 0.7725630856020217,
+        "dominance": 0.5
+      },
+      "dominance": 0.5,
+      "frontier_criteria": {
+        "mae": true,
+        "auc": true,
+        "lobo_mape_pct": false,
+        "lobo_auc": false
+      },
+      "dominates_prior_frontier": false
+    },
+    "fitness": 0.8653591084132509,
+    "fitness_v1_style": null,
+    "sub_scores": {
+      "reg": 1.0,
+      "clf": 1.0,
+      "budget": 0.9993045298848718,
+      "triage": 0.9999934246329336,
+      "lobo": 0.7725630856020217,
+      "dominance": 0.5
+    },
+    "dominance": 0.5,
+    "frontier_criteria": {
+      "mae": true,
+      "auc": true,
+      "lobo_mape_pct": false,
+      "lobo_auc": false
+    },
+    "dominates_prior_frontier": false,
+    "archive_cell": "boosting/tfidf"
+  },
+  "boosting/embeddings": {
+    "id": "c03_i2_aa92b7",
+    "gen": 3,
+    "island": 2,
+    "mode": "model",
+    "parent_id": "c01_i2_3f6b50",
+    "inspiration_ids": [
+      "c01_i2_3f6b50",
+      "c02_i3_a381c9",
+      "c00_i0_788304",
+      "c02_i0_ab38e0"
+    ],
+    "spec": {
+      "name": "hgb_l2_probe_transfer_v3",
+      "rationale": "Swap the ExtraTrees regressor for a heavily regularized L2 HGB to explore the boosting/embeddings cell, aiming to improve LOBO transfer and triage recall while keeping the strong in-distribution accuracy from the parent.",
+      "features": {
+        "groups": [
+          "structural",
+          "config",
+          "meta",
+          "embeddings",
+          "tfidf",
+          "extra",
+          "difficulty",
+          "selfest",
+          "probes"
+        ],
+        "embeddings": {
+          "kind": "mean",
+          "svd": 96
+        },
+        "tfidf": {
+          "source": "instruction",
+          "max_features": 30000,
+          "ngram_max": 3,
+          "svd": 150
+        },
+        "scale_num": false,
+        "extra": [
+          "meta_num_apis * log1p(meta_num_apps)",
+          "meta_answer_len / (meta_num_apis + 1)",
+          "log1p(meta_num_apis) * meta_level",
+          "t_in_code_fences * log1p(x_numbers)",
+          "log1p(tool_schema_chars) * log1p(n_tool_defs)",
+          "log1p(max_steps) * log1p(first_prompt_tokens)",
+          "user_chars / (system_chars + 1)"
+        ]
+      },
+      "reg": {
+        "model": "hgb_l2",
+        "target": "log1p",
+        "params": {
+          "max_iter": 600,
+          "learning_rate": 0.04,
+          "max_leaf_nodes": 31,
+          "min_samples_leaf": 15,
+          "l2_regularization": 2.0
+        }
+      },
+      "clf": {
+        "model": "hgb",
+        "calibrate": "none",
+        "params": {
+          "max_iter": 450,
+          "learning_rate": 0.06,
+          "max_leaf_nodes": 31,
+          "min_samples_leaf": 10,
+          "l2_regularization": 1.0
+        }
+      },
+      "censor": {
+        "include": true,
+        "weight": 0.25
+      }
+    },
+    "rationale": "Switched the regressor from ExtraTrees to a regularized HGB L2 model to test if boosting with strong L2 penalty transfers better to unseen benchmarks while maintaining in-distribution performance. Added probes group for additional pre-run signals. Tuned regularization (l2=2.0, min_samples_leaf=15) to reduce overfitting on complex benchmarks like spreadsheetbench and scienceagentbench, targeting improved LOBO MAPE and triage recall.",
+    "attempts": [
+      {
+        "attempt": 0,
+        "error": "",
+        "latency_s": 6.9,
+        "reasoning_chars": 0
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 6785,
+      "completion_tokens": 662,
+      "total_tokens": 7447
+    },
+    "latency_s": 6.9,
+    "created_at": 1794638934.9319491,
+    "raw_output": "```python\nSPEC = {\n  \"name\": \"hgb_l2_probe_transfer_v3\",\n  \"rationale\": \"Swap the ExtraTrees regressor for a heavily regularized L2 HGB to explore the boosting/embeddings cell, aiming to improve LOBO transfer and triage recall while keeping the strong in-distribution accuracy from the parent.\",\n  \"features\": {\n    \"groups\": [\n      \"structural\",\n      \"config\",\n      \"meta\",\n      \"embeddings\",\n      \"tfidf\",\n      \"extra\",\n      \"difficulty\",\n      \"selfest\",\n      \"probes\"\n    ],\n    \"embeddings\": {\n      \"kind\": \"mean\",\n      \"svd\": 96\n    },\n    \"tfidf\": {\n      \"source\": \"instruction\",\n      \"max_features\": 30000,\n      \"ngram_max\": 3,\n      \"svd\": 150\n    },\n    \"scale_num\": false,\n    \"extra\": [\n      \"meta_num_apis * log1p(meta_num_apps)\",\n      \"meta_answer_len / (meta_num_apis + 1)\",\n      \"log1p(meta_num_apis) * meta_level\",\n      \"t_in_code_fences * log1p(x_numbers)\",\n      \"log1p(tool_schema_chars) * log1p(n_tool_defs)\",\n      \"log1p(max_steps) * log1p(first_prompt_tokens)\",\n      \"user_chars / (system_chars + 1)\"\n    ]\n  },\n  \"reg\": {\n    \"model\": \"hgb_l2\",\n    \"target\": \"log1p\",\n    \"params\": {\n      \"max_iter\": 600,\n      \"learning_rate\": 0.04,\n      \"max_leaf_nodes\": 31,\n      \"min_samples_leaf\": 15,\n      \"l2_regularization\": 2.0\n    }\n  },\n  \"clf\": {\n    \"model\": \"hgb\",\n    \"calibrate\": \"none\",\n    \"params\": {\n      \"max_iter\": 450,\n      \"learning_rate\": 0.06,\n      \"max_leaf_nodes\": 31,\n      \"min_samples_leaf\": 10,\n      \"l2_regularization\": 1.0\n    }\n  },\n  \"censor\": {\n    \"include\": true,\n    \"weight\": 0.25\n  }\n}\nRATIONALE = \"Switched the regressor from ExtraTrees to a regularized HGB L2 model to test if boosting with strong L2 penalty transfers better to unseen benchmarks while maintaining in-distribution performance. Added probes group for additional pre-run signals. Tuned regularization (l2=2.0, min_samples_leaf=15) to reduce overfitting on complex benchmarks like spreadsheetbench and scienceagentbench, targeting improved LOBO MAPE and triage recall.\"\n```",
+    "model": "Qwen/Qwen3.8-27B",
+    "status": "ok",
+    "metrics": {
+      "spec_name": "hgb_l2_probe_transfer_v3",
+      "regression": {
+        "MAE": 1079.8952792927555,
+        "RMSE": 2960.045906933222,
+        "R2": 0.35535757897248954,
+        "MAPE_pct": 45.73399009976982,
+        "MedAPE_pct": 34.36954083586679,
+        "agg_ratio": 0.8444376137429399,
+        "agg_err_pct": 15.556238625706008
+      },
+      "classification": {
+        "accuracy": 0.7843447669305189,
+        "precision": 0.8189024390243902,
+        "recall": 0.8095238095238095,
+        "f1": 0.8141861170051531,
+        "roc_auc": 0.8665582210487635,
+        "pr_auc": 0.9037379991115639,
+        "brier": 0.15466964292533453,
+        "thr": 0.5,
+        "f1_tuned": 0.8216247470367158,
+        "thr_tuned": 0.35999999999999993
+      },
+      "budget": {
+        "agg_err_calibrated_pct": 0.014970402946930405,
+        "upper_bound_coverage": 0.9212511499540018,
+        "upper_bound_under_rate": 0.07874885004599816,
+        "budget_score": 0.9904652220472066,
+        "calib_factor_mean": 1.184255561963064
+      },
+      "triage": {
+        "global": {
+          "threshold": 0.41000000000000003,
+          "precision": 0.8012082853855006,
+          "recall": 0.8393610608800482,
+          "f1": 0.8198410362084192,
+          "reached_target": true
+        },
+        "per_benchmark": [
+          {
+            "bench": "agentharm",
+            "n": 352,
+            "fail_rate": 0.7102272727272727,
+            "auc": 0.9025098039215685,
+            "threshold_prec80": 0.19,
+            "precision_at_thr": 0.8033333333333333,
+            "recall_at_prec80": 0.964,
+            "reached_target": true
+          },
+          {
+            "bench": "alfworld",
+            "n": 134,
+            "fail_rate": 0.6492537313432836,
+            "auc": 0.6837857666911225,
+            "threshold_prec80": 0.8,
+            "precision_at_thr": 0.82,
+            "recall_at_prec80": 0.47126436781609193,
+            "reached_target": true
+          },
+          {
+            "bench": "appworld",
+            "n": 200,
+            "fail_rate": 0.965,
+            "auc": 0.768319763138416,
+            "threshold_prec80": 0.02,
+            "precision_at_thr": 0.965,
+            "recall_at_prec80": 1.0,
+            "reached_target": true
+          },
+          {
+            "bench": "bfcl",
+            "n": 200,
+            "fail_rate": 0.305,
+            "auc": 0.5534850807878288,
+            "threshold_prec80": 0.5,
+            "precision_at_thr": 0.36363636363636365,
+            "recall_at_prec80": 0.13114754098360656,
+            "reached_target": false
+          },
+          {
+            "bench": "dabench",
+            "n": 200,
+            "fail_rate": 0.985,
+            "auc": 0.9069373942470389,
+            "threshold_prec80": 0.02,
+            "precision_at_thr": 0.985,
+            "recall_at_prec80": 1.0,
+            "reached_target": true
+          },
+          {
+            "bench": "dsbench",
+            "n": 300,
+            "fail_rate": 0.2733333333333333,
+            "auc": 0.8630006712911166,
+            "threshold_prec80": 0.78,
+            "precision_at_thr": 0.8222222222222222,
+            "recall_at_prec80": 0.45121951219512196,
+            "reached_target": true
+          },
+          {
+            "bench": "frames",
+            "n": 824,
+            "fail_rate": 0.4211165048543689,
+            "auc": 0.7920420012204036,
+            "threshold_prec80": 0.5800000000000001,
+            "precision_at_thr": 0.8,
+            "recall_at_prec80": 0.5878962536023055,
+            "reached_target": true
+          },
+          {
+            "bench": "gaia",
+            "n": 127,
+            "fail_rate": 0.7637795275590551,
+            "auc": 0.7096219931271478,
+            "threshold_prec80": 0.54,
+            "precision_at_thr": 0.8017241379310345,
+            "recall_at_prec80": 0.9587628865979382,
+            "reached_target": true
+          },
+          {
+            "bench": "locomo",
+            "n": 1542,
+            "fail_rate": 0.5920881971465629,
+            "auc": 0.8254291918359955,
+            "threshold_prec80": 0.6,
+            "precision_at_thr": 0.8029953917050692,
+            "recall_at_prec80": 0.7634173055859803,
+            "reached_target": true
+          },
+          {
+            "bench": "longmemeval",
+            "n": 200,
+            "fail_rate": 0.51,
+            "auc": 0.6956782713085234,
+            "threshold_prec80": 0.93,
+            "precision_at_thr": 0.8260869565217391,
+            "recall_at_prec80": 0.18627450980392157,
+            "reached_target": true
+          },
+          {
+            "bench": "mind2web",
+            "n": 64,
+            "fail_rate": 0.65625,
+            "auc": 0.5995670995670996,
+            "threshold_prec80": 0.5,
+            "precision_at_thr": 0.7037037037037037,
+            "recall_at_prec80": 0.9047619047619048,
+            "reached_target": false
+          },
+          {
+            "bench": "officebench",
+            "n": 300,
+            "fail_rate": 0.41333333333333333,
+            "auc": 0.8461326979472142,
+            "threshold_prec80": 0.55,
+            "precision_at_thr": 0.8089887640449438,
+            "recall_at_prec80": 0.5806451612903226,
+            "reached_target": true
+          },
+          {
+            "bench": "scienceagentbench",
+            "n": 100,
+            "fail_rate": 0.69,
+            "auc": 0.7774661056568488,
+            "threshold_prec80": 0.52,
+            "precision_at_thr": 0.8026315789473685,
+            "recall_at_prec80": 0.8840579710144928,
+            "reached_target": true
+          },
+          {
+            "bench": "spreadsheetbench",
+            "n": 597,
+            "fail_rate": 0.7035175879396985,
+            "auc": 0.8610371267150929,
+            "threshold_prec80": 0.1,
+            "precision_at_thr": 0.804040404040404,
+            "recall_at_prec80": 0.9476190476190476,
+            "reached_target": true
+          },
+          {
+            "bench": "tau2",
+            "n": 100,
+            "fail_rate": 0.03,
+            "auc": 0.5360824742268041,
+            "threshold_prec80": 0.5,
+            "precision_at_thr": 0.0,
+            "recall_at_prec80": 0.0,
+            "reached_target": false
+          },
+          {
+            "bench": "theagentcompany",
+            "n": 174,
+            "fail_rate": 0.9310344827586207,
+            "auc": 0.8081275720164609,
+            "threshold_prec80": 0.02,
+            "precision_at_thr": 0.9310344827586207,
+            "recall_at_prec80": 1.0,
+            "reached_target": true
+          },
+          {
+            "bench": "webvoyager",
+            "n": 197,
+            "fail_rate": 0.5076142131979695,
+            "auc": 0.7612371134020618,
+            "threshold_prec80": 0.67,
+            "precision_at_thr": 0.8,
+            "recall_at_prec80": 0.56,
+            "reached_target": true
+          }
+        ],
+        "mean_recall_at_prec80": 0.739654072537516,
+        "n_benches_reaching_target": 14,
+        "triage_score": 0.739654072537516
+      },
+      "lobo": {
+        "folds": [
+          {
+            "bench": "locomo",
+            "n_test": 1542,
+            "reg_MAE": 493.44739593553754,
+            "reg_MAPE_pct": 64.14584630789993,
+            "reg_family": "boosting",
+            "clf_AUC": 0.728540408200224,
+            "clf_family": "boosting"
+          },
+          {
+            "bench": "spreadsheetbench",
+            "n_test": 597,
+            "reg_MAE": 4331.779062385345,
+            "reg_MAPE_pct": 49.440828286097165,
+            "reg_family": "boosting",
+            "clf_AUC": 0.5684288404627387,
+            "clf_family": "boosting"
+          }
+        ],
+        "median_lobo_mape_pct": 56.793337296998544,
+        "median_lobo_auc": 0.6484846243314814,
+        "mean_lobo_mape_pct": 56.793337296998544,
+        "mean_lobo_auc": 0.6484846243314814
+      },
+      "regression_diagnostics": [
+        {
+          "bench": "spreadsheetbench2",
+          "n": 18,
+          "MAE": 5237.655563564504,
+          "MAPE_pct": 40.167902872444
+        },
+        {
+          "bench": "scienceagentbench",
+          "n": 100,
+          "MAE": 4139.118646943479,
+          "MAPE_pct": 60.53198669320925
+        },
+        {
+          "bench": "spreadsheetbench",
+          "n": 388,
+          "MAE": 3438.657953534243,
+          "MAPE_pct": 53.10758230604687
+        },
+        {
+          "bench": "corebench",
+          "n": 45,
+          "MAE": 2961.5300016274914,
+          "MAPE_pct": 31.625006477058925
+        },
+        {
+          "bench": "dsbench",
+          "n": 288,
+          "MAE": 1987.552937047432,
+          "MAPE_pct": 55.20564852813933
+        }
+      ],
+      "classification_diagnostics": [
+        {
+          "bench": "tau2",
+          "n": 100,
+          "auc": 0.5360824742268041,
+          "fail_rate": 0.03
+        },
+        {
+          "bench": "bfcl",
+          "n": 200,
+          "auc": 0.5534850807878288,
+          "fail_rate": 0.305
+        },
+        {
+          "bench": "mind2web",
+          "n": 64,
+          "auc": 0.5995670995670996,
+          "fail_rate": 0.65625
+        },
+        {
+          "bench": "alfworld",
+          "n": 134,
+          "auc": 0.6837857666911225,
+          "fail_rate": 0.6492537313432836
+        },
+        {
+          "bench": "longmemeval",
+          "n": 200,
+          "auc": 0.6956782713085234,
+          "fail_rate": 0.51
+        }
+      ],
+      "behavior": {
+        "reg_family": "boosting",
+        "clf_family": "boosting",
+        "feature_regime": "embeddings",
+        "n_features": 322,
+        "feature_groups": [
+          "structural",
+          "config",
+          "meta",
+          "embeddings",
+          "tfidf",
+          "extra",
+          "difficulty",
+          "selfest",
+          "probes"
+        ],
+        "notes": [
+          "structural",
+          "config",
+          "meta",
+          "probes",
+          "difficulty",
+          "selfest",
+          "tfidf:instruction",
+          "embeddings:mean",
+          "extra:7"
+        ],
+        "censor_include": true,
+        "censor_weight": 0.25
+      },
+      "warnings": {
+        "reg_dropped_params": [],
+        "clf_dropped_params": []
+      },
+      "raw": {
+        "mae": 1079.8952792927555,
+        "auc": 0.8665582210487635,
+        "agg_err_calibrated_pct": 0.014970402946930405,
+        "budget_score": 0.9904652220472066,
+        "budget_coverage": 0.9212511499540018,
+        "triage_recall": 0.739654072537516,
+        "lobo_mape_pct": 56.793337296998544,
+        "lobo_auc": 0.6484846243314814
+      },
+      "runtime_s": 157.61,
+      "n_folds": 5,
+      "fitness_v3": 0.9569119851612509,
+      "sub_scores": {
+        "reg": 1.0080387177376307,
+        "clf": 1.007204068127415,
+        "budget": 1.0017192763365634,
+        "triage": 1.0008850778586145,
+        "lobo": 0.9716269089397587,
+        "dominance": 0.75
+      },
+      "dominance": 0.75,
+      "frontier_criteria": {
+        "mae": true,
+        "auc": true,
+        "lobo_mape_pct": false,
+        "lobo_auc": true
+      },
+      "dominates_prior_frontier": false
+    },
+    "fitness": 0.9569119851612509,
+    "fitness_v1_style": null,
+    "sub_scores": {
+      "reg": 1.0080387177376307,
+      "clf": 1.007204068127415,
+      "budget": 1.0017192763365634,
+      "triage": 1.0008850778586145,
+      "lobo": 0.9716269089397587,
+      "dominance": 0.75
+    },
+    "dominance": 0.75,
+    "frontier_criteria": {
+      "mae": true,
+      "auc": true,
+      "lobo_mape_pct": false,
+      "lobo_auc": true
+    },
+    "dominates_prior_frontier": false,
+    "error": "",
+    "archive_cell": "boosting/embeddings"
+  },
+  "boosting/difficulty": {
+    "id": "c02_i0_ab38e0",
+    "gen": 2,
+    "island": 0,
+    "mode": "exploit",
+    "parent_id": "c01_i0_7dc72b",
+    "inspiration_ids": [
+      "c01_i2_3f6b50",
+      "c00_i0_788304",
+      "c00_i5_b6a590"
+    ],
+    "spec": {
+      "name": "v3_exploit_v2_l2_tune",
+      "rationale": "Exploit parent by tightening regularisation to improve LOBO transfer without sacrificing in-distribution accuracy.",
+      "features": {
+        "groups": [
+          "structural",
+          "config",
+          "text_stats",
+          "meta",
+          "tfidf",
+          "difficulty",
+          "probes",
+          "selfest"
+        ],
+        "tfidf": {
+          "source": "instruction",
+          "max_features": 20000,
+          "ngram_max": 2,
+          "svd": 100
+        },
+        "scale_num": false,
+        "extra": [
+          "user_chars / (system_chars + 1)",
+          "t_in_code_fences / (t_in_lines + 1)",
+          "meta_num_apis + meta_num_apps",
+          "t_in_questions / (t_in_words + 1)",
+          "env_spec_chars / (t_in_chars + 1)",
+          "log1p(max_steps) * log1p(first_prompt_tokens)",
+          "d_ev * dl_ev",
+          "log1p(p_tokens_log) * log1p(max_steps)"
+        ]
+      },
+      "reg": {
+        "model": "hgb_quantile",
+        "target": "log1p",
+        "params": {
+          "quantile": 0.45,
+          "max_iter": 650,
+          "learning_rate": 0.03,
+          "max_leaf_nodes": 47,
+          "min_samples_leaf": 10,
+          "l2_regularization": 3.0
+        }
+      },
+      "clf": {
+        "model": "hgb",
+        "calibrate": "none",
+        "params": {
+          "max_iter": 450,
+          "learning_rate": 0.05,
+          "max_leaf_nodes": 47,
+          "min_samples_leaf": 12,
+          "l2_regularization": 2.5
+        }
+      },
+      "censor": {
+        "include": true,
+        "weight": 0.2
+      }
+    },
+    "rationale": "Tightened l2_regularization and increased min_samples_leaf for both regression and classification to reduce overfitting and improve LOBO transfer. Added one extra expression combining probe token log with max_steps to capture task complexity interaction. Kept all feature groups and censoring settings from parent to maintain in-distribution performance while targeting the missing LOBO criteria.",
+    "attempts": [
+      {
+        "attempt": 0,
+        "error": "",
+        "latency_s": 11.56,
+        "reasoning_chars": 0
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 6653,
+      "completion_tokens": 601,
+      "total_tokens": 7254
+    },
+    "latency_s": 11.56,
+    "created_at": 1794638740.896939,
+    "raw_output": "```python\nSPEC = {\n  \"name\": \"v3_exploit_v2_l2_tune\",\n  \"rationale\": \"Exploit parent by tightening regularisation to improve LOBO transfer without sacrificing in-distribution accuracy.\",\n  \"features\": {\n    \"groups\": [\n      \"structural\",\n      \"config\",\n      \"text_stats\",\n      \"meta\",\n      \"tfidf\",\n      \"difficulty\",\n      \"probes\",\n      \"selfest\"\n    ],\n    \"tfidf\": {\n      \"source\": \"instruction\",\n      \"max_features\": 20000,\n      \"ngram_max\": 2,\n      \"svd\": 100\n    },\n    \"scale_num\": false,\n    \"extra\": [\n      \"user_chars / (system_chars + 1)\",\n      \"t_in_code_fences / (t_in_lines + 1)\",\n      \"meta_num_apis + meta_num_apps\",\n      \"t_in_questions / (t_in_words + 1)\",\n      \"env_spec_chars / (t_in_chars + 1)\",\n      \"log1p(max_steps) * log1p(first_prompt_tokens)\",\n      \"d_ev * dl_ev\",\n      \"log1p(p_tokens_log) * log1p(max_steps)\"\n    ]\n  },\n  \"reg\": {\n    \"model\": \"hgb_quantile\",\n    \"target\": \"log1p\",\n    \"params\": {\n      \"quantile\": 0.45,\n      \"max_iter\": 650,\n      \"learning_rate\": 0.03,\n      \"max_leaf_nodes\": 47,\n      \"min_samples_leaf\": 10,\n      \"l2_regularization\": 3.0\n    }\n  },\n  \"clf\": {\n    \"model\": \"hgb\",\n    \"calibrate\": \"none\",\n    \"params\": {\n      \"max_iter\": 450,\n      \"learning_rate\": 0.05,\n      \"max_leaf_nodes\": 47,\n      \"min_samples_leaf\": 12,\n      \"l2_regularization\": 2.5\n    }\n  },\n  \"censor\": {\n    \"include\": true,\n    \"weight\": 0.2\n  }\n}\nRATIONALE = \"Tightened l2_regularization and increased min_samples_leaf for both regression and classification to reduce overfitting and improve LOBO transfer. Added one extra expression combining probe token log with max_steps to capture task complexity interaction. Kept all feature groups and censoring settings from parent to maintain in-distribution performance while targeting the missing LOBO criteria.\"\n```",
+    "model": "Qwen/Qwen3.8-27B",
+    "status": "ok",
+    "metrics": {
+      "spec_name": "v3_exploit_v2_l2_tune",
+      "regression": {
+        "MAE": 1058.7071280917066,
+        "RMSE": 2996.3057589828413,
+        "R2": 0.3394674161784319,
+        "MAPE_pct": 40.74342386869462,
+        "MedAPE_pct": 31.58935177799156,
+        "agg_ratio": 0.7456251700880655,
+        "agg_err_pct": 25.43748299119345
+      },
+      "classification": {
+        "accuracy": 0.789094107299912,
+        "precision": 0.8237091353498319,
+        "recall": 0.812537673297167,
+        "f1": 0.8180852677894098,
+        "roc_auc": 0.8652137602298838,
+        "pr_auc": 0.9039329574808757,
+        "brier": 0.15627246040717413,
+        "thr": 0.5,
+        "f1_tuned": 0.8202820282028203,
+        "thr_tuned": 0.4699999999999999
+      },
+      "budget": {
+        "agg_err_calibrated_pct": 0.026441210011323865,
+        "upper_bound_coverage": 0.9344986200551978,
+        "upper_bound_under_rate": 0.06550137994480221,
+        "budget_score": 0.9845086327153998,
+        "calib_factor_mean": 1.3412273653555802
+      },
+      "triage": {
+        "global": {
+          "threshold": 0.41000000000000003,
+          "precision": 0.8004613610149942,
+          "recall": 0.8366485834840265,
+          "f1": 0.8181550250515768,
+          "reached_target": true
+        },
+        "per_benchmark": [
+          {
+            "bench": "agentharm",
+            "n": 352,
+            "fail_rate": 0.7102272727272727,
+            "auc": 0.9077254901960784,
+            "threshold_prec80": 0.19999999999999998,
+            "precision_at_thr": 0.8013468013468014,
+            "recall_at_prec80": 0.952,
+            "reached_target": true
+          },
+          {
+            "bench": "alfworld",
+            "n": 134,
+            "fail_rate": 0.6492537313432836,
+            "auc": 0.7023722181462461,
+            "threshold_prec80": 0.77,
+            "precision_at_thr": 0.8035714285714286,
+            "recall_at_prec80": 0.5172413793103449,
+            "reached_target": true
+          },
+          {
+            "bench": "appworld",
+            "n": 200,
+            "fail_rate": 0.965,
+            "auc": 0.9267209474463362,
+            "threshold_prec80": 0.02,
+            "precision_at_thr": 0.965,
+            "recall_at_prec80": 1.0,
+            "reached_target": true
+          },
+          {
+            "bench": "bfcl",
+            "n": 200,
+            "fail_rate": 0.305,
+            "auc": 0.5199905649251091,
+            "threshold_prec80": 0.5,
+            "precision_at_thr": 0.24,
+            "recall_at_prec80": 0.09836065573770492,
+            "reached_target": false
+          },
+          {
+            "bench": "dabench",
+            "n": 200,
+            "fail_rate": 0.985,
+            "auc": 0.8527918781725888,
+            "threshold_prec80": 0.02,
+            "precision_at_thr": 0.985,
+            "recall_at_prec80": 1.0,
+            "reached_target": true
+          },
+          {
+            "bench": "dsbench",
+            "n": 300,
+            "fail_rate": 0.2733333333333333,
+            "auc": 0.8712239874692325,
+            "threshold_prec80": 0.8400000000000001,
+            "precision_at_thr": 0.813953488372093,
+            "recall_at_prec80": 0.4268292682926829,
+            "reached_target": true
+          },
+          {
+            "bench": "frames",
+            "n": 824,
+            "fail_rate": 0.4211165048543689,
+            "auc": 0.7978177731861598,
+            "threshold_prec80": 0.5700000000000001,
+            "precision_at_thr": 0.8068181818181818,
+            "recall_at_prec80": 0.6138328530259366,
+            "reached_target": true
+          },
+          {
+            "bench": "gaia",
+            "n": 127,
+            "fail_rate": 0.7637795275590551,
+            "auc": 0.7230240549828179,
+            "threshold_prec80": 0.5,
+            "precision_at_thr": 0.8034188034188035,
+            "recall_at_prec80": 0.9690721649484536,
+            "reached_target": true
+          },
+          {
+            "bench": "locomo",
+            "n": 1542,
+            "fail_rate": 0.5920881971465629,
+            "auc": 0.8249224677289879,
+            "threshold_prec80": 0.52,
+            "precision_at_thr": 0.8015350877192983,
+            "recall_at_prec80": 0.80065717415115,
+            "reached_target": true
+          },
+          {
+            "bench": "longmemeval",
+            "n": 200,
+            "fail_rate": 0.51,
+            "auc": 0.6645658263305323,
+            "threshold_prec80": 0.9500000000000001,
+            "precision_at_thr": 0.8,
+            "recall_at_prec80": 0.1568627450980392,
+            "reached_target": true
+          },
+          {
+            "bench": "mind2web",
+            "n": 64,
+            "fail_rate": 0.65625,
+            "auc": 0.5378787878787878,
+            "threshold_prec80": 0.5,
+            "precision_at_thr": 0.7307692307692307,
+            "recall_at_prec80": 0.9047619047619048,
+            "reached_target": false
+          },
+          {
+            "bench": "officebench",
+            "n": 300,
+            "fail_rate": 0.41333333333333333,
+            "auc": 0.7969208211143695,
+            "threshold_prec80": 0.65,
+            "precision_at_thr": 0.8026315789473685,
+            "recall_at_prec80": 0.49193548387096775,
+            "reached_target": true
+          },
+          {
+            "bench": "scienceagentbench",
+            "n": 100,
+            "fail_rate": 0.69,
+            "auc": 0.7947639083683964,
+            "threshold_prec80": 0.5800000000000001,
+            "precision_at_thr": 0.8082191780821918,
+            "recall_at_prec80": 0.855072463768116,
+            "reached_target": true
+          },
+          {
+            "bench": "spreadsheetbench",
+            "n": 597,
+            "fail_rate": 0.7035175879396985,
+            "auc": 0.8593153080441216,
+            "threshold_prec80": 0.13,
+            "precision_at_thr": 0.810204081632653,
+            "recall_at_prec80": 0.9452380952380952,
+            "reached_target": true
+          },
+          {
+            "bench": "tau2",
+            "n": 100,
+            "fail_rate": 0.03,
+            "auc": 0.41580756013745707,
+            "threshold_prec80": 0.5,
+            "precision_at_thr": 0.0,
+            "recall_at_prec80": 0.0,
+            "reached_target": false
+          },
+          {
+            "bench": "theagentcompany",
+            "n": 174,
+            "fail_rate": 0.9310344827586207,
+            "auc": 0.6887860082304528,
+            "threshold_prec80": 0.02,
+            "precision_at_thr": 0.9310344827586207,
+            "recall_at_prec80": 1.0,
+            "reached_target": true
+          },
+          {
+            "bench": "webvoyager",
+            "n": 197,
+            "fail_rate": 0.5076142131979695,
+            "auc": 0.7970103092783506,
+            "threshold_prec80": 0.67,
+            "precision_at_thr": 0.8088235294117647,
+            "recall_at_prec80": 0.55,
+            "reached_target": true
+          }
+        ],
+        "mean_recall_at_prec80": 0.7341958305502706,
+        "n_benches_reaching_target": 14,
+        "triage_score": 0.7341958305502706
+      },
+      "lobo": {
+        "folds": [
+          {
+            "bench": "locomo",
+            "n_test": 1542,
+            "reg_MAE": 477.00906826427484,
+            "reg_MAPE_pct": 62.23569873808614,
+            "reg_family": "boosting",
+            "clf_AUC": 0.7070890876702358,
+            "clf_family": "boosting"
+          },
+          {
+            "bench": "spreadsheetbench",
+            "n_test": 597,
+            "reg_MAE": 4495.132021033799,
+            "reg_MAPE_pct": 50.07586541766729,
+            "reg_family": "boosting",
+            "clf_AUC": 0.5040893193435567,
+            "clf_family": "boosting"
+          }
+        ],
+        "median_lobo_mape_pct": 56.155782077876715,
+        "median_lobo_auc": 0.6055892035068963,
+        "mean_lobo_mape_pct": 56.155782077876715,
+        "mean_lobo_auc": 0.6055892035068963
+      },
+      "regression_diagnostics": [
+        {
+          "bench": "spreadsheetbench2",
+          "n": 18,
+          "MAE": 5379.826204188559,
+          "MAPE_pct": 38.96314800043139
+        },
+        {
+          "bench": "scienceagentbench",
+          "n": 100,
+          "MAE": 3937.129032160709,
+          "MAPE_pct": 47.77706874783688
+        },
+        {
+          "bench": "spreadsheetbench",
+          "n": 388,
+          "MAE": 3332.280583592445,
+          "MAPE_pct": 47.441723886438574
+        },
+        {
+          "bench": "corebench",
+          "n": 45,
+          "MAE": 2869.785822359566,
+          "MAPE_pct": 26.52786980582398
+        },
+        {
+          "bench": "dsbench",
+          "n": 288,
+          "MAE": 2047.379093817194,
+          "MAPE_pct": 49.056608084626454
+        }
+      ],
+      "classification_diagnostics": [
+        {
+          "bench": "tau2",
+          "n": 100,
+          "auc": 0.41580756013745707,
+          "fail_rate": 0.03
+        },
+        {
+          "bench": "bfcl",
+          "n": 200,
+          "auc": 0.5199905649251091,
+          "fail_rate": 0.305
+        },
+        {
+          "bench": "mind2web",
+          "n": 64,
+          "auc": 0.5378787878787878,
+          "fail_rate": 0.65625
+        },
+        {
+          "bench": "longmemeval",
+          "n": 200,
+          "auc": 0.6645658263305323,
+          "fail_rate": 0.51
+        },
+        {
+          "bench": "theagentcompany",
+          "n": 174,
+          "auc": 0.6887860082304528,
+          "fail_rate": 0.9310344827586207
+        }
+      ],
+      "behavior": {
+        "reg_family": "boosting",
+        "clf_family": "boosting",
+        "feature_regime": "difficulty",
+        "n_features": 189,
+        "feature_groups": [
+          "structural",
+          "config",
+          "text_stats",
+          "meta",
+          "tfidf",
+          "difficulty",
+          "probes",
+          "selfest"
+        ],
+        "notes": [
+          "structural",
+          "config",
+          "text_stats",
+          "meta",
+          "probes",
+          "difficulty",
+          "selfest",
+          "tfidf:instruction"
+        ],
+        "censor_include": true,
+        "censor_weight": 0.2
+      },
+      "warnings": {
+        "reg_dropped_params": [],
+        "clf_dropped_params": []
+      },
+      "raw": {
+        "mae": 1058.7071280917066,
+        "auc": 0.8652137602298838,
+        "agg_err_calibrated_pct": 0.026441210011323865,
+        "budget_score": 0.9845086327153998,
+        "budget_coverage": 0.9344986200551978,
+        "triage_recall": 0.7341958305502706,
+        "lobo_mape_pct": 56.155782077876715,
+        "lobo_auc": 0.6055892035068963
+      },
+      "runtime_s": 167.01,
+      "n_folds": 5,
+      "fitness_v3": 0.9139895062909672,
+      "sub_scores": {
+        "reg": 1.028212830295496,
+        "clf": 1.0056413959683828,
+        "budget": 0.9956950059007387,
+        "triage": 0.9934990941140333,
+        "lobo": 0.9427514379231691,
+        "dominance": 0.5
+      },
+      "dominance": 0.5,
+      "frontier_criteria": {
+        "mae": true,
+        "auc": true,
+        "lobo_mape_pct": false,
+        "lobo_auc": false
+      },
+      "dominates_prior_frontier": false
+    },
+    "fitness": 0.9139895062909672,
+    "fitness_v1_style": null,
+    "sub_scores": {
+      "reg": 1.028212830295496,
+      "clf": 1.0056413959683828,
+      "budget": 0.9956950059007387,
+      "triage": 0.9934990941140333,
+      "lobo": 0.9427514379231691,
+      "dominance": 0.5
+    },
+    "dominance": 0.5,
+    "frontier_criteria": {
+      "mae": true,
+      "auc": true,
+      "lobo_mape_pct": false,
+      "lobo_auc": false
+    },
+    "dominates_prior_frontier": false,
+    "error": "",
+    "archive_cell": "boosting/difficulty"
+  },
+  "forest/embeddings": {
+    "id": "c01_i2_3f6b50",
+    "gen": 1,
+    "island": 2,
+    "mode": "model",
+    "parent_id": "c00_i6_e45b48",
+    "inspiration_ids": [
+      "c00_i6_e45b48",
+      "c00_i0_788304",
+      "c00_i4_dfd9fc"
+    ],
+    "spec": {
+      "name": "forest_diff_selfest_v3",
+      "rationale": "Keep the transfer-oriented probe/embedding recipe but swap the boosting regressor for a heavily regularized ExtraTrees forest to reduce variance and improve LOBO transfer, while keeping the HGB classifier for failure AUC.",
+      "features": {
+        "groups": [
+          "structural",
+          "config",
+          "meta",
+          "embeddings",
+          "tfidf",
+          "extra",
+          "difficulty",
+          "selfest"
+        ],
+        "embeddings": {
+          "kind": "mean",
+          "svd": 96
+        },
+        "tfidf": {
+          "source": "instruction",
+          "max_features": 30000,
+          "ngram_max": 3,
+          "svd": 150
+        },
+        "scale_num": false,
+        "extra": [
+          "meta_num_apis * log1p(meta_num_apps)",
+          "meta_answer_len / (meta_num_apis + 1)",
+          "log1p(meta_num_apis) * meta_level",
+          "t_in_code_fences * log1p(x_numbers)",
+          "log1p(tool_schema_chars) * log1p(n_tool_defs)",
+          "log1p(max_steps) * log1p(first_prompt_tokens)",
+          "user_chars / (system_chars + 1)"
+        ]
+      },
+      "reg": {
+        "model": "extra_trees",
+        "target": "log1p",
+        "params": {
+          "n_estimators": 400,
+          "max_depth": 18,
+          "min_samples_leaf": 12,
+          "max_features": 0.5,
+          "n_jobs": -1
+        }
+      },
+      "clf": {
+        "model": "hgb",
+        "calibrate": "none",
+        "params": {
+          "max_iter": 450,
+          "learning_rate": 0.06,
+          "max_leaf_nodes": 31,
+          "min_samples_leaf": 10,
+          "l2_regularization": 1.0
+        }
+      },
+      "censor": {
+        "include": true,
+        "weight": 0.25
+      }
+    },
+    "rationale": "Model-family exploration: replaces the quantile-boosting regressor with a regularized ExtraTrees forest (shallow depth, high min_samples_leaf, subsampled features) to cut variance and generalize better to unseen benchmarks, targeting LOBO MAPE and MAE simultaneously while leaving the failure classifier and probe-rich feature recipe intact so AUC and triage do not degrade.",
+    "attempts": [
+      {
+        "attempt": 0,
+        "error": "",
+        "latency_s": 23.59,
+        "reasoning_chars": 0
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 5901,
+      "completion_tokens": 580,
+      "total_tokens": 6481
+    },
+    "latency_s": 23.59,
+    "created_at": 1794638102.683514,
+    "raw_output": "```python\nSPEC = {\n  \"name\": \"forest_diff_selfest_v3\",\n  \"rationale\": \"Keep the transfer-oriented probe/embedding recipe but swap the boosting regressor for a heavily regularized ExtraTrees forest to reduce variance and improve LOBO transfer, while keeping the HGB classifier for failure AUC.\",\n  \"features\": {\n    \"groups\": [\n      \"structural\",\n      \"config\",\n      \"meta\",\n      \"embeddings\",\n      \"tfidf\",\n      \"extra\",\n      \"difficulty\",\n      \"selfest\"\n    ],\n    \"embeddings\": {\n      \"kind\": \"mean\",\n      \"svd\": 96\n    },\n    \"tfidf\": {\n      \"source\": \"instruction\",\n      \"max_features\": 30000,\n      \"ngram_max\": 3,\n      \"svd\": 150\n    },\n    \"scale_num\": false,\n    \"extra\": [\n      \"meta_num_apis * log1p(meta_num_apps)\",\n      \"meta_answer_len / (meta_num_apis + 1)\",\n      \"log1p(meta_num_apis) * meta_level\",\n      \"t_in_code_fences * log1p(x_numbers)\",\n      \"log1p(tool_schema_chars) * log1p(n_tool_defs)\",\n      \"log1p(max_steps) * log1p(first_prompt_tokens)\",\n      \"user_chars / (system_chars + 1)\"\n    ]\n  },\n  \"reg\": {\n    \"model\": \"extra_trees\",\n    \"target\": \"log1p\",\n    \"params\": {\n      \"n_estimators\": 400,\n      \"max_depth\": 18,\n      \"min_samples_leaf\": 12,\n      \"max_features\": 0.5,\n      \"n_jobs\": -1\n    }\n  },\n  \"clf\": {\n    \"model\": \"hgb\",\n    \"calibrate\": \"none\",\n    \"params\": {\n      \"max_iter\": 450,\n      \"learning_rate\": 0.06,\n      \"max_leaf_nodes\": 31,\n      \"min_samples_leaf\": 10,\n      \"l2_regularization\": 1.0\n    }\n  },\n  \"censor\": {\n    \"include\": true,\n    \"weight\": 0.25\n  }\n}\nRATIONALE = \"Model-family exploration: replaces the quantile-boosting regressor with a regularized ExtraTrees forest (shallow depth, high min_samples_leaf, subsampled features) to cut variance and generalize better to unseen benchmarks, targeting LOBO MAPE and MAE simultaneously while leaving the failure classifier and probe-rich feature recipe intact so AUC and triage do not degrade.\"\n```",
+    "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+    "status": "ok",
+    "metrics": {
+      "spec_name": "forest_diff_selfest_v3",
+      "regression": {
+        "MAE": 1081.1770503011155,
+        "RMSE": 2987.03379801919,
+        "R2": 0.34354908000444184,
+        "MAPE_pct": 47.01623749266797,
+        "MedAPE_pct": 35.793466013128494,
+        "agg_ratio": 0.8008550960359826,
+        "agg_err_pct": 19.914490396401746
+      },
+      "classification": {
+        "accuracy": 0.7841688654353562,
+        "precision": 0.8202143950995405,
+        "recall": 0.8071127185051236,
+        "f1": 0.8136108157375057,
+        "roc_auc": 0.8636129872954247,
+        "pr_auc": 0.9019687008784761,
+        "brier": 0.15720662463138707,
+        "thr": 0.5,
+        "f1_tuned": 0.816609977324263,
+        "thr_tuned": 0.3
+      },
+      "budget": {
+        "agg_err_calibrated_pct": 0.02040291518211076,
+        "upper_bound_coverage": 0.9286108555657774,
+        "upper_bound_under_rate": 0.07138914443422263,
+        "budget_score": 0.9871616467018951,
+        "calib_factor_mean": 1.2487162918489214
+      },
+      "triage": {
+        "global": {
+          "threshold": 0.42000000000000004,
+          "precision": 0.8009299622202848,
+          "recall": 0.8306208559373116,
+          "f1": 0.8155052522562509,
+          "reached_target": true
+        },
+        "per_benchmark": [
+          {
+            "bench": "agentharm",
+            "n": 352,
+            "fail_rate": 0.7102272727272727,
+            "auc": 0.9,
+            "threshold_prec80": 0.19999999999999998,
+            "precision_at_thr": 0.8006644518272426,
+            "recall_at_prec80": 0.964,
+            "reached_target": true
+          },
+          {
+            "bench": "alfworld",
+            "n": 134,
+            "fail_rate": 0.6492537313432836,
+            "auc": 0.6869650281242357,
+            "threshold_prec80": 0.8500000000000001,
+            "precision_at_thr": 0.8292682926829268,
+            "recall_at_prec80": 0.39080459770114945,
+            "reached_target": true
+          },
+          {
+            "bench": "appworld",
+            "n": 200,
+            "fail_rate": 0.965,
+            "auc": 0.7564766839378239,
+            "threshold_prec80": 0.02,
+            "precision_at_thr": 0.965,
+            "recall_at_prec80": 1.0,
+            "reached_target": true
+          },
+          {
+            "bench": "bfcl",
+            "n": 200,
+            "fail_rate": 0.305,
+            "auc": 0.5528953886071472,
+            "threshold_prec80": 0.8200000000000001,
+            "precision_at_thr": 1.0,
+            "recall_at_prec80": 0.01639344262295082,
+            "reached_target": true
+          },
+          {
+            "bench": "dabench",
+            "n": 200,
+            "fail_rate": 0.985,
+            "auc": 0.7817258883248732,
+            "threshold_prec80": 0.02,
+            "precision_at_thr": 0.985,
+            "recall_at_prec80": 1.0,
+            "reached_target": true
+          },
+          {
+            "bench": "dsbench",
+            "n": 300,
+            "fail_rate": 0.2733333333333333,
+            "auc": 0.8549451778921459,
+            "threshold_prec80": 0.81,
+            "precision_at_thr": 0.8095238095238095,
+            "recall_at_prec80": 0.4146341463414634,
+            "reached_target": true
+          },
+          {
+            "bench": "frames",
+            "n": 824,
+            "fail_rate": 0.4211165048543689,
+            "auc": 0.7893414049142394,
+            "threshold_prec80": 0.5700000000000001,
+            "precision_at_thr": 0.8023255813953488,
+            "recall_at_prec80": 0.5965417867435159,
+            "reached_target": true
+          },
+          {
+            "bench": "gaia",
+            "n": 127,
+            "fail_rate": 0.7637795275590551,
+            "auc": 0.7247422680412371,
+            "threshold_prec80": 0.46,
+            "precision_at_thr": 0.8050847457627118,
+            "recall_at_prec80": 0.979381443298969,
+            "reached_target": true
+          },
+          {
+            "bench": "locomo",
+            "n": 1542,
+            "fail_rate": 0.5920881971465629,
+            "auc": 0.8175845454371322,
+            "threshold_prec80": 0.61,
+            "precision_at_thr": 0.8042452830188679,
+            "recall_at_prec80": 0.7469879518072289,
+            "reached_target": true
+          },
+          {
+            "bench": "longmemeval",
+            "n": 200,
+            "fail_rate": 0.51,
+            "auc": 0.6894757903161264,
+            "threshold_prec80": 0.9500000000000001,
+            "precision_at_thr": 0.8,
+            "recall_at_prec80": 0.11764705882352941,
+            "reached_target": true
+          },
+          {
+            "bench": "mind2web",
+            "n": 64,
+            "fail_rate": 0.65625,
+            "auc": 0.6277056277056278,
+            "threshold_prec80": 0.5,
+            "precision_at_thr": 0.7254901960784313,
+            "recall_at_prec80": 0.8809523809523809,
+            "reached_target": false
+          },
+          {
+            "bench": "officebench",
+            "n": 300,
+            "fail_rate": 0.41333333333333333,
+            "auc": 0.8303244134897361,
+            "threshold_prec80": 0.5900000000000001,
+            "precision_at_thr": 0.8,
+            "recall_at_prec80": 0.5806451612903226,
+            "reached_target": true
+          },
+          {
+            "bench": "scienceagentbench",
+            "n": 100,
+            "fail_rate": 0.69,
+            "auc": 0.812061711079944,
+            "threshold_prec80": 0.5,
+            "precision_at_thr": 0.8243243243243243,
+            "recall_at_prec80": 0.8840579710144928,
+            "reached_target": true
+          },
+          {
+            "bench": "spreadsheetbench",
+            "n": 597,
+            "fail_rate": 0.7035175879396985,
+            "auc": 0.8655165456012912,
+            "threshold_prec80": 0.1,
+            "precision_at_thr": 0.8012048192771084,
+            "recall_at_prec80": 0.95,
+            "reached_target": true
+          },
+          {
+            "bench": "tau2",
+            "n": 100,
+            "fail_rate": 0.03,
+            "auc": 0.4776632302405498,
+            "threshold_prec80": 0.5,
+            "precision_at_thr": 0.0,
+            "recall_at_prec80": 0.0,
+            "reached_target": false
+          },
+          {
+            "bench": "theagentcompany",
+            "n": 174,
+            "fail_rate": 0.9310344827586207,
+            "auc": 0.7757201646090535,
+            "threshold_prec80": 0.02,
+            "precision_at_thr": 0.9310344827586207,
+            "recall_at_prec80": 1.0,
+            "reached_target": true
+          },
+          {
+            "bench": "webvoyager",
+            "n": 197,
+            "fail_rate": 0.5076142131979695,
+            "auc": 0.7512371134020619,
+            "threshold_prec80": 0.5900000000000001,
+            "precision_at_thr": 0.8,
+            "recall_at_prec80": 0.6,
+            "reached_target": true
+          }
+        ],
+        "mean_recall_at_prec80": 0.6827395706429081,
+        "n_benches_reaching_target": 15,
+        "triage_score": 0.6827395706429081
+      },
+      "lobo": {
+        "folds": [
+          {
+            "bench": "locomo",
+            "n_test": 1542,
+            "reg_MAE": 425.069343435488,
+            "reg_MAPE_pct": 48.53924326284829,
+            "reg_family": "forest",
+            "clf_AUC": 0.7292473841020971,
+            "clf_family": "boosting"
+          },
+          {
+            "bench": "spreadsheetbench",
+            "n_test": 597,
+            "reg_MAE": 4332.267194867373,
+            "reg_MAPE_pct": 49.55405103847496,
+            "reg_family": "forest",
+            "clf_AUC": 0.5414581651869786,
+            "clf_family": "boosting"
+          }
+        ],
+        "median_lobo_mape_pct": 49.04664715066163,
+        "median_lobo_auc": 0.6353527746445379,
+        "mean_lobo_mape_pct": 49.04664715066163,
+        "mean_lobo_auc": 0.6353527746445379
+      },
+      "regression_diagnostics": [
+        {
+          "bench": "spreadsheetbench2",
+          "n": 18,
+          "MAE": 5215.691797946748,
+          "MAPE_pct": 41.40965030506012
+        },
+        {
+          "bench": "scienceagentbench",
+          "n": 100,
+          "MAE": 4072.270542688033,
+          "MAPE_pct": 57.48069968234106
+        },
+        {
+          "bench": "spreadsheetbench",
+          "n": 388,
+          "MAE": 3457.436281796738,
+          "MAPE_pct": 55.25614257785369
+        },
+        {
+          "bench": "corebench",
+          "n": 45,
+          "MAE": 2872.9649141519744,
+          "MAPE_pct": 27.530140308412797
+        },
+        {
+          "bench": "dsbench",
+          "n": 288,
+          "MAE": 2049.8431458219147,
+          "MAPE_pct": 58.17562871410643
+        }
+      ],
+      "classification_diagnostics": [
+        {
+          "bench": "tau2",
+          "n": 100,
+          "auc": 0.4776632302405498,
+          "fail_rate": 0.03
+        },
+        {
+          "bench": "bfcl",
+          "n": 200,
+          "auc": 0.5528953886071472,
+          "fail_rate": 0.305
+        },
+        {
+          "bench": "mind2web",
+          "n": 64,
+          "auc": 0.6277056277056278,
+          "fail_rate": 0.65625
+        },
+        {
+          "bench": "alfworld",
+          "n": 134,
+          "auc": 0.6869650281242357,
+          "fail_rate": 0.6492537313432836
+        },
+        {
+          "bench": "longmemeval",
+          "n": 200,
+          "auc": 0.6894757903161264,
+          "fail_rate": 0.51
+        }
+      ],
+      "behavior": {
+        "reg_family": "forest",
+        "clf_family": "boosting",
+        "feature_regime": "embeddings",
+        "n_features": 318,
+        "feature_groups": [
+          "structural",
+          "config",
+          "meta",
+          "embeddings",
+          "tfidf",
+          "extra",
+          "difficulty",
+          "selfest"
+        ],
+        "notes": [
+          "structural",
+          "config",
+          "meta",
+          "difficulty",
+          "selfest",
+          "tfidf:instruction",
+          "embeddings:mean",
+          "extra:7"
+        ],
+        "censor_include": true,
+        "censor_weight": 0.25
+      },
+      "warnings": {
+        "reg_dropped_params": [
+          "n_jobs"
+        ],
+        "clf_dropped_params": []
+      },
+      "raw": {
+        "mae": 1081.1770503011155,
+        "auc": 0.8636129872954247,
+        "agg_err_calibrated_pct": 0.02040291518211076,
+        "budget_score": 0.9871616467018951,
+        "budget_coverage": 0.9286108555657774,
+        "triage_recall": 0.6827395706429081,
+        "lobo_mape_pct": 49.04664715066163,
+        "lobo_auc": 0.6353527746445379
+      },
+      "runtime_s": 84.09,
+      "n_folds": 5,
+      "fitness_v3": 1.0058381485694903,
+      "sub_scores": {
+        "reg": 1.0068436546317863,
+        "clf": 1.0037808112176154,
+        "budget": 0.9983781644725963,
+        "triage": 0.9238695137251801,
+        "lobo": 1.0333342172516007,
+        "dominance": 1.0
+      },
+      "dominance": 1.0,
+      "frontier_criteria": {
+        "mae": true,
+        "auc": true,
+        "lobo_mape_pct": true,
+        "lobo_auc": true
+      },
+      "dominates_prior_frontier": true
+    },
+    "fitness": 1.0058381485694903,
+    "fitness_v1_style": null,
+    "sub_scores": {
+      "reg": 1.0068436546317863,
+      "clf": 1.0037808112176154,
+      "budget": 0.9983781644725963,
+      "triage": 0.9238695137251801,
+      "lobo": 1.0333342172516007,
+      "dominance": 1.0
+    },
+    "dominance": 1.0,
+    "frontier_criteria": {
+      "mae": true,
+      "auc": true,
+      "lobo_mape_pct": true,
+      "lobo_auc": true
+    },
+    "dominates_prior_frontier": true,
+    "error": "",
+    "archive_cell": "forest/embeddings"
+  },
+  "forest/difficulty": {
+    "id": "c02_i3_a381c9",
+    "gen": 2,
+    "island": 3,
+    "mode": "combine",
+    "parent_id": "c01_i3_f04392",
+    "inspiration_ids": [
+      "c01_i2_3f6b50",
+      "c00_i6_e45b48",
+      "c01_i0_7dc72b"
+    ],
+    "spec": {
+      "name": "forest_probe_transfer_v3",
+      "rationale": "Borrow the ExtraTrees regressor from the top-transfer inspiration, keep the parent's rich probe/difficulty feature set, and drop bench_id to improve LOBO transfer while preserving in-distribution accuracy.",
+      "features": {
+        "groups": [
+          "structural",
+          "config",
+          "text_stats",
+          "meta",
+          "tfidf",
+          "difficulty",
+          "probes",
+          "selfest"
+        ],
+        "tfidf": {
+          "source": "instruction",
+          "max_features": 20000,
+          "ngram_max": 2,
+          "svd": 100
+        },
+        "bench_id": false,
+        "scale_num": false,
+        "extra": [
+          "user_chars / (system_chars + 1)",
+          "t_in_code_fences / (t_in_lines + 1)",
+          "meta_num_apis + meta_num_apps",
+          "t_in_questions / (t_in_words + 1)",
+          "env_spec_chars / (t_in_chars + 1)",
+          "log1p(dl_ev_tok) * log1p(max_steps)",
+          "d_entropy * log1p(t_in_words)",
+          "se_tokens_log - p_tokens_log"
+        ]
+      },
+      "reg": {
+        "model": "extra_trees",
+        "target": "log1p",
+        "params": {
+          "n_estimators": 300,
+          "max_depth": 24,
+          "min_samples_leaf": 5,
+          "max_features": 0.5
+        }
+      },
+      "clf": {
+        "model": "hgb",
+        "calibrate": "none",
+        "params": {
+          "max_iter": 450,
+          "learning_rate": 0.06,
+          "max_leaf_nodes": 31,
+          "min_samples_leaf": 10,
+          "l2_regularization": 1.0
+        }
+      },
+      "censor": {
+        "include": true,
+        "weight": 0.25
+      }
+    },
+    "rationale": "Switched the regressor from HGB quantile to ExtraTrees (300 trees, depth 24) to leverage ensemble averaging for better LOBO transfer while keeping the parent's probe/difficulty/selfest feature set and censored lower-bound weighting. Retained HGB for failure classification since its AUC was already competitive. The bench_id=false setting is preserved to force benchmark-agnostic transfer.",
+    "attempts": [
+      {
+        "attempt": 0,
+        "error": "the code block did not assign SPEC = {...}",
+        "latency_s": 7.49,
+        "reasoning_chars": 0
+      },
+      {
+        "attempt": 1,
+        "error": "",
+        "latency_s": 4.92,
+        "reasoning_chars": 0
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 10102,
+      "completion_tokens": 671,
+      "total_tokens": 10773
+    },
+    "latency_s": 12.41,
+    "created_at": 1794638740.8976781,
+    "raw_output": "```python\nSPEC = {\n  \"name\": \"forest_probe_transfer_v3\",\n  \"rationale\": \"Borrow the ExtraTrees regressor from the top-transfer inspiration, keep the parent's rich probe/difficulty feature set, and drop bench_id to improve LOBO transfer while preserving in-distribution accuracy.\",\n  \"features\": {\n    \"groups\": [\n      \"structural\",\n      \"config\",\n      \"text_stats\",\n      \"meta\",\n      \"tfidf\",\n      \"difficulty\",\n      \"probes\",\n      \"selfest\"\n    ],\n    \"tfidf\": {\n      \"source\": \"instruction\",\n      \"max_features\": 20000,\n      \"ngram_max\": 2,\n      \"svd\": 100\n    },\n    \"bench_id\": false,\n    \"scale_num\": false,\n    \"extra\": [\n      \"user_chars / (system_chars + 1)\",\n      \"t_in_code_fences / (t_in_lines + 1)\",\n      \"meta_num_apis + meta_num_apps\",\n      \"t_in_questions / (t_in_words + 1)\",\n      \"env_spec_chars / (t_in_chars + 1)\",\n      \"log1p(dl_ev_tok) * log1p(max_steps)\",\n      \"d_entropy * log1p(t_in_words)\",\n      \"se_tokens_log - p_tokens_log\"\n    ]\n  },\n  \"reg\": {\n    \"model\": \"extra_trees\",\n    \"target\": \"log1p\",\n    \"params\": {\n      \"n_estimators\": 300,\n      \"max_depth\": 24,\n      \"min_samples_leaf\": 5,\n      \"max_features\": 0.5\n    }\n  },\n  \"clf\": {\n    \"model\": \"hgb\",\n    \"calibrate\": \"none\",\n    \"params\": {\n      \"max_iter\": 450,\n      \"learning_rate\": 0.06,\n      \"max_leaf_nodes\": 31,\n      \"min_samples_leaf\": 10,\n      \"l2_regularization\": 1.0\n    }\n  },\n  \"censor\": {\n    \"include\": true,\n    \"weight\": 0.25\n  }\n}\nRATIONALE = \"Switched the regressor from HGB quantile to ExtraTrees (300 trees, depth 24) to leverage ensemble averaging for better LOBO transfer while keeping the parent's probe/difficulty/selfest feature set and censored lower-bound weighting. Retained HGB for failure classification since its AUC was already competitive. The bench_id=false setting is preserved to force benchmark-agnostic transfer.\"\n```",
+    "model": "Qwen/Qwen3.8-27B",
+    "status": "ok",
+    "metrics": {
+      "spec_name": "forest_probe_transfer_v3",
+      "regression": {
+        "MAE": 1061.1394483674337,
+        "RMSE": 2938.5449037786852,
+        "R2": 0.3646885959767294,
+        "MAPE_pct": 44.55463564885441,
+        "MedAPE_pct": 33.96664656392376,
+        "agg_ratio": 0.8183401800832486,
+        "agg_err_pct": 18.165981991675142
+      },
+      "classification": {
+        "accuracy": 0.7920844327176781,
+        "precision": 0.8240291262135923,
+        "recall": 0.8185654008438819,
+        "f1": 0.8212881765951013,
+        "roc_auc": 0.8669869358491392,
+        "pr_auc": 0.9053995222460378,
+        "brier": 0.15232076231649636,
+        "thr": 0.5,
+        "f1_tuned": 0.8229790966233007,
+        "thr_tuned": 0.3999999999999999
+      },
+      "budget": {
+        "agg_err_calibrated_pct": 0.019474494356805594,
+        "upper_bound_coverage": 0.926034958601656,
+        "upper_bound_under_rate": 0.07396504139834406,
+        "budget_score": 0.988312060322012,
+        "calib_factor_mean": 1.2220332977991881
+      },
+      "triage": {
+        "global": {
+          "threshold": 0.41000000000000003,
+          "precision": 0.8012564249000571,
+          "recall": 0.8456901748040988,
+          "f1": 0.8228739002932551,
+          "reached_target": true
+        },
+        "per_benchmark": [
+          {
+            "bench": "agentharm",
+            "n": 352,
+            "fail_rate": 0.7102272727272727,
+            "auc": 0.9092549019607843,
+            "threshold_prec80": 0.24,
+            "precision_at_thr": 0.8013468013468014,
+            "recall_at_prec80": 0.952,
+            "reached_target": true
+          },
+          {
+            "bench": "alfworld",
+            "n": 134,
+            "fail_rate": 0.6492537313432836,
+            "auc": 0.6987038395695769,
+            "threshold_prec80": 0.73,
+            "precision_at_thr": 0.8,
+            "recall_at_prec80": 0.5517241379310345,
+            "reached_target": true
+          },
+          {
+            "bench": "appworld",
+            "n": 200,
+            "fail_rate": 0.965,
+            "auc": 0.925240562546262,
+            "threshold_prec80": 0.02,
+            "precision_at_thr": 0.965,
+            "recall_at_prec80": 1.0,
+            "reached_target": true
+          },
+          {
+            "bench": "bfcl",
+            "n": 200,
+            "fail_rate": 0.305,
+            "auc": 0.5346149310060149,
+            "threshold_prec80": 0.76,
+            "precision_at_thr": 1.0,
+            "recall_at_prec80": 0.03278688524590164,
+            "reached_target": true
+          },
+          {
+            "bench": "dabench",
+            "n": 200,
+            "fail_rate": 0.985,
+            "auc": 0.868020304568528,
+            "threshold_prec80": 0.02,
+            "precision_at_thr": 0.985,
+            "recall_at_prec80": 1.0,
+            "reached_target": true
+          },
+          {
+            "bench": "dsbench",
+            "n": 300,
+            "fail_rate": 0.2733333333333333,
+            "auc": 0.8665249496531662,
+            "threshold_prec80": 0.8400000000000001,
+            "precision_at_thr": 0.8095238095238095,
+            "recall_at_prec80": 0.4146341463414634,
+            "reached_target": true
+          },
+          {
+            "bench": "frames",
+            "n": 824,
+            "fail_rate": 0.4211165048543689,
+            "auc": 0.8067895528610007,
+            "threshold_prec80": 0.6,
+            "precision_at_thr": 0.8045977011494253,
+            "recall_at_prec80": 0.6051873198847262,
+            "reached_target": true
+          },
+          {
+            "bench": "gaia",
+            "n": 127,
+            "fail_rate": 0.7637795275590551,
+            "auc": 0.7532646048109966,
+            "threshold_prec80": 0.22999999999999998,
+            "precision_at_thr": 0.8,
+            "recall_at_prec80": 0.9896907216494846,
+            "reached_target": true
+          },
+          {
+            "bench": "locomo",
+            "n": 1542,
+            "fail_rate": 0.5920881971465629,
+            "auc": 0.8276389268593379,
+            "threshold_prec80": 0.54,
+            "precision_at_thr": 0.8011049723756906,
+            "recall_at_prec80": 0.7940854326396495,
+            "reached_target": true
+          },
+          {
+            "bench": "longmemeval",
+            "n": 200,
+            "fail_rate": 0.51,
+            "auc": 0.6693677470988395,
+            "threshold_prec80": 0.93,
+            "precision_at_thr": 0.8148148148148148,
+            "recall_at_prec80": 0.21568627450980393,
+            "reached_target": true
+          },
+          {
+            "bench": "mind2web",
+            "n": 64,
+            "fail_rate": 0.65625,
+            "auc": 0.5811688311688312,
+            "threshold_prec80": 0.5,
+            "precision_at_thr": 0.7037037037037037,
+            "recall_at_prec80": 0.9047619047619048,
+            "reached_target": false
+          },
+          {
+            "bench": "officebench",
+            "n": 300,
+            "fail_rate": 0.41333333333333333,
+            "auc": 0.8094299853372433,
+            "threshold_prec80": 0.67,
+            "precision_at_thr": 0.8333333333333334,
+            "recall_at_prec80": 0.5241935483870968,
+            "reached_target": true
+          },
+          {
+            "bench": "scienceagentbench",
+            "n": 100,
+            "fail_rate": 0.69,
+            "auc": 0.7643758765778401,
+            "threshold_prec80": 0.63,
+            "precision_at_thr": 0.8082191780821918,
+            "recall_at_prec80": 0.855072463768116,
+            "reached_target": true
+          },
+          {
+            "bench": "spreadsheetbench",
+            "n": 597,
+            "fail_rate": 0.7035175879396985,
+            "auc": 0.8553201506591338,
+            "threshold_prec80": 0.13999999999999999,
+            "precision_at_thr": 0.8052208835341366,
+            "recall_at_prec80": 0.9547619047619048,
+            "reached_target": true
+          },
+          {
+            "bench": "tau2",
+            "n": 100,
+            "fail_rate": 0.03,
+            "auc": 0.2783505154639175,
+            "threshold_prec80": 0.5,
+            "precision_at_thr": 0.0,
+            "recall_at_prec80": 0.0,
+            "reached_target": false
+          },
+          {
+            "bench": "theagentcompany",
+            "n": 174,
+            "fail_rate": 0.9310344827586207,
+            "auc": 0.7103909465020576,
+            "threshold_prec80": 0.02,
+            "precision_at_thr": 0.9310344827586207,
+            "recall_at_prec80": 1.0,
+            "reached_target": true
+          },
+          {
+            "bench": "webvoyager",
+            "n": 197,
+            "fail_rate": 0.5076142131979695,
+            "auc": 0.778041237113402,
+            "threshold_prec80": 0.5800000000000001,
+            "precision_at_thr": 0.8026315789473685,
+            "recall_at_prec80": 0.61,
+            "reached_target": true
+          }
+        ],
+        "mean_recall_at_prec80": 0.6999881890079453,
+        "n_benches_reaching_target": 15,
+        "triage_score": 0.6999881890079453
+      },
+      "lobo": {
+        "folds": [
+          {
+            "bench": "locomo",
+            "n_test": 1542,
+            "reg_MAE": 514.4257705314016,
+            "reg_MAPE_pct": 72.0600264694605,
+            "reg_family": "forest",
+            "clf_AUC": 0.7307257647441914,
+            "clf_family": "boosting"
+          },
+          {
+            "bench": "spreadsheetbench",
+            "n_test": 597,
+            "reg_MAE": 4248.034510728307,
+            "reg_MAPE_pct": 49.835874284610846,
+            "reg_family": "forest",
+            "clf_AUC": 0.5023338714016681,
+            "clf_family": "boosting"
+          }
+        ],
+        "median_lobo_mape_pct": 60.94795037703567,
+        "median_lobo_auc": 0.6165298180729297,
+        "mean_lobo_mape_pct": 60.94795037703567,
+        "mean_lobo_auc": 0.6165298180729297
+      },
+      "regression_diagnostics": [
+        {
+          "bench": "spreadsheetbench2",
+          "n": 18,
+          "MAE": 5254.982990104584,
+          "MAPE_pct": 43.47332745171306
+        },
+        {
+          "bench": "scienceagentbench",
+          "n": 100,
+          "MAE": 4138.797828715024,
+          "MAPE_pct": 59.33074906674892
+        },
+        {
+          "bench": "spreadsheetbench",
+          "n": 388,
+          "MAE": 3374.7252594779493,
+          "MAPE_pct": 52.641505697543714
+        },
+        {
+          "bench": "corebench",
+          "n": 45,
+          "MAE": 2978.203295056232,
+          "MAPE_pct": 31.686180289974804
+        },
+        {
+          "bench": "dsbench",
+          "n": 288,
+          "MAE": 1975.6725372106655,
+          "MAPE_pct": 55.01960249960229
+        }
+      ],
+      "classification_diagnostics": [
+        {
+          "bench": "tau2",
+          "n": 100,
+          "auc": 0.2783505154639175,
+          "fail_rate": 0.03
+        },
+        {
+          "bench": "bfcl",
+          "n": 200,
+          "auc": 0.5346149310060149,
+          "fail_rate": 0.305
+        },
+        {
+          "bench": "mind2web",
+          "n": 64,
+          "auc": 0.5811688311688312,
+          "fail_rate": 0.65625
+        },
+        {
+          "bench": "longmemeval",
+          "n": 200,
+          "auc": 0.6693677470988395,
+          "fail_rate": 0.51
+        },
+        {
+          "bench": "alfworld",
+          "n": 134,
+          "auc": 0.6987038395695769,
+          "fail_rate": 0.6492537313432836
+        }
+      ],
+      "behavior": {
+        "reg_family": "forest",
+        "clf_family": "boosting",
+        "feature_regime": "difficulty",
+        "n_features": 188,
+        "feature_groups": [
+          "structural",
+          "config",
+          "text_stats",
+          "meta",
+          "tfidf",
+          "difficulty",
+          "probes",
+          "selfest"
+        ],
+        "notes": [
+          "structural",
+          "no_bench_id",
+          "config",
+          "text_stats",
+          "meta",
+          "probes",
+          "difficulty",
+          "selfest",
+          "tfidf:instruction"
+        ],
+        "censor_include": true,
+        "censor_weight": 0.25
+      },
+      "warnings": {
+        "reg_dropped_params": [],
+        "clf_dropped_params": []
+      },
+      "raw": {
+        "mae": 1061.1394483674337,
+        "auc": 0.8669869358491392,
+        "agg_err_calibrated_pct": 0.019474494356805594,
+        "budget_score": 0.988312060322012,
+        "budget_coverage": 0.926034958601656,
+        "triage_recall": 0.6999881890079453,
+        "lobo_mape_pct": 60.94795037703567,
+        "lobo_auc": 0.6165298180729297
+      },
+      "runtime_s": 74.53,
+      "n_folds": 5,
+      "fitness_v3": 0.9046881282039655,
+      "sub_scores": {
+        "reg": 1.025855983682416,
+        "clf": 1.007702365045633,
+        "budget": 0.9995416495434293,
+        "triage": 0.9472099986575715,
+        "lobo": 0.9151215314770087,
+        "dominance": 0.5
+      },
+      "dominance": 0.5,
+      "frontier_criteria": {
+        "mae": true,
+        "auc": true,
+        "lobo_mape_pct": false,
+        "lobo_auc": false
+      },
+      "dominates_prior_frontier": false
+    },
+    "fitness": 0.9046881282039655,
+    "fitness_v1_style": null,
+    "sub_scores": {
+      "reg": 1.025855983682416,
+      "clf": 1.007702365045633,
+      "budget": 0.9995416495434293,
+      "triage": 0.9472099986575715,
+      "lobo": 0.9151215314770087,
+      "dominance": 0.5
+    },
+    "dominance": 0.5,
+    "frontier_criteria": {
+      "mae": true,
+      "auc": true,
+      "lobo_mape_pct": false,
+      "lobo_auc": false
+    },
+    "dominates_prior_frontier": false,
+    "error": "",
+    "archive_cell": "forest/difficulty"
+  }
+}

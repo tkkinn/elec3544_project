@@ -1,0 +1,80 @@
+{
+  "base_v1best": {
+    "mae": 1088.5762526291899,
+    "mape": 46.90033137052991,
+    "auc": 0.860360128072021,
+    "lobo": {
+      "locomo_mape": 99.32316383564634,
+      "locomo_auc": 0.697801757688363,
+      "spreadsheetbench_mape": 59.43706639027554,
+      "spreadsheetbench_auc": 0.42508743610438526
+    },
+    "runtime_s": 139.7,
+    "n_extra": 0
+  },
+  "base+probe": {
+    "mae": 1079.2331973871842,
+    "mape": 44.76291796171766,
+    "auc": 0.8590566670053603,
+    "lobo": {
+      "locomo_mape": 125.61423267693198,
+      "locomo_auc": 0.7018172415054058,
+      "spreadsheetbench_mape": 58.32164896017339,
+      "spreadsheetbench_auc": 0.46709039548022596
+    },
+    "runtime_s": 139.7,
+    "n_extra": 4
+  },
+  "base+selfest": {
+    "mae": 1090.1410086142419,
+    "mape": 47.38286329184719,
+    "auc": 0.861291917471828,
+    "lobo": {
+      "locomo_mape": 106.48951209074,
+      "locomo_auc": 0.702193366615762,
+      "spreadsheetbench_mape": 58.12693806575234,
+      "spreadsheetbench_auc": 0.44511030400860907
+    },
+    "runtime_s": 144.2,
+    "n_extra": 2
+  },
+  "base+diff": {
+    "mae": 1066.9941635898783,
+    "mape": 44.86951250516804,
+    "auc": 0.866712670425911,
+    "lobo": {
+      "locomo_mape": 72.11163104761552,
+      "locomo_auc": 0.7217266232149293,
+      "spreadsheetbench_mape": 50.37543911611779,
+      "spreadsheetbench_auc": 0.5276701641108421
+    },
+    "runtime_s": 149.7,
+    "n_extra": 28
+  },
+  "base+diff+selfest": {
+    "mae": 1068.2262597816714,
+    "mape": 44.617602396079185,
+    "auc": 0.8674185792032449,
+    "lobo": {
+      "locomo_mape": 70.19686172947203,
+      "locomo_auc": 0.7254791677187141,
+      "spreadsheetbench_mape": 49.761963431331516,
+      "spreadsheetbench_auc": 0.5259617971482379
+    },
+    "runtime_s": 150.2,
+    "n_extra": 30
+  },
+  "base+all": {
+    "mae": 1059.1561316688465,
+    "mape": 42.76073581157277,
+    "auc": 0.8667120337837958,
+    "lobo": {
+      "locomo_mape": 82.2598161526157,
+      "locomo_auc": 0.7236734189250136,
+      "spreadsheetbench_mape": 49.54716628302164,
+      "spreadsheetbench_auc": 0.5401466236211998
+    },
+    "runtime_s": 151.9,
+    "n_extra": 34
+  }
+}

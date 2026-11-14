@@ -34,6 +34,9 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 ROOT = Path(__file__).resolve().parents[2]
 DATA_PATH = ROOT / "data" / "agentic_modeling.jsonl"
 EMB_PATH = ROOT / "data" / "prompt_emb.npz"
+PROBE_PATH = ROOT / "data" / "probe_features.jsonl"
+DIFF_PATH = ROOT / "data" / "difficulty_features.jsonl"
+SELFEST_PATH = ROOT / "data" / "prompt_features.jsonl"
 RNG = 42
 
 # Columns that are POST-RUN outcomes or identifiers: never usable as predictors.
@@ -45,8 +48,23 @@ RAW_TEXT_COLS = {"instruction", "env_spec", "task_meta", "verifier"}
 CAT_ALLOWED = {"bench", "tier_cat", "max_tokens_cat", "thinking_cat",
                "verifier_cat"}
 GROUPS = ("structural", "config", "text_stats", "meta", "tfidf",
-          "embeddings", "extra")
+          "embeddings", "probes", "difficulty", "selfest", "extra")
 MAX_SVD = 256
+
+# Pre-run LLM probe features (v3). Collected before the run with a surrogate
+# model through the local LiteLLM gateway: a model-judged difficulty readout
+# from one forward pass (d_*), a graded length self-estimate (dl_*), a 16-token
+# sampling probe (p_*) and a free-form token self-estimate (se_*). They are
+# legitimate pre-run predictors; the extra cost is one short inference per run.
+PROBE_NUM = ["p_tool_rate", "p_think_rate", "p_tokens_log", "p_n_ok"]
+DIFF_NUM = [
+    "d_p1", "d_p2", "d_p3", "d_p4", "d_p5", "d_ev", "d_entropy", "d_top",
+    "d_margin", "d_mass", "d_n_found", "dl_p1", "dl_p2", "dl_p3", "dl_p4",
+    "dl_p5", "dl_ev", "dl_entropy", "dl_top", "dl_margin", "dl_mass",
+    "dl_n_found", "dl_ev_log", "dl_ev_tok", "d_free_mean", "d_free_std",
+    "d_free_agree", "d_free_parse",
+]
+SELFEST_NUM = ["se_tokens", "se_tokens_log"]
 
 
 class SpecError(ValueError):
@@ -120,6 +138,40 @@ def load_table() -> pd.DataFrame:
     cf = pd.DataFrame([_complexity_feats(str(s)) for s in df["instruction"]])
     df = pd.concat([df.reset_index(drop=True), mf, cf], axis=1)
     return df
+
+
+@lru_cache(maxsize=1)
+def _aux_frames():
+    """Align the pre-run LLM probe tables (v3 feature groups) to the model table.
+
+    All three probe tables are keyed by run id. Missing rows become NaN and are
+    imputed downstream; the difficulty readout exists for the 5,442 non-censored
+    runs (the censored runs are excluded from its collection).
+    """
+    df = load_table()
+    keys = df["run_id"].astype(str).values
+
+    def align(path, key, cols):
+        src = pd.read_json(path, lines=True)
+        src["__key"] = src[key].astype(str)
+        keep = ["__key"] + [c for c in cols if c in src.columns]
+        take = src[keep].drop_duplicates("__key").set_index("__key").reindex(keys)
+        out = pd.DataFrame(index=df.index)
+        for c in cols:
+            if c in take.columns:
+                out[c] = pd.to_numeric(take[c].values, errors="coerce")
+            else:
+                out[c] = np.nan
+        return out
+
+    probe = align(PROBE_PATH, "run_id",
+                  ["p_tool_rate", "p_think_rate", "p_tokens_to_close", "p_n_ok"])
+    probe["p_tokens_log"] = np.log1p(probe["p_tokens_to_close"].clip(lower=0))
+    probe = probe[PROBE_NUM]
+    diff = align(DIFF_PATH, "run_id", DIFF_NUM)
+    selfest = align(SELFEST_PATH, "id", ["se_tokens"])
+    selfest["se_tokens_log"] = np.log1p(selfest["se_tokens"].clip(lower=0))
+    return {"probes": probe, "difficulty": diff, "selfest": selfest}
 
 
 # group column definitions ------------------------------------------------ #
@@ -244,6 +296,8 @@ def validate_features(spec_features):
             raise SpecError("features.extra expressions must be <= 160 characters")
     if "scale_num" in spec_features and not isinstance(spec_features["scale_num"], bool):
         raise SpecError("features.scale_num must be a boolean")
+    if "bench_id" in spec_features and not isinstance(spec_features["bench_id"], bool):
+        raise SpecError("features.bench_id must be a boolean")
 
 
 def build_matrix(spec):
@@ -251,13 +305,18 @@ def build_matrix(spec):
     feats = spec["features"]
     validate_features(feats)
     groups = feats["groups"]
-    df = load_table()
+    df = load_table().copy()
     cat_cols, num_cols, blocks, notes = [], [], [], []
 
     if "structural" in groups:
         cat_cols += STRUCT_CAT
         num_cols += STRUCT_NUM
         notes.append("structural")
+        if feats.get("bench_id", True) is False:
+            # transfer-oriented option: drop benchmark identity so the model
+            # must rely on benchmark-agnostic prompt/task features.
+            cat_cols = [c for c in cat_cols if c != "bench"]
+            notes.append("no_bench_id")
     if "config" in groups:
         num_cols += [c for c in CONFIG_NUM if c not in num_cols]
         notes.append("config")
@@ -268,6 +327,15 @@ def build_matrix(spec):
         cat_cols += META_CAT
         num_cols += META_NUM
         notes.append("meta")
+    aux = None
+    for g in ("probes", "difficulty", "selfest"):
+        if g in groups:
+            aux = aux or _aux_frames()
+            Z = aux[g]
+            for c in Z.columns:
+                df[c] = Z[c].values
+            num_cols += list(Z.columns)
+            notes.append(g)
     if "tfidf" in groups:
         tf = feats["tfidf"]
         Z, zc = _tfidf_svd(str(tf.get("source", "instruction")),
@@ -328,6 +396,10 @@ def feature_regime(spec):
     groups = set(spec["features"]["groups"])
     if "embeddings" in groups:
         return "embeddings"
+    if "difficulty" in groups:
+        return "difficulty"
+    if "probes" in groups or "selfest" in groups:
+        return "probes"
     if "tfidf" in groups:
         return "tfidf"
     if "meta" in groups:

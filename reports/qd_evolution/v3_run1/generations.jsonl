@@ -1,0 +1,6 @@
+{"gen": 1, "elapsed_s": 412.1, "proposed": 4, "valid": 5, "archive_cells": 4, "best_fitness": 1.0058381485694903, "tokens_total": 57765, "tokens_this_gen": 31768}
+{"gen": 2, "elapsed_s": 415.2, "proposed": 4, "valid": 4, "archive_cells": 5, "best_fitness": 1.0058381485694903, "tokens_total": 90251, "tokens_this_gen": 32486}
+{"gen": 3, "elapsed_s": 366.8, "proposed": 4, "valid": 5, "archive_cells": 5, "best_fitness": 1.0058381485694903, "tokens_total": 129431, "tokens_this_gen": 27768}
+{"gen": 4, "elapsed_s": 258.4, "proposed": 4, "valid": 4, "archive_cells": 5, "best_fitness": 1.0058381485694903, "tokens_total": 159361, "tokens_this_gen": 29930}
+{"gen": 5, "elapsed_s": 314.6, "proposed": 4, "valid": 4, "archive_cells": 5, "best_fitness": 1.0058381485694903, "tokens_total": 208152, "tokens_this_gen": 29700}
+{"gen": 6, "elapsed_s": 308.1, "proposed": 4, "valid": 4, "archive_cells": 5, "best_fitness": 1.0058381485694903, "tokens_total": 237633, "tokens_this_gen": 29481}
