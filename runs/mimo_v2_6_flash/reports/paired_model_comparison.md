@@ -67,3 +67,11 @@ This absolute MAE is not directly comparable to the 1.7B/MiMo rows: the 35B corp
 - Therefore the current MiMo plateau is more consistent with **missing predictive signals plus model-specific output behavior** than with a proven hard limit of the algorithm or a demonstrated defect in MiMo. A causal model-size comparison still requires the 35B model to answer the same prompt IDs under matching settings; the main-branch trace corpus does not provide those paired labels.
 
 Reproduce the two analyses with [`compare_length_models.py`](../../../tools/compare_length_models.py) and [`evaluate_main_35b.py`](../../../tools/evaluate_main_35b.py). The 35B holdout metrics are in [`main_35b_holdout.csv`](./main_35b_holdout.csv); the Qwen/MiMo paired rows are in [`paired_model_comparison.csv`](./paired_model_comparison.csv).
+
+## Follow-up: existing pre-generation signals
+
+A further paired ablation reused Qwen's cached short-generation probe, difficulty/length estimates, prompt log-probabilities, and hidden-state embeddings. On the same locked holdout, Qwen's CV-selected feature set improved MAE from 508.3 to 481.5 tokens (paired gain 26.8; 95% CI 12.6 to 41.1) and within-2x from 72.4% to 76.1% (+3.72 pp; 95% CI 1.43 to 5.92). Most of that gain comes from the Qwen 16-token probe.
+
+The same Qwen-derived features did not transfer to MiMo: its training-OOF-selected probe model had holdout MAE 808.0 versus the 801.6 baseline (paired gain -6.5; 95% CI -17.3 to 4.4). PCA-compressed Qwen embeddings and cross-fitted Qwen length/residual corrections also showed no reliable MiMo improvement. This is consistent with the models taking different output branches, not evidence that the feature method itself cannot help.
+
+There are no usable MiMo-native pre-answer self-assessment features in the paired clean cohort. The full ablation, paired intervals, and row-level holdout predictions are in [`pre_generation_signal_report.md`](./pre_generation_signal_report.md), [`pre_generation_signal_ablation.csv`](./pre_generation_signal_ablation.csv), and [`pre_generation_signal_predictions.csv`](./pre_generation_signal_predictions.csv); reproduce with [`compare_pregen_signals.py`](../../../tools/compare_pregen_signals.py).
