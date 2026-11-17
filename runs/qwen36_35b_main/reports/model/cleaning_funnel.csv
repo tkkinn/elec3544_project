@@ -1,0 +1,5 @@
+step,n,dropped
+raw merged runs,5692,0
+dedupe run_id,5692,0
+drop censored (no uncapped reruns),5442,250
+drop y < 2 tokens,5442,0

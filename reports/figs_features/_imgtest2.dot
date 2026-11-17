@@ -1,0 +1,7 @@
+digraph t {
+  rankdir=LR;
+  a [label="A"];
+  img [shape=none, label="", image="v8_pred_vs_actual_panel.png", imagescale=true, width="3.0", height="2.2"];
+  b [label="B"];
+  a -> img -> b;
+}

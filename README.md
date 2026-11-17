@@ -196,12 +196,50 @@ cd runs/mimo_v2_6_flash
 ../../.venv/bin/python ../../tools/model_length_v6.py
 ```
 
-The MiMo run has no uncapped reruns, so these pipelines exclude outputs stopped
-by their configured token cap instead of treating them as complete lengths.
+The MiMo run was collected with several uncapped rerun batches
+(`results/uncapped*.jsonl`), so the cleaning funnel replaces capped observations
+with their de-censored lengths and drops only the 28 runs that stayed censored.
 Models that need additional model-specific features are not comparable until
 those features are collected for MiMo. See
 [`retraining_summary.md`](runs/mimo_v2_6_flash/reports/retraining_summary.md)
 for the retrained model comparison and exclusions.
+
+## Combining Corpora: Qwen3-1.7B, MiMo, and Qwen3.6-35B-A3B
+
+The Qwen3.6-35B-A3B bench-eval corpus lives on `origin/main`, not on this
+branch. It is imported into a normal run directory so every existing tool works
+on it unchanged:
+
+```bash
+python tools/import_main_35b.py --with-features   # writes runs/qwen36_35b_main/
+python tools/three_model_comparison.py            # writes reports/three_model_comparison.md
+```
+
+The import records the source commit in
+[`runs/qwen36_35b_main/PROVENANCE.md`](runs/qwen36_35b_main/PROVENANCE.md) and
+is idempotent: existing files are kept unless `--force` is passed.
+
+[`reports/three_model_comparison.md`](reports/three_model_comparison.md)
+recomputes all three rows from their own prompts/results with one shared code
+path (the v2 cleaning rules and the v2 HistGBM quantile model, five-fold OOF,
+seed 42), so the table cannot drift away from the data.
+
+Only the Qwen3-1.7B and MiMo rows share prompt IDs (5,239 paired prompts). The
+35B row is a different task family with its own target scale, so it supports
+*method-level* comparison only: compare `logMAE`, `within2x`, `Spearman` and
+`median_ape`, never raw MAE.
+
+### Measuring the noise floor
+
+`tools/measure_noise_floor.py` replays a recorded request K times with the same
+sampling parameters to separate irreducible sampling variance from modelling
+error, and reports ICC(1) plus a leave-one-out floor that can be compared with
+the model's OOF error:
+
+```bash
+python tools/measure_noise_floor.py --n 60 --reps 3 --model-mae 885.4
+python tools/measure_noise_floor.py --skip-run        # analyse only
+```
 
 ## Reproducing the All-Thinking Run
 

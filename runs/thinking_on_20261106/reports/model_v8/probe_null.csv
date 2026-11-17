@@ -1,0 +1,7 @@
+variant,MAE,MedAE,logMAE,within_2x,R2_log,Spearman,gain_lo,gain_hi,significant
+base,502.51,276.7284,0.6394,0.7152,0.3421,0.6271,,,
+probe,474.7,247.0021,0.5541,0.7681,0.4613,0.6662,,,
+probe shuffled,500.78,271.774,0.6373,0.7148,0.3498,0.6296,,,
+probe vs base,27.81,,,,,,21.93,33.79,True
+shuffled probe vs base,1.73,,,,,,-0.88,4.39,False
+probe vs shuffled probe,26.08,,,,,,19.97,32.13,True

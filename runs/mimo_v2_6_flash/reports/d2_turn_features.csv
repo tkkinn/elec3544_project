@@ -1,0 +1,3 @@
+variant,MAE,MedAE,logMAE,within_2x,R2_log,Spearman
+base,885.4387,330.4073,0.5423,0.7065,0.5824,0.7642
+base+turn-opening,825.0293,310.0823,0.4931,0.7542,0.656,0.8121

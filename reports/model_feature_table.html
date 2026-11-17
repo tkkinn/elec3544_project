@@ -1,0 +1,126 @@
+<!doctype html><html><head><meta charset="utf-8">
+<title>Feature table — output-length models</title>
+<style>
+body { font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+       margin: 32px auto; max-width: 1180px; color: #1a202c; }
+h1 { font-size: 20px; margin-bottom: 4px; }
+p.lede { color: #4a5568; font-size: 13px; margin-top: 0; }
+table { border-collapse: collapse; width: 100%; font-size: 12.5px; }
+th { background: #2d3748; color: #fff; text-align: left; padding: 8px 10px;
+     position: sticky; top: 0; font-weight: 600; }
+td { padding: 6px 10px; border-bottom: 1px solid #e2e8f0; }
+tr.grp td { background: #edf2f7; font-weight: 700; font-size: 12.5px;
+            color: #2d3748; }
+td.num { text-align: right; font-variant-numeric: tabular-nums; }
+code { background: #f1f5f9; padding: 1px 5px; border-radius: 4px;
+       font-size: 12px; }
+.ok   { background: #e7f5ec; }
+.mid  { background: #fff4d6; }
+.low  { background: #ffe1cc; }
+.none { background: #fbe3e3; color: #c53030; }
+.legend span { display: inline-block; width: 12px; height: 12px;
+               border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+.legend { font-size: 12px; color: #4a5568; margin: 14px 0 18px; }
+</style></head><body>
+<h1>Feature table — output-length prediction models</h1>
+<p class="lede">Every column is read from the prompt before the measured generation starts. Generated from <code>reports/model_feature_table.csv</code>, which is itself imported from the model modules.</p>
+<div class="legend">Coverage of cleaned rows: <span class="ok" style="border:1px solid #cbd5e0"></span>100%&nbsp;&nbsp;<span class="mid" style="border:1px solid #cbd5e0"></span>50-99%&nbsp;&nbsp;<span class="low" style="border:1px solid #cbd5e0"></span>1-49%&nbsp;&nbsp;<span class="none" style="border:1px solid #cbd5e0"></span>missing</div>
+<table><thead><tr><th>feature</th><th>type</th><th>D1</th><th>D2</th><th>D3</th></tr></thead><tbody>
+<tr class="grp"><td colspan="5">A · Design knobs (categorical, one-hot) &nbsp;·&nbsp; 10 features &nbsp;·&nbsp; used by v2 · v6 · v7 · v8 · v8+lp</td></tr>
+<tr><td><code>task_type</code></td><td>categorical</td><td class="num ok">100%</td><td class="num ok">100%</td><td class="num ok">100%</td></tr>
+<tr><td><code>domain</code></td><td>categorical</td><td class="num ok">100%</td><td class="num ok">100%</td><td class="num ok">100%</td></tr>
+<tr><td><code>language</code></td><td>categorical</td><td class="num ok">100%</td><td class="num ok">100%</td><td class="num ok">100%</td></tr>
+<tr><td><code>length_bucket</code></td><td>categorical</td><td class="num ok">100%</td><td class="num ok">100%</td><td class="num ok">100%</td></tr>
+<tr><td><code>instruction_style</code></td><td>categorical</td><td class="num ok">100%</td><td class="num ok">100%</td><td class="num ok">100%</td></tr>
+<tr><td><code>constraint</code></td><td>categorical</td><td class="num ok">100%</td><td class="num ok">100%</td><td class="num ok">100%</td></tr>
+<tr><td><code>thinking</code></td><td>categorical</td><td class="num ok">100%</td><td class="num ok">100%</td><td class="num ok">100%</td></tr>
+<tr><td><code>system_style</code></td><td>categorical</td><td class="num ok">100%</td><td class="num ok">100%</td><td class="num ok">100%</td></tr>
+<tr><td><code>tools</code></td><td>categorical</td><td class="num ok">100%</td><td class="num ok">100%</td><td class="num ok">100%</td></tr>
+<tr><td><code>goose_mode</code></td><td>categorical</td><td class="num ok">100%</td><td class="num ok">100%</td><td class="num ok">100%</td></tr>
+<tr class="grp"><td colspan="5">B1 · Input size and shape &nbsp;·&nbsp; 12 features &nbsp;·&nbsp; used by v2 · v6 · v7 · v8 · v8+lp</td></tr>
+<tr><td><code>input_len_target</code></td><td>numeric</td><td class="num ok">100%</td><td class="num ok">100%</td><td class="num ok">100%</td></tr>
+<tr><td><code>input_chars</code></td><td>numeric</td><td class="num ok">100%</td><td class="num ok">100%</td><td class="num ok">100%</td></tr>
+<tr><td><code>input_words</code></td><td>numeric</td><td class="num ok">100%</td><td class="num ok">100%</td><td class="num ok">100%</td></tr>
+<tr><td><code>log_input_chars</code></td><td>numeric</td><td class="num ok">100%</td><td class="num ok">100%</td><td class="num ok">100%</td></tr>
+<tr><td><code>prompt_tokens</code></td><td>numeric</td><td class="num ok">100%</td><td class="num ok">100%</td><td class="num ok">100%</td></tr>
+<tr><td><code>log_prompt_tokens</code></td><td>numeric</td><td class="num ok">100%</td><td class="num ok">100%</td><td class="num ok">100%</td></tr>
+<tr><td><code>prompt_chars</code></td><td>numeric</td><td class="num ok">100%</td><td class="num ok">100%</td><td class="num ok">100%</td></tr>
+<tr><td><code>user_chars</code></td><td>numeric</td><td class="num ok">100%</td><td class="num ok">100%</td><td class="num ok">100%</td></tr>
+<tr><td><code>system_chars</code></td><td>numeric</td><td class="num ok">100%</td><td class="num ok">100%</td><td class="num ok">100%</td></tr>
+<tr><td><code>chars_per_token</code></td><td>numeric</td><td class="num ok">100%</td><td class="num ok">100%</td><td class="num ok">100%</td></tr>
+<tr><td><code>system_ratio</code></td><td>numeric</td><td class="num ok">100%</td><td class="num ok">100%</td><td class="num ok">100%</td></tr>
+<tr><td><code>n_tool_defs</code></td><td>numeric</td><td class="num ok">100%</td><td class="num ok">100%</td><td class="num ok">100%</td></tr>
+<tr class="grp"><td colspan="5">B2 · Content signals &nbsp;·&nbsp; 11 features &nbsp;·&nbsp; used by v2 · v6 · v7 · v8 · v8+lp</td></tr>
+<tr><td><code>zh_char_ratio</code></td><td>numeric</td><td class="num ok">100%</td><td class="num ok">100%</td><td class="num ok">100%</td></tr>
+<tr><td><code>n_digits</code></td><td>numeric</td><td class="num ok">100%</td><td class="num ok">100%</td><td class="num ok">100%</td></tr>
+<tr><td><code>digits_per_1k</code></td><td>numeric</td><td class="num ok">100%</td><td class="num ok">100%</td><td class="num ok">100%</td></tr>
+<tr><td><code>n_newlines</code></td><td>numeric</td><td class="num ok">100%</td><td class="num ok">100%</td><td class="num ok">100%</td></tr>
+<tr><td><code>newlines_per_1k</code></td><td>numeric</td><td class="num ok">100%</td><td class="num ok">100%</td><td class="num ok">100%</td></tr>
+<tr><td><code>n_questions</code></td><td>numeric</td><td class="num ok">100%</td><td class="num ok">100%</td><td class="num ok">100%</td></tr>
+<tr><td><code>mean_line_len</code></td><td>numeric</td><td class="num ok">100%</td><td class="num ok">100%</td><td class="num ok">100%</td></tr>
+<tr><td><code>unique_word_ratio</code></td><td>numeric</td><td class="num ok">100%</td><td class="num ok">100%</td><td class="num ok">100%</td></tr>
+<tr><td><code>has_code_fence</code></td><td>numeric</td><td class="num ok">100%</td><td class="num ok">100%</td><td class="num ok">100%</td></tr>
+<tr><td><code>has_table</code></td><td>numeric</td><td class="num ok">100%</td><td class="num ok">100%</td><td class="num ok">100%</td></tr>
+<tr><td><code>has_numbered_list</code></td><td>numeric</td><td class="num ok">100%</td><td class="num ok">100%</td><td class="num ok">100%</td></tr>
+<tr class="grp"><td colspan="5">B3 · Generation settings &nbsp;·&nbsp; 4 features &nbsp;·&nbsp; used by v2 · v6 · v7 · v8 · v8+lp</td></tr>
+<tr><td><code>fewshot_k</code></td><td>numeric</td><td class="num ok">100%</td><td class="num ok">100%</td><td class="num ok">100%</td></tr>
+<tr><td><code>temperature</code></td><td>numeric</td><td class="num ok">100%</td><td class="num ok">100%</td><td class="num ok">100%</td></tr>
+<tr><td><code>top_p</code></td><td>numeric</td><td class="num ok">100%</td><td class="num ok">100%</td><td class="num ok">100%</td></tr>
+<tr><td><code>presence_penalty</code></td><td>numeric</td><td class="num ok">100%</td><td class="num ok">100%</td><td class="num ok">100%</td></tr>
+<tr class="grp"><td colspan="5">C · Structural text signals (v2, `x_*`) &nbsp;·&nbsp; 11 features &nbsp;·&nbsp; used by v2 · v6 · v7 · v8 · v8+lp</td></tr>
+<tr><td><code>x_n_lines</code></td><td>numeric</td><td class="num ok">100%</td><td class="num ok">100%</td><td class="num ok">100%</td></tr>
+<tr><td><code>x_code_lines</code></td><td>numeric</td><td class="num ok">100%</td><td class="num ok">100%</td><td class="num ok">100%</td></tr>
+<tr><td><code>x_n_bullets</code></td><td>numeric</td><td class="num ok">100%</td><td class="num ok">100%</td><td class="num ok">100%</td></tr>
+<tr><td><code>x_n_sentences</code></td><td>numeric</td><td class="num ok">100%</td><td class="num ok">100%</td><td class="num ok">100%</td></tr>
+<tr><td><code>x_n_commas</code></td><td>numeric</td><td class="num ok">100%</td><td class="num ok">100%</td><td class="num ok">100%</td></tr>
+<tr><td><code>x_n_colons</code></td><td>numeric</td><td class="num ok">100%</td><td class="num ok">100%</td><td class="num ok">100%</td></tr>
+<tr><td><code>x_max_line_len</code></td><td>numeric</td><td class="num ok">100%</td><td class="num ok">100%</td><td class="num ok">100%</td></tr>
+<tr><td><code>x_n_upper</code></td><td>numeric</td><td class="num ok">100%</td><td class="num ok">100%</td><td class="num ok">100%</td></tr>
+<tr><td><code>x_has_example</code></td><td>numeric</td><td class="num ok">100%</td><td class="num ok">100%</td><td class="num ok">100%</td></tr>
+<tr><td><code>x_has_now</code></td><td>numeric</td><td class="num ok">100%</td><td class="num ok">100%</td><td class="num ok">100%</td></tr>
+<tr><td><code>x_n_expr</code></td><td>numeric</td><td class="num ok">100%</td><td class="num ok">100%</td><td class="num ok">100%</td></tr>
+<tr class="grp"><td colspan="5">D · Sampled-probe branch signals (v7, `p_*`) &nbsp;·&nbsp; 5 features &nbsp;·&nbsp; used by v7 · v8 · v8+lp</td></tr>
+<tr><td><code>p_tool_rate</code></td><td>numeric</td><td class="num ok">100%</td><td class="num none">—</td><td class="num ok">100%</td></tr>
+<tr><td><code>p_skip_rate</code></td><td>numeric</td><td class="num ok">100%</td><td class="num none">—</td><td class="num ok">100%</td></tr>
+<tr><td><code>p_think_rate</code></td><td>numeric</td><td class="num ok">100%</td><td class="num none">—</td><td class="num ok">100%</td></tr>
+<tr><td><code>p_direct_rate</code></td><td>numeric</td><td class="num ok">100%</td><td class="num none">—</td><td class="num ok">100%</td></tr>
+<tr><td><code>p_tokens_to_close</code></td><td>numeric</td><td class="num ok">100%</td><td class="num none">—</td><td class="num ok">100%</td></tr>
+<tr class="grp"><td colspan="5">E1 · Self-rated difficulty distribution (v8, `d_*`) &nbsp;·&nbsp; 11 features &nbsp;·&nbsp; used by v8 · v8+lp</td></tr>
+<tr><td><code>d_ev</code></td><td>numeric</td><td class="num ok">100%</td><td class="num none">—</td><td class="num ok">100%</td></tr>
+<tr><td><code>d_entropy</code></td><td>numeric</td><td class="num ok">100%</td><td class="num none">—</td><td class="num ok">100%</td></tr>
+<tr><td><code>d_margin</code></td><td>numeric</td><td class="num ok">100%</td><td class="num none">—</td><td class="num ok">100%</td></tr>
+<tr><td><code>d_top</code></td><td>numeric</td><td class="num ok">100%</td><td class="num none">—</td><td class="num ok">100%</td></tr>
+<tr><td><code>d_mass</code></td><td>numeric</td><td class="num ok">100%</td><td class="num none">—</td><td class="num ok">100%</td></tr>
+<tr><td><code>d_n_found</code></td><td>numeric</td><td class="num ok">100%</td><td class="num none">—</td><td class="num ok">100%</td></tr>
+<tr><td><code>d_p1</code></td><td>numeric</td><td class="num ok">100%</td><td class="num none">—</td><td class="num ok">100%</td></tr>
+<tr><td><code>d_p2</code></td><td>numeric</td><td class="num ok">100%</td><td class="num none">—</td><td class="num ok">100%</td></tr>
+<tr><td><code>d_p3</code></td><td>numeric</td><td class="num ok">100%</td><td class="num none">—</td><td class="num ok">100%</td></tr>
+<tr><td><code>d_p4</code></td><td>numeric</td><td class="num ok">100%</td><td class="num none">—</td><td class="num ok">100%</td></tr>
+<tr><td><code>d_p5</code></td><td>numeric</td><td class="num ok">100%</td><td class="num none">—</td><td class="num ok">100%</td></tr>
+<tr class="grp"><td colspan="5">E2 · Self-rated difficulty consistency (v8, `d_free_*`) &nbsp;·&nbsp; 4 features &nbsp;·&nbsp; used by v8 · v8+lp</td></tr>
+<tr><td><code>d_free_mean</code></td><td>numeric</td><td class="num mid">99%</td><td class="num none">—</td><td class="num ok">100%</td></tr>
+<tr><td><code>d_free_std</code></td><td>numeric</td><td class="num mid">99%</td><td class="num none">—</td><td class="num ok">100%</td></tr>
+<tr><td><code>d_free_agree</code></td><td>numeric</td><td class="num mid">99%</td><td class="num none">—</td><td class="num ok">100%</td></tr>
+<tr><td><code>d_free_parse</code></td><td>numeric</td><td class="num ok">100%</td><td class="num none">—</td><td class="num ok">100%</td></tr>
+<tr class="grp"><td colspan="5">E3 · Self-rated answer length (v8, `dl_*`) &nbsp;·&nbsp; 10 features &nbsp;·&nbsp; used by v8 · v8+lp</td></tr>
+<tr><td><code>dl_ev</code></td><td>numeric</td><td class="num ok">100%</td><td class="num none">—</td><td class="num ok">100%</td></tr>
+<tr><td><code>dl_ev_log</code></td><td>numeric</td><td class="num ok">100%</td><td class="num none">—</td><td class="num ok">100%</td></tr>
+<tr><td><code>dl_ev_tok</code></td><td>numeric</td><td class="num ok">100%</td><td class="num none">—</td><td class="num ok">100%</td></tr>
+<tr><td><code>dl_mass</code></td><td>numeric</td><td class="num ok">100%</td><td class="num none">—</td><td class="num ok">100%</td></tr>
+<tr><td><code>dl_top</code></td><td>numeric</td><td class="num ok">100%</td><td class="num none">—</td><td class="num ok">100%</td></tr>
+<tr><td><code>dl_p1</code></td><td>numeric</td><td class="num ok">100%</td><td class="num none">—</td><td class="num ok">100%</td></tr>
+<tr><td><code>dl_p2</code></td><td>numeric</td><td class="num ok">100%</td><td class="num none">—</td><td class="num ok">100%</td></tr>
+<tr><td><code>dl_p3</code></td><td>numeric</td><td class="num ok">100%</td><td class="num none">—</td><td class="num ok">100%</td></tr>
+<tr><td><code>dl_p4</code></td><td>numeric</td><td class="num ok">100%</td><td class="num none">—</td><td class="num ok">100%</td></tr>
+<tr><td><code>dl_p5</code></td><td>numeric</td><td class="num ok">100%</td><td class="num none">—</td><td class="num ok">100%</td></tr>
+<tr class="grp"><td colspan="5">F · Prompt log-likelihood (v3, optional in v8, `lp_*`) &nbsp;·&nbsp; 9 features &nbsp;·&nbsp; used by v8+lp</td></tr>
+<tr><td><code>lp_mean</code></td><td>numeric</td><td class="num ok">100%</td><td class="num none">—</td><td class="num none">—</td></tr>
+<tr><td><code>lp_p10</code></td><td>numeric</td><td class="num ok">100%</td><td class="num none">—</td><td class="num none">—</td></tr>
+<tr><td><code>lp_min</code></td><td>numeric</td><td class="num ok">100%</td><td class="num none">—</td><td class="num none">—</td></tr>
+<tr><td><code>lp_std</code></td><td>numeric</td><td class="num ok">100%</td><td class="num none">—</td><td class="num none">—</td></tr>
+<tr><td><code>lp_frac_lt1</code></td><td>numeric</td><td class="num ok">100%</td><td class="num none">—</td><td class="num none">—</td></tr>
+<tr><td><code>lp_frac_lt3</code></td><td>numeric</td><td class="num ok">100%</td><td class="num none">—</td><td class="num none">—</td></tr>
+<tr><td><code>lp_worst10_mean</code></td><td>numeric</td><td class="num ok">100%</td><td class="num none">—</td><td class="num none">—</td></tr>
+<tr><td><code>lp_ppl</code></td><td>numeric</td><td class="num ok">100%</td><td class="num none">—</td><td class="num none">—</td></tr>
+<tr><td><code>se_tokens</code></td><td>numeric</td><td class="num mid">99%</td><td class="num none">—</td><td class="num ok">100%</td></tr>
+</tbody></table></body></html>

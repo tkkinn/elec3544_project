@@ -1,0 +1,4 @@
+corpus,prompts,task types,domains,languages,tools on (%),thinking on (%),median prompt chars,p95 prompt chars,median max_tokens
+Qwen3-1.7B (D1),5400,13,7,3,24.962962962962962,100.0,1227.5,11861.750000000007,1024.0
+MiMo-v2.6-Flash (D2),5400,13,7,3,24.962962962962962,100.0,1227.5,11861.750000000007,1024.0
+Qwen3.6-35B-A3B (D3),5692,20,1,1,100.0,100.0,439.0,2825.3499999999995,16384.0

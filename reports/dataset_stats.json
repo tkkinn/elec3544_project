@@ -1,0 +1,316 @@
+{
+  "corpora": {
+    "Qwen3-1.7B (D1)": {
+      "n_raw": 5400,
+      "n_clean": 5260,
+      "median_y_raw": 520.0,
+      "median_y_clean": 675.0,
+      "mean_y_raw": 758.0303703703704,
+      "mean_y_clean": 1020.2093155893537,
+      "cap_hit_share_raw": 0.5061111111111111,
+      "max_y_clean": 9418.0,
+      "no_uncapped_run": false
+    },
+    "MiMo-v2.6-Flash (D2)": {
+      "n_raw": 5398,
+      "n_clean": 5370,
+      "median_y_raw": 550.0,
+      "median_y_clean": 848.0,
+      "mean_y_raw": 688.8388291959985,
+      "mean_y_clean": 1728.5098696461826,
+      "cap_hit_share_raw": 0.552797332345313,
+      "max_y_clean": 31380.0,
+      "no_uncapped_run": false
+    },
+    "Qwen3.6-35B-A3B (D3)": {
+      "n_raw": 5692,
+      "n_clean": 5442,
+      "median_y_raw": 1309.5,
+      "median_y_clean": 1221.0,
+      "mean_y_raw": 19609.111384399155,
+      "mean_y_clean": 2368.3019110621094,
+      "cap_hit_share_raw": 0.04392129304286718,
+      "max_y_clean": 77616.0,
+      "no_uncapped_run": true
+    }
+  },
+  "paired": {
+    "n_shared": 5239,
+    "jaccard": 0.9718048599517715,
+    "spearman": 0.29728697209989774,
+    "median_ratio": 1.1142857142857143,
+    "q25_ratio": 0.5681748427605027,
+    "q75_ratio": 2.78764832793959,
+    "n_shared_d3": 0
+  },
+  "prompt_design": [
+    {
+      "corpus": "Qwen3-1.7B (D1)",
+      "prompts": 5400,
+      "task types": 13,
+      "domains": 7,
+      "languages": 3,
+      "tools on (%)": 24.962962962962962,
+      "thinking on (%)": 100.0,
+      "median prompt chars": 1227.5,
+      "p95 prompt chars": 11861.750000000007,
+      "median max_tokens": 1024.0
+    },
+    {
+      "corpus": "MiMo-v2.6-Flash (D2)",
+      "prompts": 5400,
+      "task types": 13,
+      "domains": 7,
+      "languages": 3,
+      "tools on (%)": 24.962962962962962,
+      "thinking on (%)": 100.0,
+      "median prompt chars": 1227.5,
+      "p95 prompt chars": 11861.750000000007,
+      "median max_tokens": 1024.0
+    },
+    {
+      "corpus": "Qwen3.6-35B-A3B (D3)",
+      "prompts": 5692,
+      "task types": 20,
+      "domains": 1,
+      "languages": 1,
+      "tools on (%)": 100.0,
+      "thinking on (%)": 100.0,
+      "median prompt chars": 439.0,
+      "p95 prompt chars": 2825.3499999999995,
+      "median max_tokens": 16384.0
+    }
+  ],
+  "raw_vs_clean": [
+    {
+      "corpus": "Qwen3-1.7B (D1)",
+      "stage": "raw",
+      "n": 5400,
+      "mean": 758.0303703703704,
+      "sd": 604.8446158018946,
+      "p50": 520.0,
+      "p90": 1659.2000000000007,
+      "p99": 3004.0600000000013,
+      "p99.9": 3868.4689999999764,
+      "max": 4096.0,
+      "cv": 0.7979160722892542,
+      "skew": 1.7841460258657313,
+      "truncated at cap (%)": 50.611111111111114,
+      "rescued by re-run (%)": NaN
+    },
+    {
+      "corpus": "Qwen3-1.7B (D1)",
+      "stage": "clean",
+      "n": 5260,
+      "mean": 1020.2093155893537,
+      "sd": 1002.6495375645785,
+      "p50": 675.0,
+      "p90": 2270.1000000000004,
+      "p99": 4823.23,
+      "p99.9": 8131.055999999997,
+      "max": 9418.0,
+      "cv": 0.9827880634332071,
+      "skew": 2.444126528131694,
+      "truncated at cap (%)": 49.29657794676806,
+      "rescued by re-run (%)": 49.29657794676806
+    },
+    {
+      "corpus": "MiMo-v2.6-Flash (D2)",
+      "stage": "raw",
+      "n": 5398,
+      "mean": 688.8388291959985,
+      "sd": 521.2362333939077,
+      "p50": 550.0,
+      "p90": 1282.3000000000002,
+      "p99": 2172.0299999999997,
+      "p99.9": 2259.206,
+      "max": 2301.0,
+      "cv": 0.7566882285109946,
+      "skew": 1.5396477054549356,
+      "truncated at cap (%)": 55.27973323453131,
+      "rescued by re-run (%)": NaN
+    },
+    {
+      "corpus": "MiMo-v2.6-Flash (D2)",
+      "stage": "clean",
+      "n": 5370,
+      "mean": 1728.5098696461826,
+      "sd": 2356.7718330946227,
+      "p50": 848.0,
+      "p90": 4512.200000000001,
+      "p99": 10578.210000000036,
+      "p99.9": 24007.510000000068,
+      "max": 31380.0,
+      "cv": 1.3634702783485073,
+      "skew": 3.959754509831054,
+      "truncated at cap (%)": 55.04655493482309,
+      "rescued by re-run (%)": 55.04655493482309
+    },
+    {
+      "corpus": "Qwen3.6-35B-A3B (D3)",
+      "stage": "raw",
+      "n": 5692,
+      "mean": 19609.111384399155,
+      "sd": 111045.17807789301,
+      "p50": 1309.5,
+      "p90": 6892.800000000007,
+      "p99": 539810.8600000001,
+      "p99.9": 1403057.2410000495,
+      "max": 1863489.0,
+      "cv": 5.662937799733221,
+      "skew": 9.154095639494173,
+      "truncated at cap (%)": 4.392129304286718,
+      "rescued by re-run (%)": NaN
+    },
+    {
+      "corpus": "Qwen3.6-35B-A3B (D3)",
+      "stage": "clean",
+      "n": 5442,
+      "mean": 2368.3019110621094,
+      "sd": 3687.518059166233,
+      "p50": 1221.0,
+      "p90": 4761.800000000001,
+      "p99": 18879.830000000005,
+      "p99.9": 34732.75400000071,
+      "max": 77616.0,
+      "cv": 1.5570303946224897,
+      "skew": 6.703138138602113,
+      "truncated at cap (%)": 0.0,
+      "rescued by re-run (%)": 0.0
+    }
+  ],
+  "funnel": [
+    {
+      "corpus": "Qwen3-1.7B (D1)",
+      "step": "raw merged runs",
+      "rule": "raw merged runs",
+      "n": 5400,
+      "dropped": 0
+    },
+    {
+      "corpus": "Qwen3-1.7B (D1)",
+      "step": "dedupe run_id",
+      "rule": "dedupe run_id",
+      "n": 5400,
+      "dropped": 0
+    },
+    {
+      "corpus": "Qwen3-1.7B (D1)",
+      "step": "drop censored",
+      "rule": "drop still censored @8192",
+      "n": 5260,
+      "dropped": 140
+    },
+    {
+      "corpus": "Qwen3-1.7B (D1)",
+      "step": "drop y < 2 tokens",
+      "rule": "drop y < 2 tokens",
+      "n": 5260,
+      "dropped": 0
+    },
+    {
+      "corpus": "MiMo-v2.6-Flash (D2)",
+      "step": "raw merged runs",
+      "rule": "raw merged runs",
+      "n": 5398,
+      "dropped": 0
+    },
+    {
+      "corpus": "MiMo-v2.6-Flash (D2)",
+      "step": "dedupe run_id",
+      "rule": "dedupe run_id",
+      "n": 5398,
+      "dropped": 0
+    },
+    {
+      "corpus": "MiMo-v2.6-Flash (D2)",
+      "step": "drop censored",
+      "rule": "drop still censored @8192",
+      "n": 5370,
+      "dropped": 28
+    },
+    {
+      "corpus": "MiMo-v2.6-Flash (D2)",
+      "step": "drop y < 2 tokens",
+      "rule": "drop y < 2 tokens",
+      "n": 5370,
+      "dropped": 0
+    },
+    {
+      "corpus": "Qwen3.6-35B-A3B (D3)",
+      "step": "raw merged runs",
+      "rule": "raw merged runs",
+      "n": 5692,
+      "dropped": 0
+    },
+    {
+      "corpus": "Qwen3.6-35B-A3B (D3)",
+      "step": "dedupe run_id",
+      "rule": "dedupe run_id",
+      "n": 5692,
+      "dropped": 0
+    },
+    {
+      "corpus": "Qwen3.6-35B-A3B (D3)",
+      "step": "drop censored",
+      "rule": "drop censored (no uncapped reruns)",
+      "n": 5442,
+      "dropped": 250
+    },
+    {
+      "corpus": "Qwen3.6-35B-A3B (D3)",
+      "step": "drop y < 2 tokens",
+      "rule": "drop y < 2 tokens",
+      "n": 5442,
+      "dropped": 0
+    }
+  ],
+  "quality_flags": [
+    {
+      "corpus": "Qwen3-1.7B (D1)",
+      "n": 5260,
+      "y < 50 tokens (%)": 6.844106463878327,
+      "y < 100 tokens (%)": 9.391634980988593,
+      "empty <think> (%)": 8.70722433460076,
+      "ends in tool_call (%)": 28.764258555133082,
+      "distinct y values": 2103,
+      "top-5 lengths cover (%)": 4.847908745247149,
+      "top-5 lengths": "24, 52, 8, 9, 23"
+    },
+    {
+      "corpus": "MiMo-v2.6-Flash (D2)",
+      "n": 5370,
+      "y < 50 tokens (%)": 0.07448789571694599,
+      "y < 100 tokens (%)": 1.0986964618249535,
+      "empty <think> (%)": 0.0,
+      "ends in tool_call (%)": 0.0,
+      "distinct y values": 2715,
+      "top-5 lengths cover (%)": 1.005586592178771,
+      "top-5 lengths": "385, 524, 161, 331, 314"
+    },
+    {
+      "corpus": "Qwen3.6-35B-A3B (D3)",
+      "n": 5442,
+      "y < 50 tokens (%)": 0.0,
+      "y < 100 tokens (%)": 0.03675119441381845,
+      "empty <think> (%)": 0.0,
+      "ends in tool_call (%)": 0.018375597206909226,
+      "distinct y values": 3061,
+      "top-5 lengths cover (%)": 0.7901506798970966,
+      "top-5 lengths": "516, 767, 378, 622, 614"
+    }
+  ],
+  "figures": [
+    "reports\\figs_dataset_stats\\fig0_prompt_task_counts.png",
+    "reports\\figs_dataset_stats\\fig0b_prompt_lengths_design.png",
+    "reports\\figs_dataset_stats\\fig1_output_length_distribution.png",
+    "reports\\figs_dataset_stats\\fig2_output_length_ecdf.png",
+    "reports\\figs_dataset_stats\\fig3_input_vs_output.png",
+    "reports\\figs_dataset_stats\\fig4_task_type_medians.png",
+    "reports\\figs_dataset_stats\\fig4b_task_type_medians_raw.png",
+    "reports\\figs_dataset_stats\\fig5_composition.png",
+    "reports\\figs_dataset_stats\\fig6_cleaning_funnel.png",
+    "reports\\figs_dataset_stats\\fig7_paired_prompts.png",
+    "reports\\figs_dataset_stats\\fig8_raw_vs_clean.png"
+  ]
+}

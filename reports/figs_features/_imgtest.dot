@@ -1,0 +1,7 @@
+digraph t {
+  rankdir=LR;
+  a [label="A"];
+  img [shape=plaintext, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4" COLOR="#2b6cb0"><TR><TD><B>Predicted vs actual</B></TD></TR><TR><TD><IMG SRC="C:/Users/19863/Desktop/elec3544_project/reports/figs_features/v8_pred_vs_actual_panel.png"/></TD></TR></TABLE>>];
+  b [label="B"];
+  a -> img -> b;
+}

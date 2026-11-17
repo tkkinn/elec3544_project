@@ -1,0 +1,49 @@
+n,field,group,encoded_as,cols,description
+1,task_type,Design / task metadata,one-hot,13,synthetic task family (13 levels)
+2,domain,Design / task metadata,one-hot,7,content domain of the input (7)
+3,language,Design / task metadata,one-hot,3,en / zh / mixed
+4,length_bucket,Design / task metadata,one-hot,5,requested input-length bucket (5)
+5,instruction_style,Design / task metadata,one-hot,3,imperative / question / implicit
+6,constraint,Design / task metadata,one-hot,6,"output constraint: word limit, JSON schema, count items…"
+7,thinking,Design / task metadata,one-hot,1,thinking mode on / off
+8,system_style,Design / task metadata,one-hot,3,system-prompt flavour: default / short / long
+9,tools,Design / task metadata,one-hot,2,tool availability on / off
+10,goose_mode,Design / task metadata,one-hot,2,agent mode: auto / chat
+11,input_len_target,Prompt size and shape,numeric,1,generator's target input length
+12,input_chars,Prompt size and shape,numeric,1,prompt characters
+13,input_words,Prompt size and shape,numeric,1,prompt words
+14,log_input_chars,Prompt size and shape,numeric,1,log(1 + prompt characters)
+15,prompt_tokens,Prompt size and shape,numeric,1,tokenizer length of the prompt
+16,log_prompt_tokens,Prompt size and shape,numeric,1,log(1 + prompt tokens)
+17,prompt_chars,Prompt size and shape,numeric,1,system + user characters
+18,user_chars,Prompt size and shape,numeric,1,user-message characters
+19,system_chars,Prompt size and shape,numeric,1,system-prompt characters
+20,chars_per_token,Prompt size and shape,numeric,1,tokenizer density of the user text
+21,system_ratio,Prompt size and shape,numeric,1,system share of the whole prompt
+22,n_tool_defs,Request configuration,numeric,1,number of declared tool schemas
+23,zh_char_ratio,Lexical and script,numeric,1,share of CJK characters
+24,n_digits,Lexical and script,numeric,1,digit count
+25,digits_per_1k,Lexical and script,numeric,1,"digits per 1,000 characters"
+26,n_newlines,Lexical and script,numeric,1,newline count
+27,newlines_per_1k,Lexical and script,numeric,1,"newlines per 1,000 characters"
+28,n_questions,Lexical and script,numeric,1,question marks
+29,mean_line_len,Lexical and script,numeric,1,mean line length
+30,unique_word_ratio,Lexical and script,numeric,1,type–token ratio of the prompt
+31,has_code_fence,Lexical and script,numeric,1,contains a fenced code block
+32,has_table,Lexical and script,numeric,1,contains a markdown table
+33,has_numbered_list,Lexical and script,numeric,1,contains a numbered list
+34,fewshot_k,Request configuration,numeric,1,number of few-shot examples
+35,temperature,Request configuration,numeric,1,sampling temperature
+36,top_p,Request configuration,numeric,1,nucleus sampling threshold
+37,presence_penalty,Request configuration,numeric,1,presence penalty
+38,x_n_lines,Content structure (v2),numeric,1,line count
+39,x_code_lines,Content structure (v2),numeric,1,lines inside code fences
+40,x_n_bullets,Content structure (v2),numeric,1,bullet items
+41,x_n_sentences,Content structure (v2),numeric,1,sentence count
+42,x_n_commas,Content structure (v2),numeric,1,comma count
+43,x_n_colons,Content structure (v2),numeric,1,colon count
+44,x_max_line_len,Content structure (v2),numeric,1,length of the longest line
+45,x_n_upper,Content structure (v2),numeric,1,upper-case letters
+46,x_has_example,Content structure (v2),numeric,1,contains an 'Example input' template
+47,x_has_now,Content structure (v2),numeric,1,contains a temporal marker ('now')
+48,x_n_expr,Content structure (v2),numeric,1,arithmetic expressions

@@ -1,2 +1,6 @@
 .venv/
 .env
+
+# Large generated run artifacts (exceed GitHub's 100 MB per-file push limit)
+runs/qwen36_35b_main/results/merged.jsonl
+runs/qwen36_35b_main/data/prompt_emb.npz

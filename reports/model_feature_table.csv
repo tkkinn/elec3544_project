@@ -1,0 +1,88 @@
+group,feature,type,D1 %,D2 %,D3 %
+"A. Design knobs (categorical, one-hot)",`task_type`,categorical,100.0,100.0,100.0
+"A. Design knobs (categorical, one-hot)",`domain`,categorical,100.0,100.0,100.0
+"A. Design knobs (categorical, one-hot)",`language`,categorical,100.0,100.0,100.0
+"A. Design knobs (categorical, one-hot)",`length_bucket`,categorical,100.0,100.0,100.0
+"A. Design knobs (categorical, one-hot)",`instruction_style`,categorical,100.0,100.0,100.0
+"A. Design knobs (categorical, one-hot)",`constraint`,categorical,100.0,100.0,100.0
+"A. Design knobs (categorical, one-hot)",`thinking`,categorical,100.0,100.0,100.0
+"A. Design knobs (categorical, one-hot)",`system_style`,categorical,100.0,100.0,100.0
+"A. Design knobs (categorical, one-hot)",`tools`,categorical,100.0,100.0,100.0
+"A. Design knobs (categorical, one-hot)",`goose_mode`,categorical,100.0,100.0,100.0
+B1. Input size and shape,`input_len_target`,numeric,100.0,100.0,100.0
+B1. Input size and shape,`input_chars`,numeric,100.0,100.0,100.0
+B1. Input size and shape,`input_words`,numeric,100.0,100.0,100.0
+B1. Input size and shape,`log_input_chars`,numeric,100.0,100.0,100.0
+B1. Input size and shape,`prompt_tokens`,numeric,100.0,100.0,100.0
+B1. Input size and shape,`log_prompt_tokens`,numeric,100.0,100.0,100.0
+B1. Input size and shape,`prompt_chars`,numeric,100.0,100.0,100.0
+B1. Input size and shape,`user_chars`,numeric,100.0,100.0,100.0
+B1. Input size and shape,`system_chars`,numeric,100.0,100.0,100.0
+B1. Input size and shape,`chars_per_token`,numeric,100.0,100.0,100.0
+B1. Input size and shape,`system_ratio`,numeric,100.0,100.0,100.0
+B1. Input size and shape,`n_tool_defs`,numeric,100.0,100.0,100.0
+B2. Content signals,`zh_char_ratio`,numeric,100.0,100.0,100.0
+B2. Content signals,`n_digits`,numeric,100.0,100.0,100.0
+B2. Content signals,`digits_per_1k`,numeric,100.0,100.0,100.0
+B2. Content signals,`n_newlines`,numeric,100.0,100.0,100.0
+B2. Content signals,`newlines_per_1k`,numeric,100.0,100.0,100.0
+B2. Content signals,`n_questions`,numeric,100.0,100.0,100.0
+B2. Content signals,`mean_line_len`,numeric,100.0,100.0,100.0
+B2. Content signals,`unique_word_ratio`,numeric,100.0,100.0,100.0
+B2. Content signals,`has_code_fence`,numeric,100.0,100.0,100.0
+B2. Content signals,`has_table`,numeric,100.0,100.0,100.0
+B2. Content signals,`has_numbered_list`,numeric,100.0,100.0,100.0
+B3. Generation settings,`fewshot_k`,numeric,100.0,100.0,100.0
+B3. Generation settings,`temperature`,numeric,100.0,100.0,100.0
+B3. Generation settings,`top_p`,numeric,100.0,100.0,100.0
+B3. Generation settings,`presence_penalty`,numeric,100.0,100.0,100.0
+"C. Structural text signals (v2, `x_*`)",`x_n_lines`,numeric,100.0,100.0,100.0
+"C. Structural text signals (v2, `x_*`)",`x_code_lines`,numeric,100.0,100.0,100.0
+"C. Structural text signals (v2, `x_*`)",`x_n_bullets`,numeric,100.0,100.0,100.0
+"C. Structural text signals (v2, `x_*`)",`x_n_sentences`,numeric,100.0,100.0,100.0
+"C. Structural text signals (v2, `x_*`)",`x_n_commas`,numeric,100.0,100.0,100.0
+"C. Structural text signals (v2, `x_*`)",`x_n_colons`,numeric,100.0,100.0,100.0
+"C. Structural text signals (v2, `x_*`)",`x_max_line_len`,numeric,100.0,100.0,100.0
+"C. Structural text signals (v2, `x_*`)",`x_n_upper`,numeric,100.0,100.0,100.0
+"C. Structural text signals (v2, `x_*`)",`x_has_example`,numeric,100.0,100.0,100.0
+"C. Structural text signals (v2, `x_*`)",`x_has_now`,numeric,100.0,100.0,100.0
+"C. Structural text signals (v2, `x_*`)",`x_n_expr`,numeric,100.0,100.0,100.0
+"D. Sampled-probe branch signals (v7, `p_*`)",`p_tool_rate`,numeric,100.0,0.0,100.0
+"D. Sampled-probe branch signals (v7, `p_*`)",`p_skip_rate`,numeric,100.0,0.0,100.0
+"D. Sampled-probe branch signals (v7, `p_*`)",`p_think_rate`,numeric,100.0,0.0,100.0
+"D. Sampled-probe branch signals (v7, `p_*`)",`p_direct_rate`,numeric,100.0,0.0,100.0
+"D. Sampled-probe branch signals (v7, `p_*`)",`p_tokens_to_close`,numeric,100.0,0.0,100.0
+"E1. Self-rated difficulty distribution (v8, `d_*`)",`d_ev`,numeric,100.0,0.0,100.0
+"E1. Self-rated difficulty distribution (v8, `d_*`)",`d_entropy`,numeric,100.0,0.0,100.0
+"E1. Self-rated difficulty distribution (v8, `d_*`)",`d_margin`,numeric,100.0,0.0,100.0
+"E1. Self-rated difficulty distribution (v8, `d_*`)",`d_top`,numeric,100.0,0.0,100.0
+"E1. Self-rated difficulty distribution (v8, `d_*`)",`d_mass`,numeric,100.0,0.0,100.0
+"E1. Self-rated difficulty distribution (v8, `d_*`)",`d_n_found`,numeric,100.0,0.0,100.0
+"E1. Self-rated difficulty distribution (v8, `d_*`)",`d_p1`,numeric,100.0,0.0,100.0
+"E1. Self-rated difficulty distribution (v8, `d_*`)",`d_p2`,numeric,100.0,0.0,100.0
+"E1. Self-rated difficulty distribution (v8, `d_*`)",`d_p3`,numeric,100.0,0.0,100.0
+"E1. Self-rated difficulty distribution (v8, `d_*`)",`d_p4`,numeric,100.0,0.0,100.0
+"E1. Self-rated difficulty distribution (v8, `d_*`)",`d_p5`,numeric,100.0,0.0,100.0
+"E2. Self-rated difficulty consistency (v8, `d_free_*`)",`d_free_mean`,numeric,99.1,0.0,99.9
+"E2. Self-rated difficulty consistency (v8, `d_free_*`)",`d_free_std`,numeric,99.1,0.0,99.9
+"E2. Self-rated difficulty consistency (v8, `d_free_*`)",`d_free_agree`,numeric,99.1,0.0,99.9
+"E2. Self-rated difficulty consistency (v8, `d_free_*`)",`d_free_parse`,numeric,100.0,0.0,100.0
+"E3. Self-rated answer length (v8, `dl_*`)",`dl_ev`,numeric,100.0,0.0,100.0
+"E3. Self-rated answer length (v8, `dl_*`)",`dl_ev_log`,numeric,100.0,0.0,100.0
+"E3. Self-rated answer length (v8, `dl_*`)",`dl_ev_tok`,numeric,100.0,0.0,100.0
+"E3. Self-rated answer length (v8, `dl_*`)",`dl_mass`,numeric,100.0,0.0,100.0
+"E3. Self-rated answer length (v8, `dl_*`)",`dl_top`,numeric,100.0,0.0,100.0
+"E3. Self-rated answer length (v8, `dl_*`)",`dl_p1`,numeric,100.0,0.0,100.0
+"E3. Self-rated answer length (v8, `dl_*`)",`dl_p2`,numeric,100.0,0.0,100.0
+"E3. Self-rated answer length (v8, `dl_*`)",`dl_p3`,numeric,100.0,0.0,100.0
+"E3. Self-rated answer length (v8, `dl_*`)",`dl_p4`,numeric,100.0,0.0,100.0
+"E3. Self-rated answer length (v8, `dl_*`)",`dl_p5`,numeric,100.0,0.0,100.0
+"F. Prompt log-likelihood (v3, optional in v8, `lp_*`)",`lp_mean`,numeric,100.0,0.0,0.0
+"F. Prompt log-likelihood (v3, optional in v8, `lp_*`)",`lp_p10`,numeric,100.0,0.0,0.0
+"F. Prompt log-likelihood (v3, optional in v8, `lp_*`)",`lp_min`,numeric,100.0,0.0,0.0
+"F. Prompt log-likelihood (v3, optional in v8, `lp_*`)",`lp_std`,numeric,100.0,0.0,0.0
+"F. Prompt log-likelihood (v3, optional in v8, `lp_*`)",`lp_frac_lt1`,numeric,100.0,0.0,0.0
+"F. Prompt log-likelihood (v3, optional in v8, `lp_*`)",`lp_frac_lt3`,numeric,100.0,0.0,0.0
+"F. Prompt log-likelihood (v3, optional in v8, `lp_*`)",`lp_worst10_mean`,numeric,100.0,0.0,0.0
+"F. Prompt log-likelihood (v3, optional in v8, `lp_*`)",`lp_ppl`,numeric,100.0,0.0,0.0
+"F. Prompt log-likelihood (v3, optional in v8, `lp_*`)",`se_tokens`,numeric,99.0,0.0,100.0

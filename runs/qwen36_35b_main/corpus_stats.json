@@ -1,0 +1,12 @@
+{
+  "source_ref": "origin/main",
+  "source_sha": "c3af3783a4b994948cc779c313d1a1d5daaa3a95",
+  "prompts": 5692,
+  "result_rows": 5692,
+  "ok_rows": 5692,
+  "censored_rows": 250,
+  "censored_share": 0.0439,
+  "target_mean": 19609.1,
+  "target_median": 1309.5,
+  "task_types": 20
+}
